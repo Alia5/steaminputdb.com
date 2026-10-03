@@ -1,7 +1,6 @@
 <script lang="ts">
 import { resolve } from '$app/paths';
 import IconDiscord from '~icons/simple-icons/discord';
-import IconGithub from '~icons/simple-icons/github';
 </script>
 
 <footer>
@@ -14,9 +13,6 @@ import IconGithub from '~icons/simple-icons/github';
 		<a href={resolve('/faq')}>FAQ</a>
 		<a href="https://discord.gg/hs34MtcHJY" target="_blank" rel="external">
 			<IconDiscord style="font-size: 2.4em;" />
-		</a>
-		<a href="https://github.com/Alia5/steaminputdb.com" target="_blank" rel="external">
-			<IconGithub style="font-size: 2.4em;" />
 		</a>
 	</div>
 	<div>
