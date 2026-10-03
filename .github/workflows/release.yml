@@ -94,12 +94,13 @@ jobs:
               id: create_release
               uses: softprops/action-gh-release@v3
               with:
+                  repository: Alia5/steaminputdb.com
+                  token: ${{ secrets.PUBLIC_REPO_TOKEN }}
                   tag_name: ${{ steps.build_info.outputs.tag_name }}
+                  target_commitish: buddy-decky-plugin
                   name: "SteamInputDB Buddy ${{ steps.build_info.outputs.version }}"
                   body: |
                       ${{ needs.generate-changelog.outputs.changelog }}
                   files: release_files/*
                   prerelease: false
                   draft: true
-              env:
-                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

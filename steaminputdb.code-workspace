@@ -13,6 +13,9 @@
             "path": "buddy-app-decky-plugin"
         },
         {
+            "path": "__public"
+        },
+        {
             "name": "root",
             "path": "."
         }

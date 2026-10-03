@@ -172,3 +172,18 @@ jobs:
                       git commit -m "Release ${GIT_VERSION}"
                       git push origin "$BRANCH"
                   fi
+
+            - name: Checkout public repo
+              uses: actions/checkout@v6
+              with:
+                  repository: Alia5/steaminputdb.com
+                  token: ${{ secrets.PUBLIC_REPO_TOKEN }}
+                  path: public-repo
+                  fetch-depth: 0
+
+            - name: Push buddy-decky-plugin branch to public repo
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  git -C public-repo fetch "$GITHUB_WORKSPACE" buddy-decky-plugin
+                  git -C public-repo push origin FETCH_HEAD:refs/heads/buddy-decky-plugin

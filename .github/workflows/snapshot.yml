@@ -95,17 +95,16 @@ jobs:
                   ls -la release_files
 
             - name: Update Dev Snapshot Release
-              uses: andelf/nightly-release@v1
+              shell: bash
               env:
-                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              with:
-                  tag_name: dev-snapshot
-                  name: "SteamInputDB Buddy - Dev Build ${{ needs.calculate-version.outputs.version }}"
-                  prerelease: true
-                  body: |
+                  GH_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+                  RELEASE_TITLE: "SteamInputDB Buddy - Dev Build ${{ needs.calculate-version.outputs.version }}"
+                  RELEASE_NOTES: |
                       Automated development build.
                       ⚠️ These are the latest development builds and may contain bugs or unfinished features.
 
                       ${{ needs.generate-changelog.outputs.changelog }}
-                  files: |
-                      ./release_files/*
+              run: |
+                  set -euo pipefail
+                  gh release delete dev-snapshot --yes -R Alia5/steaminputdb.com || true
+                  printf '%s\n' "$RELEASE_NOTES" | gh release create dev-snapshot release_files/* -R Alia5/steaminputdb.com --prerelease --title "$RELEASE_TITLE" --notes-file -

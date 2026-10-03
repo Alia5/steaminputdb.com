@@ -5,6 +5,8 @@
 *.so
 *.dylib
 
+__public/
+
 .env
 
 __debug_bin*
