@@ -90,6 +90,27 @@ jobs:
                   echo "version=$GIT_VERSION" >> $GITHUB_OUTPUT
                   echo "Version from git: $GIT_VERSION"
 
+            - name: Checkout public repo
+              uses: actions/checkout@v6
+              with:
+                  repository: Alia5/steaminputdb.com
+                  token: ${{ secrets.PUBLIC_REPO_TOKEN }}
+                  path: public-repo
+                  fetch-depth: 0
+
+            - name: Commit release to public main
+              id: release_commit
+              shell: bash
+              env:
+                  TAG_NAME: ${{ steps.build_info.outputs.tag_name }}
+              run: |
+                  set -euo pipefail
+                  git -C public-repo config user.name "github-actions[bot]"
+                  git -C public-repo config user.email "github-actions[bot]@users.noreply.github.com"
+                  git -C public-repo commit --allow-empty -m "Release ${TAG_NAME}"
+                  git -C public-repo push origin HEAD:main
+                  echo "sha=$(git -C public-repo rev-parse HEAD)" >> $GITHUB_OUTPUT
+
             - name: Create Release
               id: create_release
               uses: softprops/action-gh-release@v3
@@ -97,7 +118,7 @@ jobs:
                   repository: Alia5/steaminputdb.com
                   token: ${{ secrets.PUBLIC_REPO_TOKEN }}
                   tag_name: ${{ steps.build_info.outputs.tag_name }}
-                  target_commitish: buddy-decky-plugin
+                  target_commitish: ${{ steps.release_commit.outputs.sha }}
                   name: "SteamInputDB Buddy ${{ steps.build_info.outputs.version }}"
                   body: |
                       ${{ needs.generate-changelog.outputs.changelog }}
