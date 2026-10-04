@@ -1,3 +1,4 @@
+import { PUBLIC_API_BASE_URL_LOCAL } from '$env/static/public';
 import { clientWithSvelteFetch } from '$lib/api/client';
 import type { components } from '$lib/api/openapi';
 import { error } from '@sveltejs/kit';
@@ -30,7 +31,7 @@ export const fetchConfigs = async (
             filterTags.push(controller_filter.toString());
         }
 
-        const apiclient = clientWithSvelteFetch(fetch);
+        const apiclient = clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL);
         const r = await apiclient.POST('/v1/search/configs', {
             body: {
                 limit: PAGE_SIZE,

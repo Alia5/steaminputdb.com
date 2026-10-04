@@ -1,6 +1,7 @@
 <script lang="ts">
 import { browser } from '$app/environment';
-import { client, type ResponseType } from '$lib/api/client';
+import { deserialize } from '$app/forms';
+import type { ResponseType } from '$lib/api/client';
 import { Debounced } from '$lib/debounce.svelte';
 import { log } from '$lib/log';
 import { cubicIn, cubicInOut, cubicOut } from 'svelte/easing';
@@ -69,25 +70,26 @@ const fetchLivePreview = (search_term = '') => {
 	}, 1250);
 
 	showError = false;
-	client
-		.POST('/v1/search/', {
-			body: {
-				search_term,
-				limit_games: 3,
-				limit_configs: 5,
-				limit: 10
-			},
-			signal: AbortSignal.timeout(12000)
-		})
-		.then((res) => {
+	const fields = new FormData();
+	fields.set('search_term', search_term);
+	fields.set('limit_games', '3');
+	fields.set('limit_configs', '5');
+	fields.set('limit', '10');
+	fetch('/?/searchPreview', {
+		method: 'POST',
+		body: fields,
+		signal: AbortSignal.timeout(12000)
+	})
+		.then(async (response) => {
+			const res = deserialize(await response.text());
 			forceShowLoading = false;
-			if (res.error) {
+			if (res.type !== 'success') {
 				showError = true;
-				log.error('Error fetching search preview', 'err', res.error);
+				log.error('Error fetching search preview', 'err', res);
 				return;
 			}
 			if (res.data) {
-				previewResults = res.data;
+				previewResults = res.data as typeof previewResults;
 				return;
 			}
 			showError = true;

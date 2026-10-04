@@ -1,6 +1,7 @@
 <script lang="ts">
+import { deserialize } from '$app/forms';
 import { resolve } from '$app/paths';
-import { client, type ResponseType } from '$lib/api/client';
+import type { ResponseType } from '$lib/api/client';
 import type { components } from '$lib/api/openapi';
 import SC2 from '$lib/assets/SC2_Alt.svg?component';
 import { log } from '$lib/log';
@@ -47,17 +48,16 @@ $effect(() => {
 		infoAppIdMap[idCopy] = {
 			app_id: idCopy
 		} as components['schemas']['AppItem'];
-		client
-			.GET('/v1/steam/appinfo/{app_id}', {
-				params: {
-					path: {
-						app_id: idCopy
-					}
-				}
-			})
-			.then((resp) => {
-				if (resp.error) {
-					log.error('Error fetching store info', 'appid', idCopy, 'error', resp.error);
+		const fields = new FormData();
+		fields.set('app_id', `${idCopy}`);
+		fetch('/?/appinfo', {
+			method: 'POST',
+			body: fields
+		})
+			.then(async (response) => {
+				const resp = deserialize(await response.text());
+				if (resp.type !== 'success') {
+					log.error('Error fetching store info', 'appid', idCopy, 'error', resp);
 					return;
 				}
 				if (!resp.data) {

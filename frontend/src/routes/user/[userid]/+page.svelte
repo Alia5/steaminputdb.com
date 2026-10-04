@@ -1,10 +1,10 @@
 <script lang="ts">
+import { deserialize } from '$app/forms';
 import { afterNavigate, beforeNavigate } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { page } from '$app/state';
-import { client } from '$lib/api/client';
 import type { components } from '$lib/api/openapi';
-import { fetchConfigs, PAGE_SIZE } from '$lib/api/searchConfigs';
+import { PAGE_SIZE } from '$lib/api/searchConfigs';
 import SC2 from '$lib/assets/SC2_Googley.svg.svelte';
 import { intersectionObserver } from '$lib/attachments/intersectionObserver.svelte';
 import { tooltip } from '$lib/attachments/tooltip.svelte';
@@ -75,17 +75,16 @@ $effect(() => {
 		infoAppIdMap[idCopy] = {
 			app_id: idCopy
 		} as components['schemas']['AppItem'];
-		client
-			.GET('/v1/steam/appinfo/{app_id}', {
-				params: {
-					path: {
-						app_id: idCopy
-					}
-				}
-			})
-			.then((resp) => {
-				if (resp.error) {
-					log.error('Error fetching store info', 'appid', idCopy, 'error', resp.error);
+		const fields = new FormData();
+		fields.set('app_id', `${idCopy}`);
+		fetch('?/appinfo', {
+			method: 'POST',
+			body: fields
+		})
+			.then(async (response) => {
+				const resp = deserialize(await response.text());
+				if (resp.type !== 'success') {
+					log.error('Error fetching store info', 'appid', idCopy, 'error', resp);
 					return;
 				}
 				if (!resp.data) {
@@ -127,9 +126,16 @@ const loadMore = async () => {
 	searchParams.set('userid', page.params.userid);
 	searchParams.set('page', `${Math.floor(results.items.length / PAGE_SIZE) + 1}`);
 	try {
-		const res = await fetchConfigs(fetch, searchParams);
+		const response = await fetch('?/searchConfigs', {
+			method: 'POST',
+			body: searchParams
+		});
+		const res = deserialize(await response.text());
+		if (res.type !== 'success') {
+			throw res;
+		}
 		results.items = results.items
-			.concat(res?.items ?? [])
+			.concat((res.data as components['schemas']['ConfigsResponse'])?.items ?? [])
 			.filter((item, index, self) => index === self.findIndex((i) => i.file_id === item.file_id));
 	} catch (e) {
 		log.error('Error loading more results', 'error', e);

@@ -131,5 +131,6 @@ export const actions = {
             });
         }
         return { success: true };
-    }
+    },
+    searchConfigs: async ({ request, fetch }) => fetchConfigs(fetch, await request.formData())
 } satisfies Actions;

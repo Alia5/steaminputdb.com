@@ -15,6 +15,7 @@ import (
 	_ "embed"
 
 	"github.com/Alia5/steaminputdb.com/api"
+	"github.com/Alia5/steaminputdb.com/api/apikey"
 	"github.com/Alia5/steaminputdb.com/api/steam"
 	"github.com/Alia5/steaminputdb.com/config"
 	"github.com/Alia5/steaminputdb.com/db"
@@ -123,26 +124,15 @@ func main() {
 			Info: &huma.Info{
 				Title:       "SteamInputDB API",
 				Description: apiDescription,
-				License: &huma.License{
-					Name:       "GNU Affero General Public License v3.0",
-					URL:        "https://www.gnu.org/licenses/agpl-3.0.en.html",
-					Identifier: "AGPL-3.0",
-				},
-				Version: version.Version,
+				Version:     version.Version,
 			},
 			Components: &huma.Components{
 				Schemas: registry,
 				SecuritySchemes: map[string]*huma.SecurityScheme{
-					// makes doc pages work this way..., flow is set later
-					"Steam OpenID": {
-						Type:             "oauth2",
-						OpenIDConnectURL: "https://steamcommunity.com/openid/.well-known/openid-configuration",
-						Scheme:           "OAuth",
-						Name:             "Steam Auth",
-						In:               "query",
-						Flows: &huma.OAuthFlows{
-							Implicit: &huma.OAuthFlow{},
-						},
+					"API Key": {
+						Type:         "http",
+						Scheme:       "bearer",
+						BearerFormat: "Bearer <API_KEY>",
 					},
 				},
 			},
@@ -172,15 +162,27 @@ func main() {
 		},
 	})
 	o := hAPI.OpenAPI()
-	flow := o.Components.SecuritySchemes["Steam OpenID"].Flows.Implicit
 
 	authAddr := cfg.API.PublicAddress
 	if authAddr == "" {
 		authAddr = "http://localhost:8889"
 	}
-
-	flow.AuthorizationURL = steam.OpenIDAuthorizationURL(fmt.Sprintf("%s/v1/steam/login", authAddr))
-	flow.TokenURL = fmt.Sprintf("%s/v1/steam/login", authAddr)
+	if os.Getenv("DEV") == "2" {
+		// makes doc pages work this way...
+		o.Components.SecuritySchemes["Steam OpenID"] = &huma.SecurityScheme{
+			Type:             "oauth2",
+			OpenIDConnectURL: "https://steamcommunity.com/openid/.well-known/openid-configuration",
+			Scheme:           "OAuth",
+			Name:             "Steam Auth",
+			In:               "query",
+			Flows: &huma.OAuthFlows{
+				Implicit: &huma.OAuthFlow{},
+			},
+		}
+		flow := o.Components.SecuritySchemes["Steam OpenID"].Flows.Implicit
+		flow.AuthorizationURL = steam.OpenIDAuthorizationURL(fmt.Sprintf("%s/v1/steam/login", authAddr))
+		flow.TokenURL = fmt.Sprintf("%s/v1/steam/login", authAddr)
+	}
 
 	apiSrv := http.Server{
 		Addr: cfg.API.ListenAddress,
@@ -223,6 +225,7 @@ func main() {
 		))
 	})
 
+	hAPI.UseMiddleware(apikey.Middleware(hAPI, dal))
 	api.RegisterAPI(hAPI, dal)
 
 	// use kong for parsing, ignore humas config parser

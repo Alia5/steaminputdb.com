@@ -2465,17 +2465,10 @@ components:
         - loccountrycode
       type: object
   securitySchemes:
-    Steam OpenID:
-      flows:
-        implicit:
-          authorizationUrl: https://steamcommunity.com/openid/login?openid.claimed_id=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0%2Fidentifier_select&openid.identity=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0%2Fidentifier_select&openid.mode=checkid_setup&openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0&openid.realm=http%3A%2F%2Flocalhost%3A8889&openid.return_to=http%3A%2F%2Flocalhost%3A8889%2Fv1%2Fsteam%2Flogin
-          scopes: null
-          tokenUrl: http://localhost:8889/v1/steam/login
-      in: query
-      name: Steam Auth
-      openIdConnectUrl: https://steamcommunity.com/openid/.well-known/openid-configuration
-      scheme: OAuth
-      type: oauth2
+    API Key:
+      bearerFormat: Bearer <API_KEY>
+      scheme: bearer
+      type: http
 info:
   description: |
     [_SteamInputDB.com_](https://steaminputdb.com) is a community-driven database of Steam Input configurations for various games,
@@ -2485,10 +2478,6 @@ info:
     and download custom controller configurations to enhance their gaming experience on Steam.
 
     This API allows developers and users to access and interact with the database programmatically.  
-  license:
-    identifier: AGPL-3.0
-    name: GNU Affero General Public License v3.0
-    url: https://www.gnu.org/licenses/agpl-3.0.en.html
   title: SteamInputDB API
   version: dev
 openapi: 3.1.0
