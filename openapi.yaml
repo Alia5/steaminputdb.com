@@ -203,6 +203,7 @@ components:
           default: 5
           description: Maximum number of results to return
           format: int32
+          maximum: 50
           minimum: 0
           type: integer
         query_text:
@@ -755,6 +756,7 @@ components:
           default: 5
           description: Maximum number of results to return
           format: int32
+          maximum: 100
           minimum: 0
           type: integer
         page:
@@ -1557,16 +1559,19 @@ components:
         limit:
           default: 10
           format: int32
+          maximum: 20
           minimum: 0
           type: integer
         limit_configs:
           default: 5
           format: int32
+          maximum: 15
           minimum: 0
           type: integer
         limit_games:
           default: 3
           format: int32
+          maximum: 5
           minimum: 0
           type: integer
         search_term:

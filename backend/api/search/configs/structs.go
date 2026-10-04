@@ -8,7 +8,7 @@ import (
 )
 
 type ConfigPagination struct {
-	Limit uint32 `json:"limit,omitempty,omitzero" default:"5" max:"100" doc:"Maximum number of results to return"`
+	Limit uint32 `json:"limit,omitempty,omitzero" default:"5" maximum:"100" doc:"Maximum number of results to return"`
 	Page  uint32 `json:"page,omitempty,omitzero" doc:"Page number for paginated results"`
 }
 

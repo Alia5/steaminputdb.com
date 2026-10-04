@@ -23,7 +23,7 @@ type AppFilter struct {
 
 type AppsQueryBody struct {
 	QueryText string      `json:"query_text" required:"true" maxLength:"100" doc:"The search query string"`
-	Limit     uint32      `json:"limit,omitempty,omitzero" default:"5" max:"50" doc:"Maximum number of results to return"`
+	Limit     uint32      `json:"limit,omitempty,omitzero" default:"5" maximum:"50" doc:"Maximum number of results to return"`
 	Filter    AppFilter   `json:"filter,omitzero"`
 	Include   AppsInclude `json:"include,omitzero"`
 	Raw       bool        `json:"raw,omitempty,omitzero" default:"false" doc:"Return raw Steam API response"`

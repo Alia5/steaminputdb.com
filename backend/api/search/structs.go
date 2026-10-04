@@ -14,9 +14,9 @@ type Response struct {
 }
 
 type SearchRequestBody struct {
-	Limit        uint32 `json:"limit,omitempty,omitzero" max:"20" default:"10"`
-	LimitGames   uint32 `json:"limit_games,omitempty,omitzero" default:"3" max:"5"`
-	LimitConfigs uint32 `json:"limit_configs,omitempty,omitzero" default:"5" max:"15"`
+	Limit        uint32 `json:"limit,omitempty,omitzero" maximum:"20" default:"10"`
+	LimitGames   uint32 `json:"limit_games,omitempty,omitzero" default:"3" maximum:"5"`
+	LimitConfigs uint32 `json:"limit_configs,omitempty,omitzero" default:"5" maximum:"15"`
 
 	SearchTerm string `json:"search_term" required:"true" maxLength:"100"`
 }
