@@ -5,6 +5,7 @@ import { building } from '$app/environment';
 import { ANSI, log } from '$lib/log';
 import { getStatusText, httpActiveConnections, httpRequestDuration, httpRequestsTotal } from '$lib/metrics';
 import { sequence } from '@sveltejs/kit/hooks';
+import { sixHook } from './sixhook';
 
 function metricPathLabel(routeId: string | null): string {
     if (!routeId) {
@@ -100,5 +101,6 @@ const themeHook: Handle = async ({ event, resolve }) => {
 
 export const handle: Handle = sequence(
     logHook,
-    themeHook
+    themeHook,
+    sixHook
 );

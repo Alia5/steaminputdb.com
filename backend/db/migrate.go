@@ -28,6 +28,7 @@ var tables = []any{
 	&models.AppSteamInputAPISupport{},
 	&models.AppSIAPITypes{},
 	&models.AppHWFeatures{},
+	&models.SixDownloadStats{},
 }
 
 func migrate(db *gorm.DB) error {
