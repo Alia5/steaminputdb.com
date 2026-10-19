@@ -1,5 +1,6 @@
 import { PRIVATE_SIX_HOSTNAME, PRIVATE_SIX_MKDOCS_DIR } from '$env/static/private';
-import { client } from '$lib/api/client';
+import { PUBLIC_API_BASE_URL_LOCAL } from '$env/static/public';
+import { clientWithSvelteFetch } from '$lib/api/client';
 import { log } from '$lib/log';
 import { redirect, type Handle } from '@sveltejs/kit';
 import { lookup as mimeType } from 'mrmime';
@@ -12,7 +13,7 @@ import path from 'node:path';
 const ASSET_FILE_TYPES = ['.zip', '.tar.gz', '.rar', '.7z', '.exe', '.dll', '.so']; // Or no ext.
 
 const enhanceDownloadsJson = async (file: Buffer): Promise<string> => {
-    const req = await client.GET('/v1/private/sixdownloads');
+    const req = await clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL).GET('/v1/private/sixdownloads');
     if (req.error) {
         throw req.error;
     }
@@ -28,7 +29,7 @@ const enhanceDownloadsJson = async (file: Buffer): Promise<string> => {
 };
 
 const incDownloadCount = async (assetName: string): Promise<void> => {
-    const req = await client.POST('/v1/private/sixdownloads/{assetName}', {
+    const req = await clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL).POST('/v1/private/sixdownloads/{assetName}', {
         params: {
             path: {
                 assetName: assetName
