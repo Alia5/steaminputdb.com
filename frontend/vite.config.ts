@@ -21,7 +21,8 @@ const chromiumPath = (() =>existsSync('/usr/bin/chromium') ? '/usr/bin/chromium'
 let svgoPrefixIdsCount = 0;
 export default defineConfig({
     server: {
-        allowedHosts: ['host.docker.internal','steaminputdb.local','dev.local', '*']
+        allowedHosts: ['host.docker.internal','steaminputdb.local','dev.local', '*'],
+        cors: { origin: '*' }
     },
     build: {
         cssTarget: [

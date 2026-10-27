@@ -65,13 +65,14 @@ $effect(() => {
 			values['controller_type'] = BuddyState.connectedControllers?.[0]?.type;
 			tick().then(() => {
 				if (values['controller_type']) {
-					page.url.searchParams.set('controller_type', values['controller_type'] as string);
+					const url = new URL(page.url.href);
+					url.searchParams.set('controller_type', values['controller_type'] as string);
 					// form?.requestSubmit();
 					// eslint-disable-next-line svelte/no-navigation-without-resolve
-					goto(page.url, {
+					goto(url, {
 						replaceState: true,
-						noScroll: true,
-						invalidate: [page.url]
+						reset: false,
+						invalidate: [url]
 					});
 				}
 			});
@@ -83,11 +84,17 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 </script>
 
 {#if method === 'POST' || method === 'post'}
-	<form bind:this={form} class="card glass" data-sveltekit-noscroll {...rest} use:enhance={enhanceParams}>
+	<form
+		bind:this={form}
+		class="card glass"
+		data-sveltekit-reset="false"
+		{...rest}
+		use:enhance={enhanceParams}
+	>
 		{@render formcontents()}
 	</form>
 {:else}
-	<form bind:this={form} class="card glass" data-sveltekit-noscroll {...rest}>
+	<form bind:this={form} class="card glass" data-sveltekit-reset="false" {...rest}>
 		{@render formcontents()}
 	</form>
 {/if}
