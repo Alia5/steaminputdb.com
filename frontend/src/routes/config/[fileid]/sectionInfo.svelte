@@ -4,6 +4,7 @@ export { sectionInfo };
 
 <script lang="ts">
 import { resolve } from '$app/paths';
+import type { ResponseData, ResponseVariantByKey } from '#lib/api/client.js';
 import type { components } from '#lib/api/openapi';
 import { selectAllHandler } from '#lib/attachments/selectAllHandler.svelte.js';
 import { configRating } from '#lib/snippets/configRating.svelte';
@@ -17,7 +18,7 @@ import { format, formatDistance, formatDistanceToNow, formatDuration, intervalTo
 	appInfo,
 	creatorInfo
 }: {
-	fileInfo: components['schemas']['ConfigDetailResponse'];
+	fileInfo: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/filedetails'>, 'file_id'>;
 	appInfo?: components['schemas']['AppItem'];
 
 	creatorInfo?: components['schemas']['UserInfoResponse'];

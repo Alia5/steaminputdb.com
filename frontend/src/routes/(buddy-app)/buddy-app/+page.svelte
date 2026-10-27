@@ -6,15 +6,15 @@ import { fade, slide } from 'svelte/transition';
 import type { PageProps } from './$types';
 import { getBuddySettings, getLatestVersion, steamClientStatus } from './requests';
 
-import { goto, invalidateAll } from '$app/navigation';
 import { tooltip } from '#lib/attachments/tooltip.svelte';
 import { clientWithSvelteFetch } from '#lib/buddy-api/client.js';
 import { log } from '#lib/log.js';
 import { toast } from '#lib/toaster/toaster.svelte';
+import { goto, refreshAll } from '$app/navigation';
 
+import Modal from '#lib/components/Modal.svelte';
 import { browser } from '$app/env';
 import { resolve } from '$app/paths';
-import Modal from '#lib/components/Modal.svelte';
 import IconHelp from '~icons/material-symbols/help-outline';
 import IconMDIChecked from '~icons/mdi/check-circle-outline';
 import IconMDICross from '~icons/mdi/close-circle-outline';
@@ -125,7 +125,7 @@ let installPending = $state(false);
 														BuddyState.pingBuddy(fetch);
 														goto(resolve('buddy-app'), {
 															replaceState: true,
-															invalidateAll: true
+															refreshAll: true
 														});
 													}, 5000);
 												})
@@ -291,7 +291,7 @@ let installPending = $state(false);
 										message: 'Config updated successfully',
 										color: 'green'
 									});
-									void invalidateAll();
+									void refreshAll();
 								}
 								if (err) {
 									throw err;
@@ -462,10 +462,10 @@ let installPending = $state(false);
 						installPending = false;
 						finishInstallModalOpen = false;
 						BuddyState.pingBuddy(fetch);
-						goto(resolve('buddy-app'), { replaceState: true, invalidateAll: true });
+						goto(resolve('buddy-app'), { replaceState: true, refreshAll: true });
 
 						setTimeout(() => {
-							goto(resolve('buddy-app'), { replaceState: true, invalidateAll: true });
+							goto(resolve('buddy-app'), { replaceState: true, refreshAll: true });
 						}, 5000);
 					});
 			}}

@@ -1,6 +1,5 @@
 import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
-import { clientWithSvelteFetch } from '#lib/api/client.js';
-import type { components } from '#lib/api/openapi';
+import { clientWithSvelteFetch, type ResponseData, type ResponseVariantByKey } from '#lib/api/client.js';
 import { log } from '#lib/log.js';
 import { fail, isHttpError } from '@sveltejs/kit';
 import { fetchConfigs } from '../../../lib/api/searchConfigs';
@@ -11,7 +10,7 @@ export const load: PageServerLoad = async ({  url, fetch }) => {
 
     const loadRes: {
         hasSearched?: boolean;
-        results?: components['schemas']['ConfigsResponse'];
+        results?: ResponseVariantByKey<ResponseData<'POST', '/v1/search/configs'>, 'items'>;
         searchError?: {
             status?: number;
             message?: string;

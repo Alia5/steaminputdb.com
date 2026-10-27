@@ -3,6 +3,7 @@ export { controllertype };
 </script>
 
 <script lang="ts">
+import type { ResponseData, ResponseVariantByKey } from '#lib/api/client.js';
 import type { components } from '#lib/api/openapi';
 import EightBitDo from '#lib/assets/steam_controller_type_svgs/8bitdo_ultimate.svg?component';
 import IcoCtrlGeneric from '#lib/assets/steam_controller_type_svgs/controller_generic.svg?component';
@@ -18,7 +19,13 @@ import XBox from '#lib/assets/steam_controller_type_svgs/xbox.svg?component';
 import Icon from '@iconify/svelte';
 </script>
 
-{#snippet controllertype({ item }: { item: components['schemas']['ConfigItem' | 'ConfigDetailResponse'] })}
+{#snippet controllertype({
+	item
+}: {
+	item:
+		| components['schemas']['ConfigItem']
+		| ResponseVariantByKey<ResponseData<'GET', '/v1/steam/filedetails'>, 'file_id'>;
+})}
 	{#if item.controller_type === 'controller_neptune'}
 		<IcoSD width="1.2em" />
 	{:else if item.controller_type === 'controller_triton'}

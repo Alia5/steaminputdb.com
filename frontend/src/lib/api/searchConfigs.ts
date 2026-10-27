@@ -1,6 +1,5 @@
 import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
-import { clientWithSvelteFetch } from '#lib/api/client.js';
-import type { components } from '#lib/api/openapi';
+import { clientWithSvelteFetch, type ResponseData, type ResponseVariantByKey } from '#lib/api/client.js';
 import { error } from '@sveltejs/kit';
 
 export const PAGE_SIZE = 20;
@@ -8,7 +7,7 @@ export const PAGE_SIZE = 20;
 export const fetchConfigs = async (
     fetch: typeof globalThis.fetch,
     params: URLSearchParams | FormData
-): Promise<components['schemas']['ConfigsResponse']> => {
+): Promise<ResponseVariantByKey<ResponseData<'POST', '/v1/search/configs'>, 'items'>> => {
     if (Array.from(params.keys()).length > 0) {
         const rankby = params.get('sort-by');
         const pageParam = params.get('page')?.toString();
@@ -56,15 +55,15 @@ export const fetchConfigs = async (
         });
         // log.debug('config search action', 'API response', r);
         if (r.error) {
-            error(r.error.status || 502, {
-                message: r.error.title || 'Failed to complete search',
-                ...r.error
-            });
+            error(
+                r.error.status || 502,
+                r.error.title || 'Failed to complete search',
+                {
+                    ...r.error
+                });
         }
         if (!r.data) {
-            error(502, {
-                message: 'No data received from search endpoint'
-            });
+            error(502, 'No data received from search endpoint');
         }
 
         return r.data;

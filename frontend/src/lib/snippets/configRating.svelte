@@ -30,12 +30,19 @@ const calculateScoreColor = (score: number, up: number, down: number) => {
 </script>
 
 <script lang="ts">
+import type { ResponseData, ResponseVariantByKey } from '#lib/api/client.js';
 import type { components } from '#lib/api/openapi';
 import { tooltip } from '#lib/attachments/tooltip.svelte';
 import Icon from '@iconify/svelte';
 </script>
 
-{#snippet configRating({ item }: { item: components['schemas']['ConfigItem' | 'ConfigDetailResponse'] })}
+{#snippet configRating({
+	item
+}: {
+	item:
+		| components['schemas']['ConfigItem']
+		| ResponseVariantByKey<ResponseData<'GET', '/v1/steam/filedetails'>, 'file_id'>;
+})}
 	{#if item.votes}
 		{@const scoreColor = calculateScoreColor(
 			item.votes.score ?? 0,

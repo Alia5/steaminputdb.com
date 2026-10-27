@@ -1,6 +1,7 @@
 <script lang="ts">
 import { browser } from '$app/env';
 import { page } from '$app/state';
+import type { ResponseData, ResponseVariantByKey } from '#lib/api/client.js';
 import type { components } from '#lib/api/openapi';
 import LayoutPreview from '#lib/components/layout_preview/LayoutPreview.svelte';
 import MarkdownSSR from '#lib/components/markdown/markdownSSR.svelte';
@@ -8,7 +9,9 @@ import { configurationFeatureList } from '#lib/snippets/configurationfeaturelist
 import { assetUrlBase, storePageBackgroundBase } from '#lib/steamapi/const.js';
 import ConfigInfoHeader from './configInfoHeader.svelte';
 
-const fileInfo: components['schemas']['ConfigDetailResponse'] = $derived(page.data.fileInfo);
+const fileInfo: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/filedetails'>, 'file_id'> = $derived(
+	page.data.fileInfo
+);
 const appInfo: components['schemas']['AppItem'] = $derived(page.data.appInfo);
 const creatorInfo: components['schemas']['UserInfoResponse'] | undefined = $derived(page.data.creatorInfo);
 

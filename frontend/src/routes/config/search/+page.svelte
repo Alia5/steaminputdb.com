@@ -3,6 +3,7 @@ import { deserialize } from '$app/forms';
 import { afterNavigate, beforeNavigate } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { page } from '$app/state';
+import type { ResponseData, ResponseVariantByKey } from '#lib/api/client.js';
 import type { components } from '#lib/api/openapi';
 import SC2 from '#lib/assets/SC2_Googley.svg.svelte';
 import { intersectionObserver } from '#lib/attachments/intersectionObserver.svelte.js';
@@ -59,7 +60,10 @@ const loadMore = async () => {
 			throw res;
 		}
 		results.items = results.items
-			.concat((res.data as components['schemas']['ConfigsResponse'])?.items ?? [])
+			.concat(
+				(res.data as ResponseVariantByKey<ResponseData<'POST', '/v1/search/configs'>, 'items'>)
+					?.items ?? []
+			)
 			.filter((item, index, self) => index === self.findIndex((i) => i.file_id === item.file_id));
 	} catch (e) {
 		log.error('Error loading more results', 'error', e);

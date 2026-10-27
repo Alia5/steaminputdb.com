@@ -4,11 +4,11 @@ const {
 	style,
 	thickness = '0.3em',
 	size
-} = $props<{
+}: {
 	style?: string;
 	size?: string;
 	thickness?: string;
-}>();
+} = $props();
 </script>
 
 <div style={`${style}; --thickness: ${thickness}; ${size ? `--height: ${size}` : ''}`}></div>

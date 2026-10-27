@@ -1,6 +1,6 @@
-import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
 import { clientWithSvelteFetch } from '#lib/api/client.js';
 import { log } from '#lib/log.js';
+import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
 import { error, fail, type Actions } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
@@ -19,7 +19,7 @@ export const load: PageServerLoad = async ({ url }) => {
     );
     if (!Object.keys(openIdParams).length) {
         log.error('Missing OpenID parameters in login callback');
-        error(400, { message: 'Missing OpenID parameters' });
+        error(400, 'Missing OpenID parameters');
     }
 
 

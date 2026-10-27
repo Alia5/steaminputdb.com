@@ -1,8 +1,8 @@
-import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
-import { clientWithSvelteFetch, type ResponseType } from '#lib/api/client.js';
+import { clientWithSvelteFetch, type Response, type ResponseData, type ResponseVariantByKey } from '#lib/api/client.js';
 import type { components } from '#lib/api/openapi';
 import { fetchConfigs } from '#lib/api/searchConfigs.js';
 import { log } from '#lib/log.js';
+import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
 import { error, fail, isHttpError } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -20,17 +20,15 @@ export const load: PageServerLoad = async ({ params, fetch, url }) => {
     }
 
     const loadRes: {
-        playerInfo?: components['schemas']['AppItem'];
-        configs?: components['schemas']['ConfigsResponse'];
+        playerInfo?: components['schemas']['UserInfoResponse'];
+        configs?: ResponseVariantByKey<ResponseData<'POST', '/v1/search/configs'>, 'items'>;
         searchError?:
             { status?: number; message?: string } &
             Record<string, unknown>;
     } = {};
 
     const client = clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL);
-    let infoResp: Awaited<ResponseType<'GET', '/v1/steam/userinfo'>> & {
-        data?: components['schemas']['AppItem'];
-    };
+    let infoResp: Response<'GET', '/v1/steam/userinfo'>;
 
 
     await Promise.all([ (async () => {
@@ -48,17 +46,21 @@ export const load: PageServerLoad = async ({ params, fetch, url }) => {
             });
         } catch (err) {
             log.error('Failed to fetch user details', 'user_id', user_id, 'error', err);
-            error(500, {
-                message: 'An unexpected error occurred while fetching user details',
-                err
-            });
+            error(
+                500,
+                'An unexpected error occurred while fetching user details',
+                {
+                    error: err
+                });
         }
         if (infoResp.error) {
             log.error('Failed to fetch user details', 'user_id', user_id, 'error', infoResp.error);
-            error(infoResp.error.status || 503, {
-                message: infoResp.error.detail || 'Failed to fetch user details',
-                error: infoResp.error
-            });
+            error(
+                infoResp.error.status || 503,
+                infoResp.error.detail || 'Failed to fetch user details',
+                {
+                    error: infoResp.error
+                });
         }
         if (!infoResp.data || !infoResp.data.personaname) {
             error(404, 'User not found');

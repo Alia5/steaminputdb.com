@@ -4,7 +4,12 @@
         "rewriteRelativeImportExtensions": true,
         "sourceMap": true,
         "strict": true,
-        "noUncheckedIndexedAccess": true
+        "noUncheckedIndexedAccess": true,
+        "paths": {
+            "#lib/*": [
+                "./src/lib/*"
+            ]
+        }
     },
     "include": [
         "src",

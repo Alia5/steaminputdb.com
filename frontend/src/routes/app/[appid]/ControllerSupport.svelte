@@ -1,6 +1,5 @@
 <script lang="ts">
-import { resolve } from '$app/paths';
-import type { components } from '#lib/api/openapi';
+import type { ResponseData, ResponseVariantByKey } from '#lib/api/client.js';
 import {
 	AppGlyphTagType,
 	HWFeature,
@@ -13,6 +12,7 @@ import {
 } from '#lib/api/steaminputdbEnums.js';
 import { tooltip } from '#lib/attachments/tooltip.svelte';
 import { CONTROLLER_LIST } from '#lib/components/search/controllerlist.svelte.js';
+import { resolve } from '$app/paths';
 
 import IcoHaptics from '#lib/assets/icohaptics.svg?component';
 import IcoMixedInput from '#lib/assets/mixedinput.svg?component';
@@ -44,7 +44,7 @@ import { getModHostNameNice, getModUrlName } from './modsUrlNames';
 const {
 	appInfo
 }: {
-	appInfo: components['schemas']['AppInfoItem'];
+	appInfo: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
 } = $props();
 let steaminputdbInfo = $derived(appInfo?.steaminputdb_info);
 
@@ -278,7 +278,7 @@ A feature where any logged in User will be able to to propose changes will follo
 					{@const glyphsInfo = steaminputdbInfo?.glyphs}
 					<div>
 						<div class="ctrl-glyphs">
-							{#each glyphsInfo.controllers?.sort((a, b) => {
+							{#each [...(glyphsInfo.controllers || [])]?.sort((a, b) => {
 								// eslint-disable-next-line prettier/prettier
                                 return controllerListOrder(a.controller_type)
                                     - controllerListOrder(b.controller_type)

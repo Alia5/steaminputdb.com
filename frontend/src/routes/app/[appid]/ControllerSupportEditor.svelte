@@ -35,9 +35,9 @@ import IcoTrash from '~icons/mdi/trash-can-outline';
 import IcoSpeaker from '~icons/mdi/volume';
 import IcoAudioHaptics from '~icons/mdi/volume-vibrate';
 
-import { enhance } from '$app/forms';
-import { invalidateAll } from '$app/navigation';
 import { toast } from '#lib/toaster/toaster.svelte';
+import { enhance } from '$app/forms';
+import { refreshAll } from '$app/navigation';
 import IcoCross from '~icons/mdi/close';
 import IcoEye from '~icons/mdi/eye';
 import IcoFloppy from '~icons/mdi/floppy';
@@ -50,7 +50,7 @@ let {
 	// eslint-disable-next-line no-useless-assignment
 	editControllerSupport = $bindable<boolean>(false)
 }: {
-	appInfo: components['schemas']['AppInfoItem'];
+	appInfo: components['schemas']['AppItem'];
 	editControllerSupport: boolean;
 } = $props();
 let steaminputdbInfo = $derived.by(() => {
@@ -76,7 +76,7 @@ let steaminputdbInfo = $derived.by(() => {
 	}
 
 	return draft?.steaminputdb_info as Exclude<
-		Required<components['schemas']['AppInfoItem']['steaminputdb_info']>,
+		Required<components['schemas']['AppItem']['steaminputdb_info']>,
 		undefined
 	>;
 });
@@ -111,7 +111,7 @@ let previewAppInfo = $derived({
 					message: 'Successfully saved controller support info',
 					color: 'green'
 				});
-				await invalidateAll();
+				await refreshAll();
 			}
 		};
 	}}
@@ -170,7 +170,9 @@ let previewAppInfo = $derived({
 							(t) => t.controller_type === type
 						);
 						if (index === -1) {
-							steaminputdbInfo.glyphs.controllers.push({ controller_type: type });
+							steaminputdbInfo.glyphs.controllers.push({
+								controller_type: type as 'controller_generic'
+							});
 						} else {
 							steaminputdbInfo.glyphs.controllers.splice(index, 1);
 						}
@@ -212,7 +214,7 @@ let previewAppInfo = $derived({
 	{/each}
 {/snippet}
 
-{#snippet steamInputAPIGlyphTag(tag: number, disabled: boolean)}
+{#snippet steamInputAPIGlyphTag(tag: 0 | 1 | 2 | 3, disabled: boolean)}
 	<label
 		for={`siapi-glyph-${tag}`}
 		class={disabled ? 'feature disabled' : 'feature '}
@@ -250,7 +252,10 @@ let previewAppInfo = $derived({
 	</label>
 {/snippet}
 
-{#snippet hwFeature(feature: number, family: number)}
+{#snippet hwFeature(
+	feature: components['schemas']['HWFeature']['feature'],
+	family: components['schemas']['HWFeature']['controller_family']
+)}
 	{@const entry = steaminputdbInfo.hw_features?.find(
 		(f) => f.feature === feature && f.controller_family === family
 	)}

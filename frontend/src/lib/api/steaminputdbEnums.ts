@@ -1,3 +1,4 @@
+import type { components } from './openapi';
 
 export const ControllerSupportRating = {
     None: 0,
@@ -79,7 +80,10 @@ export const SteamInputType = {
 export type SteamInputTypeValue = (typeof SteamInputType)[keyof typeof SteamInputType];
 
 
-export const HWFeaturesForFamily: Record<number, readonly number[]> = {
+export const HWFeaturesForFamily: Record<
+    components['schemas']['HWFeature']['controller_family'],
+    readonly (components['schemas']['HWFeature']['feature'])[]
+> = {
     [HWFeatureControllerType.Common]: [
         HWFeature.MotionInputs,
         HWFeature.NativeGyroCamera,
@@ -103,5 +107,5 @@ export const HWFeaturesForFamily: Record<number, readonly number[]> = {
     ]
 };
 
-export const isHWFeatureForFamily = (family: number | string | undefined, feature: number) =>
-    (HWFeaturesForFamily[Number(family)] ?? []).includes(feature);
+export const isHWFeatureForFamily = (family: number | string | undefined, feature: components['schemas']['HWFeature']['feature']) =>
+    (HWFeaturesForFamily[Number(family) as components['schemas']['HWFeature']['controller_family']] ?? []).includes(feature);

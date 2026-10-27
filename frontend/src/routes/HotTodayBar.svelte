@@ -1,6 +1,7 @@
 <script lang="ts">
 import { deserialize } from '$app/forms';
 import { resolve } from '$app/paths';
+import type { ResponseData, ResponseVariantByKey } from '#lib/api/client.js';
 import type { components } from '#lib/api/openapi';
 import { log } from '#lib/log.js';
 import { controllertype } from '#lib/snippets/controllertype.svelte';
@@ -15,7 +16,10 @@ type Config = components['schemas']['ConfigItem'];
 const {
 	hotConfigs
 }: {
-	hotConfigs: Exclude<components['schemas']['ConfigsResponse']['items'], null | undefined>;
+	hotConfigs: Exclude<
+		ResponseVariantByKey<ResponseData<'POST', '/v1/search/configs'>, 'items'>['items'],
+		null | undefined
+	>;
 } = $props();
 
 let infoAppIdMap = $state<Record<number, components['schemas']['AppItem']>>({});

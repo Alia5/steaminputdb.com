@@ -1,8 +1,7 @@
-import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
-import { clientWithSvelteFetch, type ResponseType } from '#lib/api/client.js';
-import type { components } from '#lib/api/openapi';
+import { clientWithSvelteFetch, type Response, type ResponseData, type ResponseVariantByKey } from '#lib/api/client.js';
 import { fetchConfigs } from '#lib/api/searchConfigs.js';
 import { log } from '#lib/log.js';
+import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
 import { error, fail, isHttpError } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -16,8 +15,8 @@ export const load: PageServerLoad = async ({ params, fetch, url }) => {
 
 
     const loadRes: {
-        appInfo?: components['schemas']['AppInfoItem'];
-        configs?: components['schemas']['ConfigsResponse'];
+        appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
+        configs?: ResponseVariantByKey<ResponseData<'POST', '/v1/search/configs'>, 'items'>;
         searchError?:
             { status?: number; message?: string } &
             Record<string, unknown>;
@@ -30,9 +29,7 @@ export const load: PageServerLoad = async ({ params, fetch, url }) => {
             }
 
             const client = clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL);
-            let infoResp: Awaited<ResponseType<'GET', '/v1/steam/appinfo/{app_id}'>> & {
-                data?: components['schemas']['AppInfoItem'];
-            };
+            let infoResp: Response<'GET', '/v1/steam/appinfo/{app_id}'>;
             try {
                 infoResp = await client.GET('/v1/steam/appinfo/{app_id}', {
                     params: {
@@ -49,19 +46,24 @@ export const load: PageServerLoad = async ({ params, fetch, url }) => {
                 });
             } catch (err) {
                 log.error('Failed to fetch app details', 'app_id', app_id, 'error', err);
-                error(500, {
-                    message: 'An unexpected error occurred while fetching app details',
-                    err
-                });
+                error(
+                    500,
+                    'An unexpected error occurred while fetching app details',
+                    {
+                        error: err
+                    });
             }
             if (infoResp.error) {
                 log.error('Failed to fetch app details', 'app_id', app_id, 'error', infoResp.error);
-                error(infoResp.error.status || 503, {
-                    message: infoResp.error.detail || 'Failed to fetch app details',
-                    error: infoResp.error
-                });
+                error(
+                    infoResp.error.status || 503,
+                    infoResp.error.detail || 'Failed to fetch app details',
+                    {
+                        error: infoResp.error
+                    });
             }
-            if (!infoResp.data || !infoResp.data.name) {
+            const data = infoResp.data as ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
+            if (!data || !data.name) {
                 infoResp.data = {
                     app_id,
                     name: `App ID: ${app_id}`,
@@ -70,7 +72,7 @@ export const load: PageServerLoad = async ({ params, fetch, url }) => {
                 };
             }
 
-            loadRes.appInfo = infoResp.data;
+            loadRes.appInfo = data;
         })(),
         (async () => {
             try {

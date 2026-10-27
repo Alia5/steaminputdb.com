@@ -3,6 +3,7 @@ import { browser } from '$app/env';
 
 import { resolve } from '$app/paths';
 
+import type { ResponseData, ResponseVariantByKey } from '#lib/api/client.js';
 import type { components } from '#lib/api/openapi';
 import { tooltip } from '#lib/attachments/tooltip.svelte';
 import { client } from '#lib/buddy-api/client.js';
@@ -25,7 +26,7 @@ let {
 	isMobileBrowser,
 	creatorInfo
 }: {
-	fileInfo: components['schemas']['ConfigDetailResponse'];
+	fileInfo: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/filedetails'>, 'file_id'>;
 	appInfo?: components['schemas']['AppItem'];
 	isMobileBrowser?: boolean;
 	creatorInfo?: components['schemas']['UserInfoResponse'];
@@ -37,7 +38,6 @@ const controller = $derived.by(() => {
         (c) => c.type == fileInfo.controller_type
     ) || CONTROLLER_LIST[0];
 });
-$inspect(controller);
 </script>
 
 <section class="cfg-head">

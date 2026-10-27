@@ -4,7 +4,7 @@ const CONTROLLER_SUPPORT_LEVEL_PARTIAL = 1;
 </script>
 
 <script lang="ts">
-import type { components } from '#lib/api/openapi';
+import type { ResponseData, ResponseVariantByKey } from '#lib/api/client.js';
 import { ControllerSupportRating } from '#lib/api/steaminputdbEnums.js';
 import { tooltip } from '#lib/attachments/tooltip.svelte';
 import { assetUrlBase, communityUrlBase, steamStoreUrlBase } from '#lib/steamapi/const.js';
@@ -42,7 +42,7 @@ let {
 	// eslint-disable-next-line no-useless-assignment
 	editControllerSupport = $bindable<boolean>(false)
 }: {
-	appInfo?: components['schemas']['AppInfoItem'];
+	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
 	fallbackName?: string;
 	isAllowedEditInfo?: boolean;
 	editControllerSupport?: boolean;

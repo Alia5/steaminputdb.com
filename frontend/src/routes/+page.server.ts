@@ -1,14 +1,14 @@
-import { resolve } from '$app/paths';
-import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
 import { clientWithSvelteFetch } from '#lib/api/client.js';
 import type { components } from '#lib/api/openapi';
 import { log } from '#lib/log.js';
+import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
+import { resolve } from '$app/paths';
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
 const HOT_UPDATE_PERIOD_HOURS = 6;
 let lastHotUpdate = 0;
-let hotToday = [] as components['schemas']['ConfigsResponse']['items'];
+let hotToday = [] as components['schemas']['ConfigItem'][];
 
 
 export const load: PageServerLoad = async (event) => {
@@ -39,7 +39,7 @@ export const load: PageServerLoad = async (event) => {
                 throw res.error;
             }
             lastHotUpdate = Date.now();
-            hotToday = (res.data as components['schemas']['ConfigsResponse'])?.items
+            hotToday = (res.data as { items?: components['schemas']['ConfigItem'][] })?.items
                 ?.filter((c) => c.app_id && Number.isInteger(c.app_id))
                 ?.sort((a, b) => (a.votes?.up || 0) > (b.votes?.up || 0) ? -1 : 1)
                 ?? [];

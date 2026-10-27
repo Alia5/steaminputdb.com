@@ -1,9 +1,9 @@
 <script lang="ts">
-import { browser } from '$app/env';
-import { deserialize } from '$app/forms';
-import type { ResponseType } from '#lib/api/client.js';
+import type { Response } from '#lib/api/client.js';
 import { Debounced } from '#lib/debounce.svelte.js';
 import { log } from '#lib/log.js';
+import { browser } from '$app/env';
+import { deserialize } from '$app/forms';
 import { cubicIn, cubicInOut, cubicOut } from 'svelte/easing';
 import { fly, slide } from 'svelte/transition';
 import Searchbar from '../search/searchbar.svelte';
@@ -16,7 +16,7 @@ let form = $state<HTMLFormElement>()!;
 let debounced = new Debounced<string>(223).eager();
 let focusState = new Debounced(96, false).eager();
 
-let previewResults = $state<ResponseType<'POST', '/v1/search/'>['data']>({
+let previewResults = $state<Response<'POST', '/v1/search/'>['data']>({
 	games: [],
 	configs: []
 });

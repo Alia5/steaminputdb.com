@@ -1,8 +1,5 @@
 <script lang="ts">
-import { deserialize } from '$app/forms';
-import { afterNavigate, beforeNavigate } from '$app/navigation';
-import { resolve } from '$app/paths';
-import { page } from '$app/state';
+import type { ResponseData, ResponseVariantByKey } from '#lib/api/client.js';
 import type { components } from '#lib/api/openapi';
 import { PAGE_SIZE } from '#lib/api/searchConfigs.js';
 import SC2 from '#lib/assets/SC2_Googley.svg.svelte';
@@ -17,6 +14,10 @@ import { configurationFeatureList } from '#lib/snippets/configurationfeaturelist
 import { controllertype } from '#lib/snippets/controllertype.svelte';
 import { statusCodeNames } from '#lib/statuscodes.js';
 import { assetUrlBase, communityUrlBase } from '#lib/steamapi/const.js';
+import { deserialize } from '$app/forms';
+import { afterNavigate, beforeNavigate } from '$app/navigation';
+import { resolve } from '$app/paths';
+import { page } from '$app/state';
 import Icon from '@iconify/svelte';
 import { formatDistance } from 'date-fns';
 import { onMount } from 'svelte';
@@ -122,7 +123,7 @@ const loadMore = async () => {
 	}
 
 	loadingMore = true;
-	const searchParams = page.url.searchParams;
+	const searchParams = page.url.searchParams as URLSearchParams;
 	searchParams.set('userid', page.params.userid);
 	searchParams.set('page', `${Math.floor(results.items.length / PAGE_SIZE) + 1}`);
 	try {
@@ -135,7 +136,10 @@ const loadMore = async () => {
 			throw res;
 		}
 		results.items = results.items
-			.concat((res.data as components['schemas']['ConfigsResponse'])?.items ?? [])
+			.concat(
+				(res.data as ResponseVariantByKey<ResponseData<'POST', '/v1/search/configs'>, 'items'>)
+					?.items ?? []
+			)
 			.filter((item, index, self) => index === self.findIndex((i) => i.file_id === item.file_id));
 	} catch (e) {
 		log.error('Error loading more results', 'error', e);

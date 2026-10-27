@@ -3,6 +3,7 @@ export { configurationFeatureList };
 </script>
 
 <script lang="ts">
+import type { ResponseData, ResponseVariantByKey } from '#lib/api/client.js';
 import type { components } from '#lib/api/openapi';
 import Icon from '@iconify/svelte';
 </script>
@@ -10,7 +11,9 @@ import Icon from '@iconify/svelte';
 {#snippet configurationFeatureList({
 	fileInfo
 }: {
-	fileInfo: components['schemas']['ConfigItem' | 'ConfigDetailResponse'];
+	fileInfo:
+		| components['schemas']['ConfigItem']
+		| ResponseVariantByKey<ResponseData<'GET', '/v1/steam/filedetails'>, 'file_id'>;
 })}
 	{#each fileInfo.tags?.filter((t) => t.startsWith('feature_') && !t.endsWith('_activator')) as tag (tag)}
 		<span class="feature">

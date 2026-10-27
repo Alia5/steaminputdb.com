@@ -1,10 +1,10 @@
 <script lang="ts">
-import { resolve } from '$app/paths';
-import { page } from '$app/state';
 import Logo from '#lib/assets/logo.svg?component';
 import { intersectionObserver } from '#lib/attachments/intersectionObserver.svelte.js';
 import { setStylePropertyCallback } from '#lib/attachments/setStylePropertyCallback.svelte.js';
 import Themetoggle from '#lib/components/theme/toggle.svelte';
+import { resolve } from '$app/paths';
+import { page } from '$app/state';
 import { swipeable } from '@svelte-put/swipeable';
 import { cubicIn, cubicOut } from 'svelte/easing';
 import { fly } from 'svelte/transition';
@@ -24,8 +24,8 @@ const HIDE_THRESHOLD_PX = 72;
 
 let searchShowsResults = $state(false);
 
-import { browser } from '$app/env';
 import { BuddyState } from '#lib/buddy-app/buddyState.svelte.js';
+import { browser } from '$app/env';
 import IconNews from '~icons/material-symbols/news-rounded';
 import IconAccount from '~icons/mdi/account';
 import IconSettings from '~icons/mdi/cog';
