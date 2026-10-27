@@ -3,84 +3,10 @@ components:
     AppFilter:
       additionalProperties: false
       properties:
-        include_demos:
-          default: false
-          description: Include demos in the search results
-          type: boolean
-        include_games:
-          default: true
-          description: Include games in the search results
-          type: boolean
-        include_mods:
-          default: false
-          description: Include mods in the search results
-          type: boolean
-      type: object
-    AppInfoItem:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          examples:
-            - http://localhost:8889/schemas/AppInfoItem.json
-          format: uri
-          readOnly: true
-          type: string
-        app_id:
-          examples:
-            - 440
-          format: int32
-          minimum: 0
-          type:
-            - integer
-            - "null"
-        assets:
-          $ref: "#/components/schemas/StoreItem_Assets"
-        basic_info:
-          $ref: "#/components/schemas/StoreItem_BasicInfo"
-        controller_support:
-          $ref: "#/components/schemas/ControllerSupport"
-        links:
-          items:
-            type: string
-          type: array
-        name:
-          examples:
-            - Team Fortress 2
-          type:
-            - string
-            - "null"
-        official_configs:
-          additionalProperties:
-            format: int64
-            minimum: 0
-            type: integer
-          type: object
-        platforms:
-          $ref: "#/components/schemas/AppsPlatforms"
-        release:
-          $ref: "#/components/schemas/AppsRelease"
+        steam_type:
+          $ref: "#/components/schemas/SteamTypeIncludeFilter"
         steaminputdb_info:
-          $ref: "#/components/schemas/SIDBControllerSupport"
-        store_url_path:
-          examples:
-            - app/440/Team_Fortress_2
-          type:
-            - string
-            - "null"
-        type:
-          enum:
-            - game
-            - demo
-            - mod
-          examples:
-            - game
-          type: string
-      required:
-        - app_id
-        - name
-        - store_url_path
-        - type
+          $ref: "#/components/schemas/SteamInputDBInfoFilter"
       type: object
     AppItem:
       additionalProperties: false
@@ -111,6 +37,8 @@ components:
           $ref: "#/components/schemas/AppsPlatforms"
         release:
           $ref: "#/components/schemas/AppsRelease"
+        steaminputdb_info:
+          $ref: "#/components/schemas/SIDBControllerSupport"
         store_url_path:
           examples:
             - app/440/Team_Fortress_2
@@ -130,6 +58,25 @@ components:
         - name
         - store_url_path
         - type
+      type: object
+    AppOrder:
+      additionalProperties: false
+      properties:
+        by:
+          default: default
+          description: Ignored for Steam Store results
+          enum:
+            - default
+            - name
+            - controller_support_rating
+            - updated
+            - release_date
+          type: string
+        direction:
+          enum:
+            - asc
+            - desc
+          type: string
       type: object
     AppsInclude:
       additionalProperties: false
@@ -157,6 +104,10 @@ components:
         release:
           default: false
           description: Include app release information in the response
+          type: boolean
+        steaminputdb_info:
+          default: false
+          description: Include Steam Input DB info
           type: boolean
       type: object
     AppsPlatforms:
@@ -206,6 +157,13 @@ components:
           maximum: 50
           minimum: 0
           type: integer
+        order:
+          $ref: "#/components/schemas/AppOrder"
+        page:
+          description: Page number for paginated results
+          format: int32
+          minimum: 0
+          type: integer
         query_text:
           description: The search query string
           maxLength: 100
@@ -227,27 +185,6 @@ components:
           format: date-time
           type: string
       type: object
-    AppsResponse:
-      additionalProperties: false
-      properties:
-        items:
-          items:
-            $ref: "#/components/schemas/AppItem"
-          type:
-            - array
-            - "null"
-        total:
-          description: Total number of matching items
-          examples:
-            - 123
-          format: int32
-          type:
-            - integer
-            - "null"
-      required:
-        - total
-        - items
-      type: object
     AvatarFrame:
       additionalProperties: false
       properties:
@@ -262,32 +199,6 @@ components:
       required:
         - small
         - large
-      type: object
-    CPublishedFile_GetDetails_Response:
-      additionalProperties: false
-      properties:
-        publishedfiledetails:
-          items:
-            $ref: "#/components/schemas/PublishedFileDetails"
-          type:
-            - array
-            - "null"
-      type: object
-    CPublishedFile_QueryFiles_Response:
-      additionalProperties: false
-      properties:
-        next_cursor:
-          type: string
-        publishedfiledetails:
-          items:
-            $ref: "#/components/schemas/PublishedFileDetails"
-          type:
-            - array
-            - "null"
-        total:
-          format: int32
-          minimum: 0
-          type: integer
       type: object
     CStoreQueryPerResultMetadata:
       additionalProperties: false
@@ -324,179 +235,6 @@ components:
         total_matching_records:
           format: int32
           type: integer
-      type: object
-    CStoreQuery_SearchSuggestions_Response:
-      additionalProperties: false
-      properties:
-        ids:
-          items:
-            $ref: "#/components/schemas/StoreItemID"
-          type:
-            - array
-            - "null"
-        metadata:
-          $ref: "#/components/schemas/CStoreQueryResultMetadata"
-        store_items:
-          items:
-            $ref: "#/components/schemas/StoreItem"
-          type:
-            - array
-            - "null"
-      type: object
-    ConfigDetailResponse:
-      additionalProperties: false
-      properties:
-        app_id:
-          examples:
-            - 420
-          format: int32
-          minimum: 0
-          type: integer
-        app_id_string:
-          description: AppID as string or name for Non-Steam Games
-          examples:
-            - "420"
-          type:
-            - string
-            - "null"
-        controller_native:
-          description: Unsure
-          examples:
-            - true
-          type: boolean
-        controller_type:
-          description: Type of controller this configuration is designed for
-          examples:
-            - controller_steamcontroller_gordon
-          type: string
-        controller_type_nice:
-          description: Human-friendly name of the controller type
-          examples:
-            - Steam Controller (2015)
-          type: string
-        creator_id:
-          description: Steam User ID of the configuration creator
-          examples:
-            - "76561198000000000"
-          type: string
-        description:
-          examples:
-            - An awesome configuration for an awesome game
-          type:
-            - string
-            - "null"
-        file_id:
-          examples:
-            - 1234567890
-          format: int64
-          minimum: 0
-          type:
-            - integer
-            - "null"
-        file_name:
-          examples:
-            - controllerconfig.vdf
-          type:
-            - string
-            - "null"
-        file_size:
-          description: File size in bytes
-          examples:
-            - 2048
-          format: int64
-          minimum: 0
-          type:
-            - integer
-            - "null"
-        file_url:
-          examples:
-            - https://cdn.steamusercontent.com/ugc/UGCID/HASH
-          type:
-            - string
-            - "null"
-        lifetime_playtime_seconds:
-          description: Total playtime in seconds
-          examples:
-            - 4474585092
-          format: int64
-          minimum: 0
-          type:
-            - integer
-            - "null"
-        lifetime_playtime_sessions:
-          description: Total number of playtime sessions
-          examples:
-            - 1234
-          format: int64
-          minimum: 0
-          type:
-            - integer
-            - "null"
-        playtime_seconds:
-          description: Total playtime in seconds with the specified time period
-          examples:
-            - 4474585092
-          format: int64
-          minimum: 0
-          type:
-            - integer
-            - "null"
-        playtime_sessions:
-          description: Total number of playtime sessions within the specified time period
-          examples:
-            - 1234
-          format: int64
-          minimum: 0
-          type:
-            - integer
-            - "null"
-        subscriptions:
-          description: Total number of Downloads
-          examples:
-            - 1500
-          format: int32
-          minimum: 0
-          type:
-            - integer
-            - "null"
-        tags:
-          description: List of tags associated with the configuration
-          examples:
-            - - controller_xboxone
-              - feature_gyro
-          items:
-            type: string
-          type: array
-        time_created:
-          format: date-time
-          type: string
-        time_updated:
-          format: date-time
-          type: string
-        title:
-          examples:
-            - My Awesome Config
-          type:
-            - string
-            - "null"
-        votes:
-          $ref: "#/components/schemas/ConfigDetailResponseVotesStruct"
-      required:
-        - playtime_seconds
-        - playtime_sessions
-        - title
-        - description
-        - app_id_string
-        - file_id
-        - file_name
-        - file_url
-        - file_size
-        - creator_id
-        - time_created
-        - time_updated
-        - lifetime_playtime_seconds
-        - lifetime_playtime_sessions
-        - subscriptions
       type: object
     ConfigDetailResponseVotesStruct:
       additionalProperties: false
@@ -592,6 +330,31 @@ components:
           type: boolean
         controller_type:
           description: Type of controller this configuration is designed for
+          enum:
+            - controller_8bitdo
+            - controller_android
+            - controller_generic
+            - controller_hori_steam
+            - controller_legion_go_s
+            - controller_mobile_touch
+            - controller_neptune
+            - controller_ps3
+            - controller_ps4
+            - controller_ps5
+            - controller_ps5_edge
+            - controller_rog_ally
+            - controller_steamcontroller_gordon
+            - controller_steamcontroller_headcrab
+            - controller_steamframe_pair
+            - controller_switch2_pro
+            - controller_switch_joycon_left
+            - controller_switch_joycon_pair
+            - controller_switch_joycon_right
+            - controller_switch_pro
+            - controller_triton
+            - controller_xbox360
+            - controller_xboxelite
+            - controller_xboxone
           examples:
             - controller_steamcontroller_gordon
           type: string
@@ -806,19 +569,6 @@ components:
           minimum: 0
           type: integer
       type: object
-    ConfigsResponse:
-      additionalProperties: false
-      properties:
-        items:
-          items:
-            $ref: "#/components/schemas/ConfigItem"
-          type:
-            - array
-            - "null"
-        total:
-          format: int64
-          type: integer
-      type: object
     ControllerSupport:
       additionalProperties: false
       properties:
@@ -833,10 +583,29 @@ components:
         steaminputapi_support:
           type: boolean
         support_level:
+          description: "Steam controller support level: 0=None, 1=Partial, 2=Full"
           enum:
             - 0
             - 1
             - 2
+          format: int64
+          type: integer
+      type: object
+    ControllerSupportFilter:
+      additionalProperties: false
+      properties:
+        or_better:
+          type: boolean
+        rating:
+          description: "SteamInputDB controller support rating: 0=None, 1=Wood, 2=Stone, 3=Bronze, 4=Silver, 5=Gold, 6=Platinum"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
           format: int64
           type: integer
       type: object
@@ -904,6 +673,31 @@ components:
       properties:
         controller_type:
           description: Type of controller this configuration is designed for
+          enum:
+            - controller_8bitdo
+            - controller_android
+            - controller_generic
+            - controller_hori_steam
+            - controller_legion_go_s
+            - controller_mobile_touch
+            - controller_neptune
+            - controller_ps3
+            - controller_ps4
+            - controller_ps5
+            - controller_ps5_edge
+            - controller_rog_ally
+            - controller_steamcontroller_gordon
+            - controller_steamcontroller_headcrab
+            - controller_steamframe_pair
+            - controller_switch2_pro
+            - controller_switch_joycon_left
+            - controller_switch_joycon_pair
+            - controller_switch_joycon_right
+            - controller_switch_pro
+            - controller_triton
+            - controller_xbox360
+            - controller_xboxelite
+            - controller_xboxone
           examples:
             - controller_steamcontroller_gordon
           type: string
@@ -930,13 +724,78 @@ components:
         notes:
           type: string
       type: object
+    GlyphInfoFilter:
+      additionalProperties: false
+      properties:
+        auto_detect:
+          type:
+            - boolean
+            - "null"
+        controllers:
+          description: "Steam controller type: controller_8bitdo=8BitDo, controller_android=Android, controller_generic=Generic, controller_hori_steam=Horipad Steam, controller_legion_go_s=Lenovo Legion Go S, controller_mobile_touch=Mobile Touch, controller_neptune=Steam Deck, controller_ps3=DualShock 3, controller_ps4=DualShock 4, controller_ps5=DualSense, controller_ps5_edge=DualSense Edge, controller_rog_ally=ASUS ROG Ally, controller_steamcontroller_gordon=Steam Controller (2015), controller_steamcontroller_headcrab=Steam Controller (Headcrab), controller_steamframe_pair=Steam Frame Controller Pair, controller_switch2_pro=Nintendo Switch 2 Pro, controller_switch_joycon_left=Nintendo Switch Joy-Con (Left), controller_switch_joycon_pair=Nintendo Switch Joy-Con (Pair), controller_switch_joycon_right=Nintendo Switch Joy-Con (Right), controller_switch_pro=Nintendo Switch Pro, controller_triton=Steam Controller, controller_xbox360=Xbox 360, controller_xboxelite=Xbox Elite, controller_xboxone=Xbox One"
+          items:
+            description: "Steam controller type: controller_8bitdo=8BitDo, controller_android=Android, controller_generic=Generic, controller_hori_steam=Horipad Steam, controller_legion_go_s=Lenovo Legion Go S, controller_mobile_touch=Mobile Touch, controller_neptune=Steam Deck, controller_ps3=DualShock 3, controller_ps4=DualShock 4, controller_ps5=DualSense, controller_ps5_edge=DualSense Edge, controller_rog_ally=ASUS ROG Ally, controller_steamcontroller_gordon=Steam Controller (2015), controller_steamcontroller_headcrab=Steam Controller (Headcrab), controller_steamframe_pair=Steam Frame Controller Pair, controller_switch2_pro=Nintendo Switch 2 Pro, controller_switch_joycon_left=Nintendo Switch Joy-Con (Left), controller_switch_joycon_pair=Nintendo Switch Joy-Con (Pair), controller_switch_joycon_right=Nintendo Switch Joy-Con (Right), controller_switch_pro=Nintendo Switch Pro, controller_triton=Steam Controller, controller_xbox360=Xbox 360, controller_xboxelite=Xbox Elite, controller_xboxone=Xbox One"
+            enum:
+              - controller_8bitdo
+              - controller_android
+              - controller_generic
+              - controller_hori_steam
+              - controller_legion_go_s
+              - controller_mobile_touch
+              - controller_neptune
+              - controller_ps3
+              - controller_ps4
+              - controller_ps5
+              - controller_ps5_edge
+              - controller_rog_ally
+              - controller_steamcontroller_gordon
+              - controller_steamcontroller_headcrab
+              - controller_steamframe_pair
+              - controller_switch2_pro
+              - controller_switch_joycon_left
+              - controller_switch_joycon_pair
+              - controller_switch_joycon_right
+              - controller_switch_pro
+              - controller_triton
+              - controller_xbox360
+              - controller_xboxelite
+              - controller_xboxone
+            type: string
+          type:
+            - array
+            - "null"
+        manual_select:
+          type:
+            - boolean
+            - "null"
+      type: object
     HWFeature:
       additionalProperties: false
       properties:
         controller_family:
+          description: "Controller family: 0=Common, 1=Steam, 2=PlayStation, 3=Xbox, 4=Nintendo"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
           format: int64
           type: integer
         feature:
+          description: "Controller hardware feature: 0=Motion inputs, 1=Native gyro camera, 2=Rumble, 3=HD haptics, 4=Lightbar, 5=Adaptive triggers (wired), 6=Impulse triggers, 7=Touchpads, 8=Audio haptics, 9=Adaptive triggers (wireless), 10=Speaker"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+            - 8
+            - 9
+            - 10
           format: int64
           type: integer
         notes:
@@ -944,6 +803,50 @@ components:
       required:
         - feature
         - controller_family
+      type: object
+    HardwareFeatureFilterItem:
+      additionalProperties: false
+      properties:
+        controller_family:
+          description: "Controller family: 0=Common, 1=Steam, 2=PlayStation, 3=Xbox, 4=Nintendo"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+          format: int64
+          type:
+            - integer
+            - "null"
+        feature:
+          description: "Controller hardware feature: 0=Motion inputs, 1=Native gyro camera, 2=Rumble, 3=HD haptics, 4=Lightbar, 5=Adaptive triggers (wired), 6=Impulse triggers, 7=Touchpads, 8=Audio haptics, 9=Adaptive triggers (wireless), 10=Speaker"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+            - 8
+            - 9
+            - 10
+          format: int64
+          type: integer
+      required:
+        - feature
+      type: object
+    HardwareFeaturesFilter:
+      additionalProperties: false
+      properties:
+        features:
+          items:
+            $ref: "#/components/schemas/HardwareFeatureFilterItem"
+          type:
+            - array
+            - "null"
       type: object
     LoginResponse:
       additionalProperties: false
@@ -1019,6 +922,30 @@ components:
         - movie_webm
         - movie_mp4
       type: object
+    MixedInputFilter:
+      additionalProperties: false
+      properties:
+        glyph_flicker:
+          type:
+            - boolean
+            - "null"
+        has_mods:
+          type:
+            - boolean
+            - "null"
+        or_better:
+          type: boolean
+        type:
+          description: "Mixed input (controller + mouse/keyboard simultaneously) support: 0=Unknown, 1=Unsupported, 2=Supported, 3=Supported with mod, 4=Other"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+          format: int64
+          type: integer
+      type: object
     MixedInputInfo:
       additionalProperties: false
       properties:
@@ -1035,6 +962,13 @@ components:
         notes:
           type: string
         type:
+          description: "Mixed input (controller + mouse/keyboard simultaneously) support: 0=Unknown, 1=Unsupported, 2=Supported, 3=Supported with mod, 4=Other"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
           format: int64
           type: integer
       required:
@@ -1527,6 +1461,15 @@ components:
         controller_support_notes:
           type: string
         controller_support_rating:
+          description: "SteamInputDB controller support rating: 0=None, 1=Wood, 2=Stone, 3=Bronze, 4=Silver, 5=Gold, 6=Platinum"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
           format: int64
           type: integer
         glyphs:
@@ -1607,10 +1550,23 @@ components:
       additionalProperties: false
       properties:
         camera_support:
+          description: "Camera control via Steam Input API: 0=Unknown, 1=None, 2=Partial, 3=Full"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
           format: int64
           type: integer
         glyphs:
+          description: "Where controller glyphs are shown: 0=Unknown, 1=Steam Input API buttons, 2=In-game buttons, 3=Steam Input API texts"
           items:
+            description: "Where controller glyphs are shown: 0=Unknown, 1=Steam Input API buttons, 2=In-game buttons, 3=Steam Input API texts"
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
             format: int64
             type: integer
           type:
@@ -1623,12 +1579,28 @@ components:
             - string
             - "null"
         steam_input_type:
+          description: "Steam Input integration type: 0=Unknown, 1=None, 2=Virtual gamepad, 3=Native API, 4=Required"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
           format: int64
           type:
             - integer
             - "null"
         support_tags:
+          description: "Steam Input API support type: 0=Unknown, 1=None, 2=In-game actions, 3=Action sets, 4=XInput actions, 5=Discontinued"
           items:
+            description: "Steam Input API support type: 0=Unknown, 1=None, 2=In-game actions, 3=Action sets, 4=XInput actions, 5=Discontinued"
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
             format: int64
             type: integer
           type:
@@ -1636,6 +1608,67 @@ components:
             - "null"
       required:
         - camera_support
+      type: object
+    SteamInputAPISupportFilter:
+      additionalProperties: false
+      properties:
+        camera_support_type:
+          description: "Camera control via Steam Input API: 0=Unknown, 1=None, 2=Partial, 3=Full"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+          format: int64
+          type:
+            - integer
+            - "null"
+        pixels_per_360_known:
+          type:
+            - boolean
+            - "null"
+        steam_input_api_glyphs:
+          description: "Where controller glyphs are shown: 0=Unknown, 1=Steam Input API buttons, 2=In-game buttons, 3=Steam Input API texts"
+          items:
+            description: "Where controller glyphs are shown: 0=Unknown, 1=Steam Input API buttons, 2=In-game buttons, 3=Steam Input API texts"
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+            format: int64
+            type: integer
+          type:
+            - array
+            - "null"
+        support_tags:
+          description: "Steam Input API support type: 0=Unknown, 1=None, 2=In-game actions, 3=Action sets, 4=XInput actions, 5=Discontinued"
+          items:
+            description: "Steam Input API support type: 0=Unknown, 1=None, 2=In-game actions, 3=Action sets, 4=XInput actions, 5=Discontinued"
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+            format: int64
+            type: integer
+          type:
+            - array
+            - "null"
+        type:
+          description: "Steam Input integration type: 0=Unknown, 1=None, 2=Virtual gamepad, 3=Native API, 4=Required"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+          format: int64
+          type:
+            - integer
+            - "null"
       type: object
     SteamInputDBInfo:
       additionalProperties: false
@@ -1649,6 +1682,40 @@ components:
           type: boolean
       required:
         - registered_at
+      type: object
+    SteamInputDBInfoFilter:
+      additionalProperties: false
+      properties:
+        controller_support:
+          $ref: "#/components/schemas/ControllerSupportFilter"
+        glyph_info:
+          $ref: "#/components/schemas/GlyphInfoFilter"
+        hardware_features:
+          $ref: "#/components/schemas/HardwareFeaturesFilter"
+        is_steam_input_db_enhanced:
+          type:
+            - boolean
+            - "null"
+        mixed_input:
+          $ref: "#/components/schemas/MixedInputFilter"
+        steam_input_api_support:
+          $ref: "#/components/schemas/SteamInputAPISupportFilter"
+      type: object
+    SteamTypeIncludeFilter:
+      additionalProperties: false
+      properties:
+        include_demos:
+          default: false
+          description: Include demos in the search results
+          type: boolean
+        include_games:
+          default: true
+          description: Include games in the search results
+          type: boolean
+        include_mods:
+          default: false
+          description: Include mods in the search results
+          type: boolean
       type: object
     StoreBrowseFilterFailure:
       additionalProperties: false
@@ -2393,6 +2460,15 @@ components:
         controller_support_notes:
           type: string
         controller_support_rating:
+          description: "SteamInputDB controller support rating: 0=None, 1=Wood, 2=Stone, 3=Bronze, 4=Silver, 5=Gold, 6=Platinum"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
           format: int64
           type: integer
         glyphs:
@@ -2615,8 +2691,35 @@ paths:
             application/json:
               schema:
                 oneOf:
-                  - $ref: "#/components/schemas/ConfigsResponse"
-                  - $ref: "#/components/schemas/CPublishedFile_QueryFiles_Response"
+                  - additionalProperties: false
+                    properties:
+                      next_cursor:
+                        type: string
+                      publishedfiledetails:
+                        items:
+                          $ref: "#/components/schemas/PublishedFileDetails"
+                        type:
+                          - array
+                          - "null"
+                      total:
+                        format: int32
+                        minimum: 0
+                        type: integer
+                    title: Raw
+                    type: object
+                  - additionalProperties: false
+                    properties:
+                      items:
+                        items:
+                          $ref: "#/components/schemas/ConfigItem"
+                        type:
+                          - array
+                          - "null"
+                      total:
+                        format: int64
+                        type: integer
+                    title: Configs
+                    type: object
           description: OK
         "422":
           content:
@@ -2633,7 +2736,7 @@ paths:
       summary: Search SteamInput configurations
       tags:
         - search
-        - search configs
+        - configs
   /v1/search/games:
     post:
       description: Search for games that are available on Steam
@@ -2649,8 +2752,43 @@ paths:
             application/json:
               schema:
                 oneOf:
-                  - $ref: "#/components/schemas/AppsResponse"
-                  - $ref: "#/components/schemas/CStoreQuery_SearchSuggestions_Response"
+                  - additionalProperties: false
+                    properties:
+                      items:
+                        items:
+                          $ref: "#/components/schemas/AppItem"
+                        type:
+                          - array
+                          - "null"
+                      total:
+                        description: Total number of matching items
+                        examples:
+                          - 123
+                        format: int64
+                        type: integer
+                    required:
+                      - total
+                      - items
+                    title: Apps
+                    type: object
+                  - additionalProperties: false
+                    properties:
+                      ids:
+                        items:
+                          $ref: "#/components/schemas/StoreItemID"
+                        type:
+                          - array
+                          - "null"
+                      metadata:
+                        $ref: "#/components/schemas/CStoreQueryResultMetadata"
+                      store_items:
+                        items:
+                          $ref: "#/components/schemas/StoreItem"
+                        type:
+                          - array
+                          - "null"
+                    title: Raw
+                    type: object
           description: OK
         "422":
           content:
@@ -2667,7 +2805,7 @@ paths:
       summary: Search Steam games
       tags:
         - search
-        - search games
+        - games
         - controller support
   /v1/steam/appinfo/{app_id}:
     get:
@@ -2715,7 +2853,76 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AppInfoItem"
+                oneOf:
+                  - additionalProperties: false
+                    properties:
+                      app_id:
+                        examples:
+                          - 440
+                        format: int32
+                        minimum: 0
+                        type:
+                          - integer
+                          - "null"
+                      assets:
+                        $ref: "#/components/schemas/StoreItem_Assets"
+                      basic_info:
+                        $ref: "#/components/schemas/StoreItem_BasicInfo"
+                      controller_support:
+                        $ref: "#/components/schemas/ControllerSupport"
+                      links:
+                        items:
+                          type: string
+                        type: array
+                      name:
+                        examples:
+                          - Team Fortress 2
+                        type:
+                          - string
+                          - "null"
+                      official_configs:
+                        additionalProperties:
+                          format: int64
+                          minimum: 0
+                          type: integer
+                        type: object
+                      platforms:
+                        $ref: "#/components/schemas/AppsPlatforms"
+                      release:
+                        $ref: "#/components/schemas/AppsRelease"
+                      steaminputdb_info:
+                        $ref: "#/components/schemas/SIDBControllerSupport"
+                      store_url_path:
+                        examples:
+                          - app/440/Team_Fortress_2
+                        type:
+                          - string
+                          - "null"
+                      type:
+                        enum:
+                          - game
+                          - demo
+                          - mod
+                        examples:
+                          - game
+                        type: string
+                    required:
+                      - app_id
+                      - name
+                      - store_url_path
+                      - type
+                    title: AppInfoItem
+                    type: object
+                  - additionalProperties: false
+                    properties:
+                      store_items:
+                        items:
+                          $ref: "#/components/schemas/StoreItem"
+                        type:
+                          - array
+                          - "null"
+                    title: Raw
+                    type: object
           description: OK
         "403":
           content:
@@ -2750,6 +2957,7 @@ paths:
       summary: Get Steam app and steaminputdb controller support infos
       tags:
         - steam
+        - games
         - controller support
   /v1/steam/appinfo/{app_id}/steaminputdbinfos:
     patch:
@@ -2771,7 +2979,77 @@ paths:
         "200":
           content:
             application/json:
-              schema: {}
+              schema:
+                oneOf:
+                  - additionalProperties: false
+                    properties:
+                      app_id:
+                        examples:
+                          - 440
+                        format: int32
+                        minimum: 0
+                        type:
+                          - integer
+                          - "null"
+                      assets:
+                        $ref: "#/components/schemas/StoreItem_Assets"
+                      basic_info:
+                        $ref: "#/components/schemas/StoreItem_BasicInfo"
+                      controller_support:
+                        $ref: "#/components/schemas/ControllerSupport"
+                      links:
+                        items:
+                          type: string
+                        type: array
+                      name:
+                        examples:
+                          - Team Fortress 2
+                        type:
+                          - string
+                          - "null"
+                      official_configs:
+                        additionalProperties:
+                          format: int64
+                          minimum: 0
+                          type: integer
+                        type: object
+                      platforms:
+                        $ref: "#/components/schemas/AppsPlatforms"
+                      release:
+                        $ref: "#/components/schemas/AppsRelease"
+                      steaminputdb_info:
+                        $ref: "#/components/schemas/SIDBControllerSupport"
+                      store_url_path:
+                        examples:
+                          - app/440/Team_Fortress_2
+                        type:
+                          - string
+                          - "null"
+                      type:
+                        enum:
+                          - game
+                          - demo
+                          - mod
+                        examples:
+                          - game
+                        type: string
+                    required:
+                      - app_id
+                      - name
+                      - store_url_path
+                      - type
+                    title: AppInfoItem
+                    type: object
+                  - additionalProperties: false
+                    properties:
+                      store_items:
+                        items:
+                          $ref: "#/components/schemas/StoreItem"
+                        type:
+                          - array
+                          - "null"
+                    title: Raw
+                    type: object
           description: OK
         default:
           content:
@@ -2782,6 +3060,7 @@ paths:
       summary: Update Steam Input DB Controller support info
       tags:
         - controller support
+        - games
   /v1/steam/filedetails:
     get:
       description: |-
@@ -2819,8 +3098,196 @@ paths:
             application/json:
               schema:
                 oneOf:
-                  - $ref: "#/components/schemas/ConfigDetailResponse"
-                  - $ref: "#/components/schemas/CPublishedFile_GetDetails_Response"
+                  - additionalProperties: false
+                    properties:
+                      app_id:
+                        examples:
+                          - 420
+                        format: int32
+                        minimum: 0
+                        type: integer
+                      app_id_string:
+                        description: AppID as string or name for Non-Steam Games
+                        examples:
+                          - "420"
+                        type:
+                          - string
+                          - "null"
+                      controller_native:
+                        description: Unsure
+                        examples:
+                          - true
+                        type: boolean
+                      controller_type:
+                        description: Type of controller this configuration is designed for
+                        enum:
+                          - controller_8bitdo
+                          - controller_android
+                          - controller_generic
+                          - controller_hori_steam
+                          - controller_legion_go_s
+                          - controller_mobile_touch
+                          - controller_neptune
+                          - controller_ps3
+                          - controller_ps4
+                          - controller_ps5
+                          - controller_ps5_edge
+                          - controller_rog_ally
+                          - controller_steamcontroller_gordon
+                          - controller_steamcontroller_headcrab
+                          - controller_steamframe_pair
+                          - controller_switch2_pro
+                          - controller_switch_joycon_left
+                          - controller_switch_joycon_pair
+                          - controller_switch_joycon_right
+                          - controller_switch_pro
+                          - controller_triton
+                          - controller_xbox360
+                          - controller_xboxelite
+                          - controller_xboxone
+                        examples:
+                          - controller_steamcontroller_gordon
+                        type: string
+                      controller_type_nice:
+                        description: Human-friendly name of the controller type
+                        examples:
+                          - Steam Controller (2015)
+                        type: string
+                      creator_id:
+                        description: Steam User ID of the configuration creator
+                        examples:
+                          - "76561198000000000"
+                        type: string
+                      description:
+                        examples:
+                          - An awesome configuration for an awesome game
+                        type:
+                          - string
+                          - "null"
+                      file_id:
+                        examples:
+                          - 1234567890
+                        format: int64
+                        minimum: 0
+                        type:
+                          - integer
+                          - "null"
+                      file_name:
+                        examples:
+                          - controllerconfig.vdf
+                        type:
+                          - string
+                          - "null"
+                      file_size:
+                        description: File size in bytes
+                        examples:
+                          - 2048
+                        format: int64
+                        minimum: 0
+                        type:
+                          - integer
+                          - "null"
+                      file_url:
+                        examples:
+                          - https://cdn.steamusercontent.com/ugc/UGCID/HASH
+                        type:
+                          - string
+                          - "null"
+                      lifetime_playtime_seconds:
+                        description: Total playtime in seconds
+                        examples:
+                          - 4474585092
+                        format: int64
+                        minimum: 0
+                        type:
+                          - integer
+                          - "null"
+                      lifetime_playtime_sessions:
+                        description: Total number of playtime sessions
+                        examples:
+                          - 1234
+                        format: int64
+                        minimum: 0
+                        type:
+                          - integer
+                          - "null"
+                      playtime_seconds:
+                        description: Total playtime in seconds with the specified time period
+                        examples:
+                          - 4474585092
+                        format: int64
+                        minimum: 0
+                        type:
+                          - integer
+                          - "null"
+                      playtime_sessions:
+                        description: Total number of playtime sessions within the specified time period
+                        examples:
+                          - 1234
+                        format: int64
+                        minimum: 0
+                        type:
+                          - integer
+                          - "null"
+                      subscriptions:
+                        description: Total number of Downloads
+                        examples:
+                          - 1500
+                        format: int32
+                        minimum: 0
+                        type:
+                          - integer
+                          - "null"
+                      tags:
+                        description: List of tags associated with the configuration
+                        examples:
+                          - - controller_xboxone
+                            - feature_gyro
+                        items:
+                          type: string
+                        type: array
+                      time_created:
+                        format: date-time
+                        type: string
+                      time_updated:
+                        format: date-time
+                        type: string
+                      title:
+                        examples:
+                          - My Awesome Config
+                        type:
+                          - string
+                          - "null"
+                      votes:
+                        $ref: "#/components/schemas/ConfigDetailResponseVotesStruct"
+                    required:
+                      - playtime_seconds
+                      - playtime_sessions
+                      - title
+                      - description
+                      - app_id_string
+                      - file_id
+                      - file_name
+                      - file_url
+                      - file_size
+                      - creator_id
+                      - time_created
+                      - time_updated
+                      - lifetime_playtime_seconds
+                      - lifetime_playtime_sessions
+                      - subscriptions
+                    title: Details
+                    type: object
+                  - additionalProperties: false
+                    properties:
+                      publishedfiledetails:
+                        items:
+                          $ref: "#/components/schemas/PublishedFileDetails"
+                        type:
+                          - array
+                          - "null"
+                    title: Raw
+                    type: object
           description: OK
         "404":
           content:
@@ -2849,6 +3316,7 @@ paths:
       summary: Get Controller config details
       tags:
         - steam
+        - configs
   /v1/steam/login:
     get:
       description: Authenticate user via Steam OpenID and return JWT token in Cookie

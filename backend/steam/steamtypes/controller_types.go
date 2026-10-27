@@ -1,6 +1,22 @@
 package steamtypes
 
+import (
+	"github.com/Alia5/steaminputdb.com/types"
+	"github.com/danielgtaylor/huma/v2"
+)
+
 type ControllerType string
+
+func (ControllerType) TransformSchema(_ huma.Registry, s *huma.Schema) *huma.Schema {
+	return types.EnumSchema(s, "Steam controller type", controllerNiceNames)
+}
+
+type ControllerTypes []ControllerType
+
+func (ControllerTypes) TransformSchema(_ huma.Registry, s *huma.Schema) *huma.Schema {
+	s.Description = s.Items.Description
+	return s
+}
 
 const (
 	ControllerTypeXbox360                  ControllerType = "controller_xbox360"

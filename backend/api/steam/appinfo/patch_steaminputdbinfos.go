@@ -10,6 +10,7 @@ import (
 
 	"github.com/Alia5/steaminputdb.com/api/ctx"
 	"github.com/Alia5/steaminputdb.com/api/memcache"
+	"github.com/Alia5/steaminputdb.com/api/search/games"
 	"github.com/Alia5/steaminputdb.com/api/steam/auth"
 	"github.com/Alia5/steaminputdb.com/db"
 	appinfodal "github.com/Alia5/steaminputdb.com/db/dal/appinfo"
@@ -28,18 +29,18 @@ type PatchSteamInputDBInfosRequest struct {
 type UpdateSteamInputDBInfosBody struct {
 	ControllerSupportRating *models.ControllerSupportRating `json:"controller_support_rating,omitempty,omitzero"`
 	ControllerSupportNotes  *string                         `json:"controller_support_notes,omitempty,omitzero"`
-	MixedInputInfo          *MixedInputInfo                 `json:"mixed_input,omitempty,omitzero"`
-	GlyphInfo               *GlyphInfo                      `json:"glyphs,omitempty,omitzero"`
-	SteamInputAPISupport    *SteamInputAPISupport           `json:"steaminputapi_support,omitempty,omitzero"`
-	HWFeatures              []HWFeature                     `json:"hw_features,omitempty,omitzero"`
+	MixedInputInfo          *games.MixedInputInfo           `json:"mixed_input,omitempty,omitzero"`
+	GlyphInfo               *games.GlyphInfo                `json:"glyphs,omitempty,omitzero"`
+	SteamInputAPISupport    *games.SteamInputAPISupport     `json:"steaminputapi_support,omitempty,omitzero"`
+	HWFeatures              []games.HWFeature               `json:"hw_features,omitempty,omitzero"`
 	HWFeatureNotes          *string                         `json:"hw_feature_notes,omitempty,omitzero"`
 }
 
-func registerPatchSteamInputDBInfos(a huma.API, dal db.DAL, _ huma.Registry, sc client.Client, useMemCache bool, cache *memcache.Cache) {
+func registerPatchSteamInputDBInfos(a huma.API, dal db.DAL, sc client.Client, useMemCache bool, cache *memcache.Cache) {
 	huma.Register(a, huma.Operation{
 		Method:  "PATCH",
 		Path:    "/v1/steam/appinfo/{app_id}/steaminputdbinfos",
-		Tags:    []string{"controller support"},
+		Tags:    []string{"controller support", "games"},
 		Summary: "Update Steam Input DB Controller support info",
 		Middlewares: huma.Middlewares{
 			auth.ExtractSteamIDMiddleware,
@@ -103,8 +104,10 @@ func registerPatchSteamInputDBInfos(a huma.API, dal db.DAL, _ huma.Registry, sc 
 		if useMemCache {
 			cache.Store(fmt.Sprint(req.AppID), appInfo)
 		}
+		respBody := AppInfoResponseBody{}
+		respBody.Value.AppInfoItem = appInfo
 		return &AppInfoResponse{
-			Body: appInfo,
+			Body: respBody,
 		}, nil
 	})
 }

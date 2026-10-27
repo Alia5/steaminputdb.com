@@ -32,6 +32,14 @@ var tables = []any{
 }
 
 func migrate(db *gorm.DB) error {
+
+	if db.Name() == "postgres" {
+		err := db.Exec("CREATE EXTENSION IF NOT EXISTS pg_trgm").Error
+		if err != nil {
+			return err
+		}
+	}
+
 	err := renameMixedInputModToURI(db)
 	if err != nil {
 		return err

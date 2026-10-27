@@ -10,6 +10,9 @@ import (
 
 type DAL interface {
 	Get(ctx context.Context, appID uint32, include AppInfoInclude) (*models.AppInfo, error)
+	GetList(ctx context.Context, appIDs []uint32, include AppInfoInclude) ([]models.AppInfo, error)
+	Find(ctx context.Context, search AppInfoSearch) (*AppInfoSearchResult, error)
+
 	Insert(ctx context.Context, appInfo *models.AppInfo) error
 	UpdateBaseInfo(ctx context.Context, appInfo *models.AppInfo) error
 	UpdateSteamInputDBInfo(ctx context.Context, appInfo *models.AppInfo) error

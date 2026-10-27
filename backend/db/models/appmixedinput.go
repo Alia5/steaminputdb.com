@@ -2,6 +2,9 @@ package models
 
 import (
 	"time"
+
+	"github.com/Alia5/steaminputdb.com/types"
+	"github.com/danielgtaylor/huma/v2"
 )
 
 type MixedInputSupportType int
@@ -13,6 +16,19 @@ const (
 	MixedInputWithMod        MixedInputSupportType = 3
 	MixedInputOther          MixedInputSupportType = 4
 )
+
+func (MixedInputSupportType) TransformSchema(_ huma.Registry, s *huma.Schema) *huma.Schema {
+	return types.EnumSchema(
+		s, "Mixed input (controller + mouse/keyboard simultaneously) support",
+		map[MixedInputSupportType]string{
+			MixedInputSupportUnknown: "Unknown",
+			MixedInputUnsupported:    "Unsupported",
+			MixedInputSupported:      "Supported",
+			MixedInputWithMod:        "Supported with mod",
+			MixedInputOther:          "Other",
+		},
+	)
+}
 
 type AppMixedInputInfo struct {
 	AppID                  uint32 `gorm:"primaryKey;autoIncrement:false"`

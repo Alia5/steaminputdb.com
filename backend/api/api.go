@@ -12,6 +12,6 @@ import (
 func RegisterAPI(a huma.API, dal db.DAL) {
 	ping.RegisterRoutes(a)
 	steam.RegisterRoutes(a, dal)
-	search.RegisterRoutes(a)
+	search.RegisterRoutes(a, dal)
 	sixdownloads.RegisterRoutes(a, dal)
 }

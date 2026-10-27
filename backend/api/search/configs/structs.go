@@ -3,6 +3,7 @@ package configs
 import (
 	"time"
 
+	"github.com/Alia5/steaminputdb.com/humaunion"
 	"github.com/Alia5/steaminputdb.com/steam/steamtypes"
 	"github.com/Alia5/steaminputdb.com/steamapi"
 )
@@ -75,15 +76,13 @@ type ConfigsResponse struct {
 	Items []ConfigItem `json:"items,omitempty"`
 }
 
-type raw steamapi.CPublishedFile_QueryFiles_Response
+type SearchResponseBody = humaunion.FieldsToOneOf[SearchResponseUnion]
 
-type responseBody interface {
-	configQueryResponse()
+type SearchResponseUnion struct {
+	Raw     *steamapi.CPublishedFile_QueryFiles_Response
+	Configs *ConfigsResponse
 }
 
-func (r *raw) configQueryResponse()             {}
-func (r *ConfigsResponse) configQueryResponse() {}
-
 type SearchResponse struct {
-	Body responseBody
+	Body SearchResponseBody
 }

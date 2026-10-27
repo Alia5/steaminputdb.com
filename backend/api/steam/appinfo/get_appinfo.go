@@ -8,16 +8,17 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
-	"reflect"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/Alia5/steaminputdb.com/api/ctx"
 	"github.com/Alia5/steaminputdb.com/api/memcache"
+	"github.com/Alia5/steaminputdb.com/api/search/games"
 	"github.com/Alia5/steaminputdb.com/api/steam/auth"
 	"github.com/Alia5/steaminputdb.com/db"
 	appinfodal "github.com/Alia5/steaminputdb.com/db/dal/appinfo"
+	"github.com/Alia5/steaminputdb.com/humaunion"
 	"github.com/Alia5/steaminputdb.com/steam/client"
 	"github.com/Alia5/steaminputdb.com/steamapi"
 	"github.com/danielgtaylor/huma/v2"
@@ -25,7 +26,7 @@ import (
 )
 
 type AppInfoResponse struct {
-	Body responseBody
+	Body AppInfoResponseBody
 }
 
 type AppInfoRequest struct {
@@ -37,35 +38,26 @@ type AppInfoRequest struct {
 	SteamInputDBInfo  bool   `query:"steaminputdb_info" default:"false"`
 }
 
-type responseBody interface {
-	searchSuggestionsResponse()
+type AppInfoResponseBody = humaunion.FieldsToOneOf[AppInfoResponseUnion]
+
+type AppInfoResponseUnion struct {
+	AppInfoItem *AppInfoItem
+	Raw         *steamapi.CStoreBrowse_GetItems_Response
 }
 
-type raw steamapi.CStoreBrowse_GetItems_Response
-
-func (r *raw) searchSuggestionsResponse()         {}
-func (r *AppInfoItem) searchSuggestionsResponse() {}
-
-func registerGetAppInfo(a huma.API, dal db.DAL, registry huma.Registry, sc client.Client, useMemCache bool, cache *memcache.Cache) {
+func registerGetAppInfo(a huma.API, dal db.DAL, sc client.Client, useMemCache bool, cache *memcache.Cache) {
 	huma.Register(
 		a,
 		huma.Operation{
 			Method:      http.MethodGet,
 			Path:        "/v1/steam/appinfo/{app_id}",
-			Tags:        []string{"steam", "controller support"},
+			Tags:        []string{"steam", "games", "controller support"},
 			Summary:     "Get Steam app and steaminputdb controller support infos",
 			Description: "Retrieve app information from Steam Store for a given app ID, additonally and optionally include steaminputdb controller support info",
 			Errors: []int{
-				http.StatusBadGateway, http.StatusNotFound, http.StatusForbidden,
-			},
-			Responses: map[string]*huma.Response{
-				"200": {
-					Content: map[string]*huma.MediaType{
-						"application/json": {
-							Schema: registry.Schema(reflect.TypeFor[AppInfoItem](), true, ""),
-						},
-					},
-				},
+				http.StatusBadGateway,
+				http.StatusNotFound,
+				http.StatusForbidden,
 			},
 			Middlewares: huma.Middlewares{
 				auth.ExtractSteamIDMiddleware,
@@ -105,7 +97,9 @@ func registerGetAppInfo(a huma.API, dal db.DAL, registry huma.Registry, sc clien
 					if !req.SteamInputDBInfo {
 						res.SteamInputDBInfo = nil
 					}
-					return &AppInfoResponse{Body: &res}, nil
+					respBody := AppInfoResponseBody{}
+					respBody.Value.AppInfoItem = &res
+					return &AppInfoResponse{Body: respBody}, nil
 				}
 			}
 
@@ -136,7 +130,9 @@ func registerGetAppInfo(a huma.API, dal db.DAL, registry huma.Registry, sc clien
 				if !req.SteamInputDBInfo {
 					res.SteamInputDBInfo = nil
 				}
-				return &AppInfoResponse{Body: &res}, nil
+				respBody := AppInfoResponseBody{}
+				respBody.Value.AppInfoItem = &res
+				return &AppInfoResponse{Body: respBody}, nil
 			}
 
 			storeItem, err := fetchFromSteamAPI(c, req)
@@ -144,23 +140,25 @@ func registerGetAppInfo(a huma.API, dal db.DAL, registry huma.Registry, sc clien
 				return nil, err
 			}
 
-			if storeItem.raw == nil {
+			if storeItem.Raw == nil {
 				return nil, huma.Error404NotFound("item not found")
 			}
 
 			if req.Raw {
+				respBody := AppInfoResponseBody{}
+				respBody.Value.Raw = storeItem.Raw
 				return &AppInfoResponse{
-					Body: (*raw)(storeItem.raw),
+					Body: respBody,
 				}, nil
 			}
 
-			if len(storeItem.raw.StoreItems) == 0 {
+			if len(storeItem.Raw.StoreItems) == 0 {
 				return nil, huma.Error404NotFound("item not found")
 			}
 
-			appInfo := mapStoreItemToModel(storeItem.item)
+			appInfo := games.MapStoreItemToModel(storeItem.SteamStoreItem)
 			// handle special configs
-			if storeItem.item.GetSuccess() != 1 {
+			if storeItem.SteamStoreItem.GetSuccess() != 1 {
 				appInfo.AppID = req.AppID
 				appInfo.StoreURLPath = ""
 			}
@@ -208,17 +206,19 @@ func registerGetAppInfo(a huma.API, dal db.DAL, registry huma.Registry, sc clien
 			if !req.SteamInputDBInfo {
 				res.SteamInputDBInfo = nil
 			}
-			return &AppInfoResponse{Body: &res}, nil
+			respBody := AppInfoResponseBody{}
+			respBody.Value.AppInfoItem = &res
+			return &AppInfoResponse{Body: respBody}, nil
 		},
 	)
 }
 
-type storeAPIResult struct {
-	raw  *steamapi.CStoreBrowse_GetItems_Response
-	item *steamapi.StoreItem
+type StoreAPIResult struct {
+	SteamStoreItem *steamapi.StoreItem
+	Raw            *steamapi.CStoreBrowse_GetItems_Response
 }
 
-func fetchFromSteamAPI(c context.Context, req *AppInfoRequest) (*storeAPIResult, error) {
+func fetchFromSteamAPI(c context.Context, req *AppInfoRequest) (*StoreAPIResult, error) {
 	resp, err := steamapi.DefaultClient.GetItems(c, &steamapi.CStoreBrowse_GetItems_Request{
 		Ids: []*steamapi.StoreItemID{
 			{
@@ -247,9 +247,9 @@ func fetchFromSteamAPI(c context.Context, req *AppInfoRequest) (*storeAPIResult,
 		}
 		return nil, err
 	}
-	result := &storeAPIResult{raw: resp}
+	result := &StoreAPIResult{Raw: resp}
 	if len(resp.StoreItems) > 0 {
-		result.item = resp.StoreItems[0]
+		result.SteamStoreItem = resp.StoreItems[0]
 	}
 	return result, nil
 }

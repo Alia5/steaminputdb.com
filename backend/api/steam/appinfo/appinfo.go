@@ -17,9 +17,6 @@ const (
 )
 
 func RegisterRoute(a huma.API, dal db.DAL, opts ...bool) {
-
-	registry := a.OpenAPI().Components.Schemas
-
 	var useMemCache bool
 	if len(opts) > 0 {
 		useMemCache = opts[0]
@@ -37,7 +34,7 @@ func RegisterRoute(a huma.API, dal db.DAL, opts ...bool) {
 		slog.Error("steam client login failed", "error", err)
 	}
 	sc.EnableAutoReconnect(scDetails, reconnectTimeout)
-	registerGetAppInfo(a, dal, registry, sc, useMemCache, cache)
-	registerPatchSteamInputDBInfos(a, dal, registry, sc, useMemCache, cache)
+	registerGetAppInfo(a, dal, sc, useMemCache, cache)
+	registerPatchSteamInputDBInfos(a, dal, sc, useMemCache, cache)
 
 }

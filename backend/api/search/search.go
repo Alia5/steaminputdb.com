@@ -6,16 +6,17 @@ import (
 
 	"github.com/Alia5/steaminputdb.com/api/search/configs"
 	"github.com/Alia5/steaminputdb.com/api/search/games"
+	"github.com/Alia5/steaminputdb.com/db"
 	"github.com/danielgtaylor/huma/v2"
 )
 
-func RegisterRoutes(a huma.API) {
+func RegisterRoutes(a huma.API, dal db.DAL) {
 	configs.RegisterRoutes(a)
-	games.RegisterRoutes(a)
-	registerRoute(a)
+	games.RegisterRoutes(a, dal)
+	registerRoute(a, dal)
 }
 
-func registerRoute(a huma.API) {
+func registerRoute(a huma.API, dal db.DAL) {
 
 	huma.Register(
 		a,
@@ -31,27 +32,31 @@ func registerRoute(a huma.API) {
 This endpoint supports no pagination and has pretty strict limits, it's intended for the "main-page" of the Frontend only
 `,
 			Errors: []int{
-				422,
+				http.StatusUnprocessableEntity,
 			},
 		},
-		Handler,
+		func(ctx context.Context, req *Request) (*Response, error) {
+			return Handler(ctx, req, dal)
+		},
 	)
 }
 
-func Handler(ctx context.Context, req *Request) (*Response, error) {
+func Handler(ctx context.Context, req *Request, dal db.DAL) (*Response, error) {
 	gamesCh := make(chan *games.AppsResponse)
 	configsCh := make(chan *configs.ConfigsResponse)
 	errCh := make(chan error, 2)
 
 	go func() {
-		gamesResp, err := games.Handler(ctx, &games.Request{
+		gamesResp, err := games.Handler(ctx, dal, &games.SearchAppsRequest{
 			Body: games.AppsQueryBody{
 				QueryText: req.Body.SearchTerm,
 				Limit:     req.Body.LimitGames,
 				Filter: games.AppFilter{
-					IncludeGames: new(true),
-					IncludeDemos: new(true),
-					IncludeMods:  new(true),
+					SteamType: games.SteamTypeIncludeFilter{
+						IncludeGames: new(true),
+						IncludeDemos: new(true),
+						IncludeMods:  new(true),
+					},
 				},
 				Include: games.AppsInclude{
 					Assets: true,
@@ -62,12 +67,8 @@ func Handler(ctx context.Context, req *Request) (*Response, error) {
 			errCh <- err
 			return
 		}
-		if gamesResp.Body == nil {
-			errCh <- nil
-			return
-		}
-		r, ok := gamesResp.Body.(*games.AppsResponse)
-		if !ok {
+		r := gamesResp.Body.Value.Apps
+		if r == nil {
 			errCh <- nil
 			return
 		}
@@ -91,12 +92,8 @@ func Handler(ctx context.Context, req *Request) (*Response, error) {
 			errCh <- err
 			return
 		}
-		if configsResp.Body == nil {
-			errCh <- nil
-			return
-		}
-		r, ok := configsResp.Body.(*configs.ConfigsResponse)
-		if !ok {
+		r := configsResp.Body.Value.Configs
+		if r == nil {
 			errCh <- nil
 			return
 		}

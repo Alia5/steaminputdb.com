@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"reflect"
 	"strconv"
 	"strings"
 	"time"
@@ -17,32 +16,17 @@ import (
 )
 
 func RegisterRoutes(a huma.API) {
-	registry := a.OpenAPI().Components.Schemas
 
 	huma.Register(
 		a,
 		huma.Operation{
 			Method:      http.MethodPost,
 			Path:        "/v1/search/configs",
-			Tags:        []string{"search", "search configs"},
+			Tags:        []string{"search", "configs"},
 			Summary:     "Search SteamInput configurations",
 			Description: "Search for SteamInput configurations for Steam and non-Steam games",
 			Errors: []int{
-				422,
-			},
-			Responses: map[string]*huma.Response{
-				"200": {
-					Content: map[string]*huma.MediaType{
-						"application/json": {
-							Schema: &huma.Schema{
-								OneOf: []*huma.Schema{
-									registry.Schema(reflect.TypeFor[ConfigsResponse](), true, ""),
-									registry.Schema(reflect.TypeFor[steamapi.CPublishedFile_QueryFiles_Response](), true, ""),
-								},
-							},
-						},
-					},
-				},
+				http.StatusUnprocessableEntity,
 			},
 		},
 		Handler,
@@ -127,8 +111,10 @@ func Handler(ctx context.Context, req *Request) (*SearchResponse, error) {
 	}
 
 	if req.Body.Raw {
+		respBody := SearchResponseBody{}
+		respBody.Value.Raw = queryResp
 		return &SearchResponse{
-			Body: (*raw)(queryResp),
+			Body: respBody,
 		}, nil
 	}
 
@@ -217,10 +203,12 @@ func Handler(ctx context.Context, req *Request) (*SearchResponse, error) {
 
 	}
 
+	respBody := SearchResponseBody{}
+	respBody.Value.Configs = &ConfigsResponse{
+		Total: int(*queryResp.Total),
+		Items: resultItems,
+	}
 	return &SearchResponse{
-		Body: &ConfigsResponse{
-			Total: int(*queryResp.Total),
-			Items: resultItems,
-		},
+		Body: respBody,
 	}, nil
 }

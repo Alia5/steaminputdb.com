@@ -6,13 +6,13 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"reflect"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/Alia5/steaminputdb.com/api/memcache"
 	"github.com/Alia5/steaminputdb.com/api/search/configs"
+	"github.com/Alia5/steaminputdb.com/humaunion"
 	"github.com/Alia5/steaminputdb.com/steam/steamtypes"
 	"github.com/Alia5/steaminputdb.com/steamapi"
 	"github.com/danielgtaylor/huma/v2"
@@ -21,13 +21,14 @@ import (
 var ControllerConfigFileTypeReturn = uint32(12) // steam api returns 12, query uses 15? o.O
 
 type Response struct {
-	Body responseBody
+	Body ResponseBody
 }
 
-type raw steamapi.CPublishedFile_GetDetails_Response
+type ResponseBody = humaunion.FieldsToOneOf[FileDetailsResponseUnion]
 
-type responseBody interface {
-	fileDetailsQueryResponse()
+type FileDetailsResponseUnion struct {
+	Details *ConfigDetailResponse
+	Raw     *steamapi.CPublishedFile_GetDetails_Response
 }
 
 type ConfigDetailResponse struct {
@@ -35,9 +36,6 @@ type ConfigDetailResponse struct {
 	PlaytimeSeconds  *uint64 `json:"playtime_seconds" example:"4474585092" doc:"Total playtime in seconds with the specified time period"`
 	PlaytimeSessions *uint64 `json:"playtime_sessions" example:"1234" doc:"Total number of playtime sessions within the specified time period"`
 }
-
-func (r *raw) fileDetailsQueryResponse()                  {}
-func (r *ConfigDetailResponse) fileDetailsQueryResponse() {}
 
 type Request struct {
 	FileID            uint32 `query:"file_id" required:"true"`
@@ -54,34 +52,18 @@ func RegisterRoute(a huma.API, opts ...bool) {
 	}
 	cache := memcache.New(30*time.Minute, 1000)
 
-	registry := a.OpenAPI().Components.Schemas
-
 	huma.Register(
 		a,
 		huma.Operation{
 			Method:  http.MethodGet,
 			Path:    "/v1/steam/filedetails",
-			Tags:    []string{"steam"},
+			Tags:    []string{"steam", "configs"},
 			Summary: "Get Controller config details",
 			Description: `
 Retrieve details for a given controller config file ID.  
 If a non-controller config file ID is provided, this will respond with a 404`,
 			Errors: []int{
 				http.StatusBadGateway, http.StatusNotFound,
-			},
-			Responses: map[string]*huma.Response{
-				"200": {
-					Content: map[string]*huma.MediaType{
-						"application/json": {
-							Schema: &huma.Schema{
-								OneOf: []*huma.Schema{
-									registry.Schema(reflect.TypeFor[ConfigDetailResponse](), true, ""),
-									registry.Schema(reflect.TypeFor[steamapi.CPublishedFile_GetDetails_Response](), true, ""),
-								},
-							},
-						},
-					},
-				},
 			},
 		},
 		func(c context.Context, req *Request) (*Response, error) {
@@ -124,8 +106,10 @@ If a non-controller config file ID is provided, this will respond with a 404`,
 			}
 
 			if req.Raw {
+				respBody := ResponseBody{}
+				respBody.Value.Raw = info
 				return &Response{
-					Body: (*raw)(info),
+					Body: respBody,
 				}, nil
 			}
 
@@ -235,8 +219,10 @@ If a non-controller config file ID is provided, this will respond with a 404`,
 				}
 			}
 
+			respBody := ResponseBody{}
+			respBody.Value.Details = res
 			response := &Response{
-				Body: res,
+				Body: respBody,
 			}
 			if useMemCache {
 				cache.Store(

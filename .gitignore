@@ -5,6 +5,9 @@
 *.so
 *.dylib
 
+postman/
+.postman/
+
 __public/
 
 .env

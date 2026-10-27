@@ -1,6 +1,11 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"github.com/Alia5/steaminputdb.com/types"
+	"github.com/danielgtaylor/huma/v2"
+)
 
 type ControllerSupportRating int
 
@@ -13,6 +18,21 @@ const (
 	ControllerSupportRatingGold     ControllerSupportRating = 5
 	ControllerSupportRatingPlatinum ControllerSupportRating = 6
 )
+
+func (ControllerSupportRating) TransformSchema(_ huma.Registry, s *huma.Schema) *huma.Schema {
+	return types.EnumSchema(
+		s, "SteamInputDB controller support rating",
+		map[ControllerSupportRating]string{
+			ControllerSupportRatingNone:     "None",
+			ControllerSupportRatingWood:     "Wood",
+			ControllerSupportRatingStone:    "Stone",
+			ControllerSupportRatingBronze:   "Bronze",
+			ControllerSupportRatingSilver:   "Silver",
+			ControllerSupportRatingGold:     "Gold",
+			ControllerSupportRatingPlatinum: "Platinum",
+		},
+	)
+}
 
 type AppInfo struct {
 	AppID            uint32 `gorm:"primaryKey;autoIncrement:false"`

@@ -2,6 +2,9 @@ package models
 
 import (
 	"time"
+
+	"github.com/Alia5/steaminputdb.com/types"
+	"github.com/danielgtaylor/huma/v2"
 )
 
 type SteamInputAPISupportType int
@@ -15,6 +18,27 @@ const (
 	SteamInputAPIDiscontinued   SteamInputAPISupportType = 5
 )
 
+type SteamInputAPISupportTypes []SteamInputAPISupportType
+
+func (SteamInputAPISupportTypes) TransformSchema(_ huma.Registry, s *huma.Schema) *huma.Schema {
+	s.Description = s.Items.Description
+	return s
+}
+
+func (SteamInputAPISupportType) TransformSchema(_ huma.Registry, s *huma.Schema) *huma.Schema {
+	return types.EnumSchema(
+		s, "Steam Input API support type",
+		map[SteamInputAPISupportType]string{
+			SteamInputAPISupportUnknown: "Unknown",
+			SteamInputAPISupportNone:    "None",
+			SteamInputAPIInGameActions:  "In-game actions",
+			SteamInputAPIActionSets:     "Action sets",
+			SteamInputAPIXInputActions:  "XInput actions",
+			SteamInputAPIDiscontinued:   "Discontinued",
+		},
+	)
+}
+
 type SteamInputCameraSupport int
 
 const (
@@ -23,6 +47,18 @@ const (
 	SteamInputCameraSupportPartial SteamInputCameraSupport = 2
 	SteamInputCameraSupportFull    SteamInputCameraSupport = 3
 )
+
+func (SteamInputCameraSupport) TransformSchema(_ huma.Registry, s *huma.Schema) *huma.Schema {
+	return types.EnumSchema(
+		s, "Camera control via Steam Input API",
+		map[SteamInputCameraSupport]string{
+			SteamInputCameraSupportUnknown: "Unknown",
+			SteamInputCameraSupportNone:    "None",
+			SteamInputCameraSupportPartial: "Partial",
+			SteamInputCameraSupportFull:    "Full",
+		},
+	)
+}
 
 type SteamInputType int
 
@@ -33,6 +69,19 @@ const (
 	SteamInputTypeNativeAPI      SteamInputType = 3
 	SteamInputTypeRequired       SteamInputType = 4
 )
+
+func (SteamInputType) TransformSchema(_ huma.Registry, s *huma.Schema) *huma.Schema {
+	return types.EnumSchema(
+		s, "Steam Input integration type",
+		map[SteamInputType]string{
+			SteamInputTypeUnknown:        "Unknown",
+			SteamInputTypeNone:           "None",
+			SteamInputTypeVirtualGamepad: "Virtual gamepad",
+			SteamInputTypeNativeAPI:      "Native API",
+			SteamInputTypeRequired:       "Required",
+		},
+	)
+}
 
 type AppSteamInputAPISupport struct {
 	AppID     uint32 `gorm:"primaryKey;autoIncrement:false"`

@@ -1,51 +1,235 @@
 package games
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"log/slog"
 	"net/http"
-	"reflect"
+	"slices"
+	"strings"
 	"time"
 
+	"github.com/Alia5/steaminputdb.com/db"
+	"github.com/Alia5/steaminputdb.com/db/dal/appinfo"
+	"github.com/Alia5/steaminputdb.com/db/models"
 	"github.com/Alia5/steaminputdb.com/steamapi"
 	"github.com/danielgtaylor/huma/v2"
 )
 
-func RegisterRoutes(a huma.API) {
-	registry := a.OpenAPI().Components.Schemas
-
+func RegisterRoutes(a huma.API, dal db.DAL) {
 	huma.Register(
 		a,
 		huma.Operation{
 			Method:      http.MethodPost,
 			Path:        "/v1/search/games",
-			Tags:        []string{"search", "search games", "controller support"},
+			Tags:        []string{"search", "games", "controller support"},
 			Summary:     "Search Steam games",
 			Description: "Search for games that are available on Steam",
 			Errors: []int{
-				422,
-			},
-			Responses: map[string]*huma.Response{
-				"200": {
-					Content: map[string]*huma.MediaType{
-						"application/json": {
-							Schema: &huma.Schema{
-								OneOf: []*huma.Schema{
-									registry.Schema(reflect.TypeFor[AppsResponse](), true, ""),
-									registry.Schema(reflect.TypeFor[steamapi.CStoreQuery_SearchSuggestions_Response](), true, ""),
-								},
-							},
-						},
-					},
-				},
+				http.StatusUnprocessableEntity,
 			},
 		},
-		Handler,
+		func(ctx context.Context, req *SearchAppsRequest) (*SearchAppsResponse, error) {
+			return Handler(ctx, dal, req)
+		},
 	)
 }
 
-func Handler(ctx context.Context, req *Request) (*Response, error) {
+func Handler(ctx context.Context, dal db.DAL, req *SearchAppsRequest) (*SearchAppsResponse, error) {
+
+	if req.Body.Filter.SteamInputDB != nil {
+		return searchLocalDB(ctx, dal, req)
+	}
+
+	return searchSteamStoreEnhanced(ctx, dal, req)
+}
+
+func searchLocalDB(ctx context.Context, dal db.DAL, req *SearchAppsRequest) (*SearchAppsResponse, error) {
+	page := max(req.Body.Page, 1)
+	offset := int(req.Body.Limit * (page - 1))
+
+	search := appinfo.AppInfoSearch{
+		SearchTerm: req.Body.QueryText,
+		Limit:      int(req.Body.Limit),
+		Offset:     &offset,
+		Include: appinfo.AppInfoInclude{
+			Assets:           req.Body.Include.Assets,
+			Links:            req.Body.Include.Links,
+			Creators:         req.Body.Include.Info,
+			SteamInputDBInfo: req.Body.Include.SteamInputDBInfo,
+		},
+	}
+
+	steamAppTypes := []string{}
+	if req.Body.Filter.SteamType.IncludeGames == nil || *req.Body.Filter.SteamType.IncludeGames {
+		steamAppTypes = append(steamAppTypes, "game")
+	}
+	if req.Body.Filter.SteamType.IncludeDemos != nil && *req.Body.Filter.SteamType.IncludeDemos {
+		steamAppTypes = append(steamAppTypes, "demo")
+	}
+	if req.Body.Filter.SteamType.IncludeMods != nil && *req.Body.Filter.SteamType.IncludeMods {
+		steamAppTypes = append(steamAppTypes, "mod")
+	}
+
+	filter := req.Body.Filter.SteamInputDB
+	search.AppInfo = &appinfo.AppInfoFilter{
+		SteamAppTypes:        steamAppTypes,
+		SteamInputDbEnhanced: filter.IsSteamInputDbEnhanced,
+	}
+	if filter.ControllerSupport != nil {
+		search.AppInfo.ControllerSupportRating = &filter.ControllerSupport.Rating
+		search.AppInfo.ControllerSupportRatingOrBetter = filter.ControllerSupport.OrBetter
+	}
+
+	if filter.MixedInput != nil {
+		search.MixedInputInfo = &appinfo.AppMixedInputInfoFilter{
+			MixedInputSupport:         &filter.MixedInput.Type,
+			MixedInputSupportOrBetter: filter.MixedInput.OrBetter,
+			MixedInputGlyphFlicker:    filter.MixedInput.GlyphFlicker,
+			HasMixedInputModLinks:     filter.MixedInput.HasMods,
+		}
+	}
+
+	if filter.GlyphInfo != nil {
+		search.Glyphs = &appinfo.AppGlyphsFilter{
+			AutoGlyphDetect:       filter.GlyphInfo.AutoDetect,
+			ManualGlyphSelect:     filter.GlyphInfo.ManualSelect,
+			GlyphCtrlSupportTypes: filter.GlyphInfo.Controllers,
+		}
+	}
+
+	if filter.SteamInputAPISupport != nil {
+		search.SteamInputAPISupport = &appinfo.AppSteamInputAPISupportFilter{
+			SIAPIType:              filter.SteamInputAPISupport.Type,
+			SIAPICameraSupport:     filter.SteamInputAPISupport.CameraSupportType,
+			SIAPIPixelsPer360Known: filter.SteamInputAPISupport.PixelsPer360Known,
+			SIAPISupportTypes:      filter.SteamInputAPISupport.SupportTags,
+		}
+		if search.Glyphs == nil {
+			search.Glyphs = &appinfo.AppGlyphsFilter{}
+		}
+		search.Glyphs.GlyphTags = filter.SteamInputAPISupport.SteamInputAPIGlyphs
+	}
+
+	if filter.HardwareFeatures != nil {
+		for _, feature := range filter.HardwareFeatures.Features {
+			search.HWFeatures = append(search.HWFeatures, appinfo.AppHWFeaturesFilter{
+				HWFeature:               feature.Feature,
+				HWFeatureControllerType: feature.ControllerFamily,
+			})
+		}
+	}
+
+	if req.Body.Order != nil {
+		search.Order = &appinfo.AppOrder{
+			Direction: appinfo.OrderDirection(req.Body.Order.Direction),
+		}
+		switch req.Body.Order.By {
+		case AppOrderByName:
+			search.Order.By = appinfo.AppOrderByName
+		case AppOrderByControllerSupportRating:
+			search.Order.By = appinfo.AppOrderByControllerSupportRating
+		case AppOrderByUpdated:
+			search.Order.By = appinfo.AppOrderByUpdatedAt
+		case AppOrderByReleaseDate:
+			search.Order.By = appinfo.AppOrderBySteamReleaseDate
+		}
+	}
+
+	result, err := dal.AppInfo().Find(ctx, search)
+	if err != nil {
+		return nil, err
+	}
+
+	items := make([]AppItem, len(result.Items))
+	for i, appInfo := range result.Items {
+		items[i].AppID = &appInfo.AppID
+		items[i].Name = &appInfo.Name
+		items[i].StoreURLPath = &appInfo.StoreURLPath
+		items[i].Type = appInfo.Type
+		items[i].Platforms = AppsPlatforms{
+			Windows:      appInfo.Platforms.Windows,
+			SteamOSLinux: appInfo.Platforms.SteamOSLinux,
+			Mac:          appInfo.Platforms.Mac,
+		}
+
+		if appInfo.Release.SteamReleaseDate != nil {
+			items[i].Release.SteamReleaseDate = *appInfo.Release.SteamReleaseDate
+		}
+		if appInfo.Release.OriginalReleaseDate != nil {
+			items[i].Release.OriginalReleaseDate = *appInfo.Release.OriginalReleaseDate
+		}
+
+		if appInfo.Assets != nil {
+			items[i].Assets = &steamapi.StoreItem_Assets{
+				AssetUrlFormat:     appInfo.Assets.AssetURLFormat,
+				MainCapsule:        appInfo.Assets.MainCapsule,
+				SmallCapsule:       appInfo.Assets.SmallCapsule,
+				Header:             appInfo.Assets.Header,
+				PackageHeader:      appInfo.Assets.PackageHeader,
+				PageBackground:     appInfo.Assets.PageBackground,
+				HeroCapsule:        appInfo.Assets.HeroCapsule,
+				HeroCapsule_2X:     appInfo.Assets.HeroCapsule2X,
+				LibraryCapsule:     appInfo.Assets.LibraryCapsule,
+				LibraryCapsule_2X:  appInfo.Assets.LibraryCapsule2X,
+				LibraryHero:        appInfo.Assets.LibraryHero,
+				LibraryHero_2X:     appInfo.Assets.LibraryHero2X,
+				CommunityIcon:      appInfo.Assets.CommunityIcon,
+				ClanAvatar:         appInfo.Assets.ClanAvatar,
+				PageBackgroundPath: appInfo.Assets.PageBackgroundPath,
+				RawPageBackground:  appInfo.Assets.RawPageBackground,
+			}
+		}
+
+		if len(appInfo.Links) > 0 {
+			items[i].Links = &[]string{}
+			for _, link := range appInfo.Links {
+				*items[i].Links = append(*items[i].Links, link.URL)
+			}
+		}
+
+		if appInfo.ShortDescription != nil || len(appInfo.CreatorLinks) > 0 {
+			items[i].BasicInfo = &steamapi.StoreItem_BasicInfo{
+				ShortDescription: appInfo.ShortDescription,
+			}
+			for _, creatorLink := range appInfo.CreatorLinks {
+				if creatorLink.AppCreator == nil {
+					continue
+				}
+				link := &steamapi.StoreItem_BasicInfo_CreatorHomeLink{
+					Name: &creatorLink.AppCreator.Name,
+				}
+				if creatorLink.AppCreator.CreatorClanAccountID != 0 {
+					link.CreatorClanAccountId = &creatorLink.AppCreator.CreatorClanAccountID
+				}
+				switch creatorLink.RoleID {
+				case models.AppCreatorRoleIDPublisher:
+					items[i].BasicInfo.Publishers = append(items[i].BasicInfo.Publishers, link)
+				case models.AppCreatorRoleIDDeveloper:
+					items[i].BasicInfo.Developers = append(items[i].BasicInfo.Developers, link)
+				case models.AppCreatorRoleIDFranchise:
+					items[i].BasicInfo.Franchises = append(items[i].BasicInfo.Franchises, link)
+				}
+			}
+		}
+
+		if req.Body.Include.SteamInputDBInfo {
+			items[i].SteamInputDBInfo = MapSteamInputDBInfo(&appInfo)
+		}
+	}
+
+	respBody := ResponseBody{}
+	respBody.Value.Apps = &AppsResponse{
+		Total: result.Total,
+		Items: items,
+	}
+	return &SearchAppsResponse{
+		Body: respBody,
+	}, nil
+}
+
+func searchSteamStoreEnhanced(ctx context.Context, dal db.DAL, req *SearchAppsRequest) (*SearchAppsResponse, error) {
 
 	query := &steamapi.CStoreQuery_SearchSuggestions_Request{
 		SearchTerm: &req.Body.QueryText,
@@ -57,9 +241,9 @@ func Handler(ctx context.Context, req *Request) (*Response, error) {
 		Filters: &steamapi.CStoreQueryFilters{
 			ReleasedOnly: new(true),
 			TypeFilters: &steamapi.CStoreQueryFilters_TypeFilters{
-				IncludeGames: req.Body.Filter.IncludeGames,
-				IncludeDemos: req.Body.Filter.IncludeDemos,
-				IncludeMods:  req.Body.Filter.IncludeMods,
+				IncludeGames: req.Body.Filter.SteamType.IncludeGames,
+				IncludeDemos: req.Body.Filter.SteamType.IncludeDemos,
+				IncludeMods:  req.Body.Filter.SteamType.IncludeMods,
 			},
 		},
 		DataRequest: &steamapi.StoreBrowseItemDataRequest{
@@ -84,9 +268,60 @@ func Handler(ctx context.Context, req *Request) (*Response, error) {
 	}
 
 	if req.Body.Raw {
-		return &Response{
-			Body: (*raw)(queryResp),
+		respBody := ResponseBody{}
+		respBody.Value.Raw = queryResp
+		return &SearchAppsResponse{
+			Body: respBody,
 		}, nil
+	}
+
+	dbAppInfoMap := map[uint32]models.AppInfo{}
+	if req.Body.Include.SteamInputDBInfo {
+		appIds := make([]uint32, 0, len(queryResp.StoreItems))
+		for _, storeItem := range queryResp.StoreItems {
+			if storeItem.Appid == nil {
+				continue
+			}
+			appIds = append(appIds, *storeItem.Appid)
+		}
+
+		dbAppInfos, err := dal.AppInfo().GetList(ctx, appIds, appinfo.AppInfoInclude{
+			SteamInputDBInfo: true,
+		})
+
+		if err != nil {
+			return nil, err
+		}
+
+		for _, info := range dbAppInfos {
+			dbAppInfoMap[info.AppID] = info
+		}
+	}
+
+	if req.Body.Order != nil && req.Body.Order.By != AppOrderByDefault {
+		slices.SortStableFunc(
+			queryResp.StoreItems,
+			func(a, b *steamapi.StoreItem) int {
+				r := 0
+				switch req.Body.Order.By {
+				case AppOrderByName:
+					r = strings.Compare(strings.ToLower(a.GetName()), strings.ToLower(b.GetName()))
+				case AppOrderByReleaseDate:
+					r = cmp.Compare(
+						a.GetRelease().GetSteamReleaseDate(),
+						b.GetRelease().GetSteamReleaseDate(),
+					)
+				case AppOrderByControllerSupportRating:
+					r = cmp.Compare(
+						dbAppInfoMap[a.GetAppid()].ControllerSupportRating,
+						dbAppInfoMap[b.GetAppid()].ControllerSupportRating,
+					)
+				}
+				if req.Body.Order.Direction == OrderDesc {
+					return -r
+				}
+				return r
+			})
 	}
 
 	items := make([]AppItem, len(queryResp.StoreItems))
@@ -127,13 +362,21 @@ func Handler(ctx context.Context, req *Request) (*Response, error) {
 				items[i].Release.OriginalReleaseDate = time.Unix(int64(*storeItem.Release.OriginalReleaseDate), 0)
 			}
 		}
+
+		if storeItem.Appid != nil {
+			if info, ok := dbAppInfoMap[*storeItem.Appid]; ok {
+				items[i].SteamInputDBInfo = MapSteamInputDBInfo(&info)
+			}
+		}
 	}
 
-	return &Response{
-		Body: &AppsResponse{
-			Total: queryResp.Metadata.TotalMatchingRecords,
-			Items: items,
-		},
+	respBody := ResponseBody{}
+	respBody.Value.Apps = &AppsResponse{
+		Total: int64(queryResp.Metadata.GetTotalMatchingRecords()),
+		Items: items,
+	}
+	return &SearchAppsResponse{
+		Body: respBody,
 	}, nil
 }
 
