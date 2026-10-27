@@ -30,8 +30,8 @@ const calculateScoreColor = (score: number, up: number, down: number) => {
 </script>
 
 <script lang="ts">
-import type { components } from '$lib/api/openapi';
-import { tooltip } from '$lib/attachments/tooltip.svelte';
+import type { components } from '#lib/api/openapi';
+import { tooltip } from '#lib/attachments/tooltip.svelte';
 import Icon from '@iconify/svelte';
 </script>
 

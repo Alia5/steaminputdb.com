@@ -1,5 +1,5 @@
 <script lang="ts">
-import { tooltip } from '$lib/attachments/tooltip.svelte';
+import { tooltip } from '#lib/attachments/tooltip.svelte';
 import { onMount } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
 import { parse } from 'vdf-parser';
@@ -10,7 +10,7 @@ import { mergeLayerInputs } from './helper';
 import LayersAndSets from './layersAndSets.svelte';
 import PresetPreview from './presetPreview.svelte';
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import IconHelp from '~icons/material-symbols/help-outline';
 import IcoDropDown from '~icons/mdi/chevron-down';
 import BPMSelect from '../BPM_Select/BPM_Select.svelte';

@@ -10,21 +10,23 @@ import IconDiscord from '~icons/simple-icons/discord';
 		<span> All other trademarks are property of their respective owners.</span>
 	</div>
 	<div id="links">
-		<a href={resolve('/faq')}>FAQ</a>
-		<a href="https://discord.gg/hs34MtcHJY" target="_blank" rel="external">
-			<IconDiscord style="font-size: 2.4em;" />
-		</a>
+		<a href={resolve('faq')}>FAQ</a>
+
+		<a href="https://discord.gg/hs34MtcHJY" target="_blank" rel="external"
+			><IconDiscord style="font-size: 2.4em;" /></a
+		>
 	</div>
 	<div>
-		<span class="c"
-			>Copyright © {new Date().getFullYear() > 2026 ? `2026-${new Date().getFullYear()}` : 2026} SteamInputDB
+		<span class="c">
+			Copyright © {new Date().getFullYear() > 2026 ? `2026-${new Date().getFullYear()}` : 2026} SteamInputDB
 			-
-			<a href="https://github.com/Alia5" target="_blank" rel="external">Peter Repukat</a></span
-		>
+
+			<a href="https://github.com/Alia5" target="_blank" rel="external">Peter Repukat</a>
+		</span>
 
 		<div class="legal links">
-			<a href={resolve('/privacy')}>Privacy</a>
-			<a href={resolve('/imprint')}>Imprint</a>
+			<a href={resolve('privacy')}>Privacy</a>
+			<a href={resolve('imprint')}>Imprint</a>
 		</div>
 	</div>
 </footer>

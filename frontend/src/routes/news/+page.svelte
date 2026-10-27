@@ -1,6 +1,6 @@
 <script lang="ts">
 import { resolve } from '$app/paths';
-import Author from '$lib/components/author.svelte';
+import Author from '#lib/components/author.svelte';
 import type { Picture } from '@sveltejs/enhanced-img';
 
 type ArticleMeta = {

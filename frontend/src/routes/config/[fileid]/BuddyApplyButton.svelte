@@ -1,14 +1,14 @@
 <script lang="ts">
-import { browser } from '$app/environment';
-import type { components } from '$lib/api/openapi';
-import { tooltip } from '$lib/attachments/tooltip.svelte';
-import { client } from '$lib/buddy-api/client';
-import type { components as buddyComponents } from '$lib/buddy-api/openapi';
-import BPMOption from '$lib/components/BPM_Select/BPM_option.svelte';
-import BPMSelect from '$lib/components/BPM_Select/BPM_Select.svelte';
-import Modal from '$lib/components/Modal.svelte';
-import Spinner from '$lib/components/Spinner.svelte';
-import { toast } from '$lib/toaster/toaster.svelte';
+import { browser } from '$app/env';
+import type { components } from '#lib/api/openapi';
+import { tooltip } from '#lib/attachments/tooltip.svelte';
+import { client } from '#lib/buddy-api/client.js';
+import type { components as buddyComponents } from '#lib/buddy-api/openapi';
+import BPMOption from '#lib/components/BPM_Select/BPM_option.svelte';
+import BPMSelect from '#lib/components/BPM_Select/BPM_Select.svelte';
+import Modal from '#lib/components/Modal.svelte';
+import Spinner from '#lib/components/Spinner.svelte';
+import { toast } from '#lib/toaster/toaster.svelte';
 import { fade, slide } from 'svelte/transition';
 
 import IconChevronDown from '~icons/mdi/chevron-down';
@@ -86,12 +86,10 @@ const applyButtonHandler = () => {
 		return;
 	}
 	isApplyingConfig = true;
+
 	applyConfig(defaultAppID, controllers?.[0]?.index ?? selectedController, false)
 		.then(() => {
-			toast({
-				message: 'Config applied successfully!',
-				color: 'seagreen'
-			});
+			toast({ message: 'Config applied successfully!', color: 'seagreen' });
 		})
 		.catch((err) => {
 			toast({
@@ -143,12 +141,10 @@ let dialogOpen = $state(false);
 			onsubmit={(e) => {
 				e.preventDefault();
 				isApplyingConfig = true;
+
 				applyConfig(selectedAppID, selectedController, showConfigurator)
 					.then(() => {
-						toast({
-							message: 'Config applied successfully!',
-							color: 'seagreen'
-						});
+						toast({ message: 'Config applied successfully!', color: 'seagreen' });
 					})
 					.catch((err) => {
 						toast({

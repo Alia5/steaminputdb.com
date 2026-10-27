@@ -1,4 +1,4 @@
-import { log } from '$lib/log';
+import { log } from '#lib/log.js';
 import {
     TEXT_INPUT_TYPES,
     ZERO_RECT,

@@ -1,10 +1,10 @@
 <script lang="ts">
 import { resolve } from '$app/paths';
 import { page } from '$app/state';
-import Logo from '$lib/assets/logo.svg?component';
-import { intersectionObserver } from '$lib/attachments/intersectionObserver.svelte';
-import { setStylePropertyCallback } from '$lib/attachments/setStylePropertyCallback.svelte';
-import Themetoggle from '$lib/components/theme/toggle.svelte';
+import Logo from '#lib/assets/logo.svg?component';
+import { intersectionObserver } from '#lib/attachments/intersectionObserver.svelte.js';
+import { setStylePropertyCallback } from '#lib/attachments/setStylePropertyCallback.svelte.js';
+import Themetoggle from '#lib/components/theme/toggle.svelte';
 import { swipeable } from '@svelte-put/swipeable';
 import { cubicIn, cubicOut } from 'svelte/easing';
 import { fly } from 'svelte/transition';
@@ -24,8 +24,8 @@ const HIDE_THRESHOLD_PX = 72;
 
 let searchShowsResults = $state(false);
 
-import { browser } from '$app/environment';
-import { BuddyState } from '$lib/buddy-app/buddyState.svelte';
+import { browser } from '$app/env';
+import { BuddyState } from '#lib/buddy-app/buddyState.svelte.js';
 import IconNews from '~icons/material-symbols/news-rounded';
 import IconAccount from '~icons/mdi/account';
 import IconSettings from '~icons/mdi/cog';
@@ -139,11 +139,15 @@ $effect(() => {
 </header>
 <Modal bind:this={modal} --backdrop-filter="blur(2px)">
 	<aside
-		in:fly={{ duration: 196, x: '-100%', y: 0, easing: cubicOut, opacity: 1 }}
-		out:fly={{ duration: 196, x: '-100%', y: 0, easing: cubicIn, opacity: 1 }}
-		use:swipeable={{
-			direction: 'left'
+		in:fly={{
+			duration: 196,
+			x: '-100%',
+			y: 0,
+			easing: cubicOut,
+			opacity: 1
 		}}
+		out:fly={{ duration: 196, x: '-100%', y: 0, easing: cubicIn, opacity: 1 }}
+		use:swipeable={{ direction: 'left' }}
 		use:setStylePropertyCallback
 		onsetstyleproperty={(e) => {
 			const { name, value } = e.detail;
@@ -165,11 +169,11 @@ $effect(() => {
 			{@render navcontent()}
 			{#if page.data.userInfo && page.data.steamId}
 				<div class="separator"></div>
-				<a href={resolve(`/user/${page.data.steamId}`)}>
+				<a href={resolve(`user/${page.data.steamId}`)}>
 					<IconAccount style="width: 1.4em; height: 1.4em;" />
 					<span>My Profile</span>
 				</a>
-				<a href={resolve(`/logout`)}>
+				<a href={resolve(`logout`)}>
 					<IconLogout style="width: 1.4em; height: 1.4em;" />
 					<span>Logout</span>
 				</a>
@@ -179,16 +183,17 @@ $effect(() => {
 </Modal>
 
 {#snippet navcontent()}
-	<a href={resolve('/news')} onclick={() => modal.close()}>
+	<a href={resolve('news')} onclick={() => modal.close()}>
 		<IconNews style="font-size: 1.4em;" />
 		<span>News</span>
 	</a>
-	<a href={resolve('/config/search')} onclick={() => modal.close()}>
+
+	<a href={resolve('config/search')} onclick={() => modal.close()}>
 		<IconSearch style="font-size: 1.4em;" />
 		<span>Advanced Search</span>
 	</a>
 	{#if browser && document.cookie?.includes('buddy-app=enabled') && BuddyState.reachable}
-		<a href={resolve('/buddy-app')} onclick={() => modal.close()}>
+		<a href={resolve('buddy-app')} onclick={() => modal.close()}>
 			<IconSettings style="font-size: 1.4em;" />
 			<span>Buddy App Settings</span>
 		</a>

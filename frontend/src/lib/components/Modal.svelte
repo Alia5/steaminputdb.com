@@ -52,7 +52,9 @@ export function setScrimOpacityMulti(multi: number) {
 	scrim_opa_multi = multi;
 }
 
-beforeNavigate(async () => {
+beforeNavigate(async ({ shallow, type }) => {
+	if (shallow && type === 'goto') return;
+
 	open = false;
 });
 let HTMLDialog = $state<HTMLDialogElement>()!;

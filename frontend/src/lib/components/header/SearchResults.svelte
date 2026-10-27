@@ -1,12 +1,12 @@
 <script lang="ts">
 import { deserialize } from '$app/forms';
 import { resolve } from '$app/paths';
-import type { ResponseType } from '$lib/api/client';
-import type { components } from '$lib/api/openapi';
-import SC2 from '$lib/assets/SC2_Alt.svg?component';
-import { log } from '$lib/log';
-import { controllertype } from '$lib/snippets/controllertype.svelte';
-import { assetUrlBase } from '$lib/steamapi/const';
+import type { ResponseType } from '#lib/api/client.js';
+import type { components } from '#lib/api/openapi';
+import SC2 from '#lib/assets/SC2_Alt.svg?component';
+import { log } from '#lib/log.js';
+import { controllertype } from '#lib/snippets/controllertype.svelte';
+import { assetUrlBase } from '#lib/steamapi/const.js';
 import Icon from '@iconify/svelte';
 import { cubicInOut, cubicOut } from 'svelte/easing';
 import { fade, slide } from 'svelte/transition';

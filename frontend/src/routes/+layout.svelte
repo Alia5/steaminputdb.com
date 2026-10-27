@@ -1,14 +1,14 @@
 <script lang="ts">
 import { onNavigate } from '$app/navigation';
-import favicon from '$lib/assets/favicon.svg?url';
-import Footer from '$lib/components/Footer.svelte';
-import Header from '$lib/components/header/Header.svelte';
+import favicon from '#lib/assets/favicon.svg?url';
+import Footer from '#lib/components/Footer.svelte';
+import Header from '#lib/components/header/Header.svelte';
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { page } from '$app/state';
-import { BuddyState } from '$lib/buddy-app/buddyState.svelte';
-import { GamepadNavigator } from '$lib/gamepad/gamepadNavigator.svelte';
-import { toast } from '$lib/toaster/toaster.svelte';
+import { BuddyState } from '#lib/buddy-app/buddyState.svelte.js';
+import { GamepadNavigator } from '#lib/gamepad/gamepadNavigator.svelte.js';
+import { toast } from '#lib/toaster/toaster.svelte';
 import { onMount, type Snippet } from 'svelte';
 import { quadIn, quadOut } from 'svelte/easing';
 import { slide } from 'svelte/transition';
@@ -18,6 +18,8 @@ import '../css/main.pcss';
 const { children } = $props();
 
 onNavigate((navigation) => {
+	if (navigation.shallow && navigation.type === 'goto') return;
+
 	if (!document.startViewTransition) {
 		return;
 	}

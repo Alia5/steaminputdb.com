@@ -1,23 +1,23 @@
 <script lang="ts">
-import type { components } from '$lib/api/openapi';
+import type { components } from '#lib/api/openapi';
 import {
 	AppGlyphTagType,
 	HWFeature,
 	HWFeatureControllerType,
 	HWFeaturesForFamily,
 	SteamInputAPISupportType
-} from '$lib/api/steaminputdbEnums';
-import { CONTROLLER_LIST } from '$lib/components/search/controllerlist.svelte';
+} from '#lib/api/steaminputdbEnums.js';
+import { CONTROLLER_LIST } from '#lib/components/search/controllerlist.svelte.js';
 
-import IcoHaptics from '$lib/assets/icohaptics.svg?component';
-import IcoMixedInput from '$lib/assets/mixedinput.svg?component';
-import IcoCtrlGeneric from '$lib/assets/steam_controller_type_svgs/controller_generic.svg?component';
-import IcoDs5 from '$lib/assets/steam_controller_type_svgs/ps5.svg?component';
-import IcoSIAPI from '$lib/assets/steam_controller_type_svgs/siapi.svg?component';
-import IcoSwitch from '$lib/assets/steam_controller_type_svgs/switchpro.svg?component';
-import IcoXbone from '$lib/assets/steam_controller_type_svgs/xbox.svg?component';
-import IcoDotsPer360 from '$lib/components/layout_preview/glyphs/cmnd_dots_per_360_calibration_spin.svg?component';
-import IcoTrigger from '$lib/components/layout_preview/glyphs/shared_trigger.svg?component';
+import IcoHaptics from '#lib/assets/icohaptics.svg?component';
+import IcoMixedInput from '#lib/assets/mixedinput.svg?component';
+import IcoCtrlGeneric from '#lib/assets/steam_controller_type_svgs/controller_generic.svg?component';
+import IcoDs5 from '#lib/assets/steam_controller_type_svgs/ps5.svg?component';
+import IcoSIAPI from '#lib/assets/steam_controller_type_svgs/siapi.svg?component';
+import IcoSwitch from '#lib/assets/steam_controller_type_svgs/switchpro.svg?component';
+import IcoXbone from '#lib/assets/steam_controller_type_svgs/xbox.svg?component';
+import IcoDotsPer360 from '#lib/components/layout_preview/glyphs/cmnd_dots_per_360_calibration_spin.svg?component';
+import IcoTrigger from '#lib/components/layout_preview/glyphs/shared_trigger.svg?component';
 import IcoTouchpads from '~icons/fluent/cursor-hover-16-filled';
 import IcoRumble from '~icons/fluent/haptic-strong-16-filled';
 import IcoGyro from '~icons/game-icons/gyroscope';
@@ -37,7 +37,7 @@ import IcoAudioHaptics from '~icons/mdi/volume-vibrate';
 
 import { enhance } from '$app/forms';
 import { invalidateAll } from '$app/navigation';
-import { toast } from '$lib/toaster/toaster.svelte';
+import { toast } from '#lib/toaster/toaster.svelte';
 import IcoCross from '~icons/mdi/close';
 import IcoEye from '~icons/mdi/eye';
 import IcoFloppy from '~icons/mdi/floppy';

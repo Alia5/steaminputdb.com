@@ -1,11 +1,11 @@
 <script lang="ts">
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { page } from '$app/state';
-import type { components } from '$lib/api/openapi';
-import LayoutPreview from '$lib/components/layout_preview/LayoutPreview.svelte';
-import MarkdownSSR from '$lib/components/markdown/markdownSSR.svelte';
-import { configurationFeatureList } from '$lib/snippets/configurationfeaturelist.svelte';
-import { assetUrlBase, storePageBackgroundBase } from '$lib/steamapi/const';
+import type { components } from '#lib/api/openapi';
+import LayoutPreview from '#lib/components/layout_preview/LayoutPreview.svelte';
+import MarkdownSSR from '#lib/components/markdown/markdownSSR.svelte';
+import { configurationFeatureList } from '#lib/snippets/configurationfeaturelist.svelte';
+import { assetUrlBase, storePageBackgroundBase } from '#lib/steamapi/const.js';
 import ConfigInfoHeader from './configInfoHeader.svelte';
 
 const fileInfo: components['schemas']['ConfigDetailResponse'] = $derived(page.data.fileInfo);

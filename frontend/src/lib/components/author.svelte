@@ -1,5 +1,5 @@
 <script lang="ts">
-import DefaultAuthorImg from '$lib/assets/author_pr.jpg?enhanced';
+import DefaultAuthorImg from '#lib/assets/author_pr.jpg?enhanced';
 import type { Picture } from '@sveltejs/enhanced-img';
 import { format } from 'date-fns';
 

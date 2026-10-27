@@ -1,18 +1,18 @@
 <script lang="ts">
 import { enhance } from '$app/forms';
-import Searchbar from '$lib/components/search/searchbar.svelte';
+import Searchbar from '#lib/components/search/searchbar.svelte';
 import Icon from '@iconify/svelte';
 import { tick } from 'svelte';
 import { cubicInOut } from 'svelte/easing';
 import type { HTMLFormAttributes } from 'svelte/elements';
 import { fade, slide } from 'svelte/transition';
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import { BuddyState } from '$lib/buddy-app/buddyState.svelte';
-import BPMSelect from '$lib/components/BPM_Select/BPM_Select.svelte';
-import BPMOption from '$lib/components/BPM_Select/BPM_option.svelte';
+import { BuddyState } from '#lib/buddy-app/buddyState.svelte.js';
+import BPMSelect from '#lib/components/BPM_Select/BPM_Select.svelte';
+import BPMOption from '#lib/components/BPM_Select/BPM_option.svelte';
 import IcoDropdown from '~icons/mdi/chevron-down';
 import { CONTROLLER_LIST } from './controllerlist.svelte';
 
@@ -209,10 +209,9 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			{#if browser && document.cookie?.includes('buddy-app=enabled') && BuddyState.reachable}
 				<svelte:boundary pending={defaultControllerList} failed={defaultControllerList}>
 					{@const connectedControllers = (await BuddyState.fetchConnectedControllers()) as {
-						data: {
-							type: string;
-						}[];
+						data: { type: string }[];
 					}}
+
 					{#if connectedControllers.data?.length}
 						{@render controllerList({
 							filter: connectedControllers.data.map(
@@ -260,10 +259,9 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 				{#if browser && document.cookie?.includes('buddy-app=enabled') && BuddyState.reachable}
 					<svelte:boundary pending={defaultControllerList} failed={defaultControllerList}>
 						{@const connectedControllers = (await BuddyState.fetchConnectedControllers()) as {
-							data: {
-								type: string;
-							}[];
+							data: { type: string }[];
 						}}
+
 						{#if connectedControllers.data?.length}
 							{@render controllerList({
 								filter: connectedControllers.data.map(

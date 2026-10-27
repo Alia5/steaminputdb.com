@@ -1,6 +1,6 @@
 <script lang="ts">
 import { resolve } from '$app/paths';
-import type { components } from '$lib/api/openapi';
+import type { components } from '#lib/api/openapi';
 import {
 	AppGlyphTagType,
 	HWFeature,
@@ -10,20 +10,20 @@ import {
 	SteamInputAPISupportType,
 	SteamInputCameraSupport,
 	SteamInputType
-} from '$lib/api/steaminputdbEnums';
-import { tooltip } from '$lib/attachments/tooltip.svelte';
-import { CONTROLLER_LIST } from '$lib/components/search/controllerlist.svelte';
+} from '#lib/api/steaminputdbEnums.js';
+import { tooltip } from '#lib/attachments/tooltip.svelte';
+import { CONTROLLER_LIST } from '#lib/components/search/controllerlist.svelte.js';
 
-import IcoHaptics from '$lib/assets/icohaptics.svg?component';
-import IcoMixedInput from '$lib/assets/mixedinput.svg?component';
-import IcoCtrlGeneric from '$lib/assets/steam_controller_type_svgs/controller_generic.svg?component';
-import IcoDs5 from '$lib/assets/steam_controller_type_svgs/ps5.svg?component';
-import IcoSIAPI from '$lib/assets/steam_controller_type_svgs/siapi.svg?component';
-import IcoSwitch from '$lib/assets/steam_controller_type_svgs/switchpro.svg?component';
-import IcoXbox from '$lib/assets/steam_controller_type_svgs/xbox.svg?component';
-import IcoDotsPer360 from '$lib/components/layout_preview/glyphs/cmnd_dots_per_360_calibration_spin.svg?component';
-import IcoTrigger from '$lib/components/layout_preview/glyphs/shared_trigger.svg?component';
-import MarkdownSSR from '$lib/components/markdown/markdownSSR.svelte';
+import IcoHaptics from '#lib/assets/icohaptics.svg?component';
+import IcoMixedInput from '#lib/assets/mixedinput.svg?component';
+import IcoCtrlGeneric from '#lib/assets/steam_controller_type_svgs/controller_generic.svg?component';
+import IcoDs5 from '#lib/assets/steam_controller_type_svgs/ps5.svg?component';
+import IcoSIAPI from '#lib/assets/steam_controller_type_svgs/siapi.svg?component';
+import IcoSwitch from '#lib/assets/steam_controller_type_svgs/switchpro.svg?component';
+import IcoXbox from '#lib/assets/steam_controller_type_svgs/xbox.svg?component';
+import IcoDotsPer360 from '#lib/components/layout_preview/glyphs/cmnd_dots_per_360_calibration_spin.svg?component';
+import IcoTrigger from '#lib/components/layout_preview/glyphs/shared_trigger.svg?component';
+import MarkdownSSR from '#lib/components/markdown/markdownSSR.svelte';
 import IcoTouchpads from '~icons/fluent/cursor-hover-16-filled';
 import IcoRumble from '~icons/fluent/haptic-strong-16-filled';
 import IcoGyro from '~icons/game-icons/gyroscope';
@@ -209,7 +209,8 @@ A feature where any logged in User will be able to to propose changes will follo
 					{@const controller_list_entry = CONTROLLER_LIST.find(
 						(controller) => controller.type === controller_type
 					)}
-					<a href={resolve(`/config/${config_id}`)} class="button">
+
+					<a href={resolve(`config/${config_id}`)} class="button">
 						{#if controller_list_entry}
 							<controller_list_entry.icon width="2em" height="2em" />
 						{:else}
@@ -499,11 +500,11 @@ A feature where any logged in User will be able to to propose changes will follo
 					<div>
 						{#each mixedInputMods as mod, idx (idx)}
 							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-							<a href={mod.url} target="_blank" rel="noopener noreferrer"
-								>{mod.name
+							<a href={mod.url} target="_blank" rel="noopener noreferrer">
+								{mod.name
 									? `${mod.name} (${getModHostNameNice(mod.url)})`
-									: getModUrlName(mod.url)}</a
-							>
+									: getModUrlName(mod.url)}
+							</a>
 						{/each}
 					</div>
 				</div>

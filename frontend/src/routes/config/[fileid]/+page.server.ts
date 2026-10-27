@@ -1,7 +1,7 @@
-import { PUBLIC_API_BASE_URL_LOCAL } from '$env/static/public';
-import { clientWithSvelteFetch, type ResponseType } from '$lib/api/client';
-import type { components } from '$lib/api/openapi';
-import { log } from '$lib/log';
+import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
+import { clientWithSvelteFetch, type ResponseType } from '#lib/api/client.js';
+import type { components } from '#lib/api/openapi';
+import { log } from '#lib/log.js';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 

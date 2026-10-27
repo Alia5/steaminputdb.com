@@ -1,20 +1,20 @@
 <script lang="ts">
-import { selectAllHandler } from '$lib/attachments/selectAllHandler.svelte';
-import { BuddyState } from '$lib/buddy-app/buddyState.svelte';
-import Spinner from '$lib/components/Spinner.svelte';
+import { selectAllHandler } from '#lib/attachments/selectAllHandler.svelte.js';
+import { BuddyState } from '#lib/buddy-app/buddyState.svelte.js';
+import Spinner from '#lib/components/Spinner.svelte';
 import { fade, slide } from 'svelte/transition';
 import type { PageProps } from './$types';
 import { getBuddySettings, getLatestVersion, steamClientStatus } from './requests';
 
 import { goto, invalidateAll } from '$app/navigation';
-import { tooltip } from '$lib/attachments/tooltip.svelte';
-import { clientWithSvelteFetch } from '$lib/buddy-api/client';
-import { log } from '$lib/log';
-import { toast } from '$lib/toaster/toaster.svelte';
+import { tooltip } from '#lib/attachments/tooltip.svelte';
+import { clientWithSvelteFetch } from '#lib/buddy-api/client.js';
+import { log } from '#lib/log.js';
+import { toast } from '#lib/toaster/toaster.svelte';
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { resolve } from '$app/paths';
-import Modal from '$lib/components/Modal.svelte';
+import Modal from '#lib/components/Modal.svelte';
 import IconHelp from '~icons/material-symbols/help-outline';
 import IconMDIChecked from '~icons/mdi/check-circle-outline';
 import IconMDICross from '~icons/mdi/close-circle-outline';
@@ -123,7 +123,7 @@ let installPending = $state(false);
 													});
 													setTimeout(() => {
 														BuddyState.pingBuddy(fetch);
-														goto(resolve('/buddy-app'), {
+														goto(resolve('buddy-app'), {
 															replaceState: true,
 															invalidateAll: true
 														});
@@ -156,9 +156,11 @@ let installPending = $state(false);
 				Make sure SteamInputDB Buddy is running, and allow SteamInputDB.com to access localhost in
 				your browser settings.
 			</p>
-			<a href={resolve('/buddy-app/install')} class="button" style="width: fit-content;"
+
+			<a href={resolve('buddy-app/install')} class="button" style="width: fit-content;"
 				>Install SteamInputDB Buddy</a
 			>
+
 			<h3>Want to get rid of SteamInputDB Buddy?</h3>
 			<button
 				class="disable-buddy"
@@ -169,7 +171,7 @@ let installPending = $state(false);
 						color: 'orange'
 					});
 					BuddyState.pingBuddy(fetch);
-					goto(resolve('/?buddy-app=disabled'));
+					goto(resolve('?buddy-app=disabled'));
 				}}>Disable SteamInputDB Buddy integration</button
 			>
 		{/if}
@@ -386,7 +388,7 @@ let installPending = $state(false);
 							color: 'orange'
 						});
 						BuddyState.pingBuddy(fetch);
-						goto(resolve('/?buddy-app=disabled'));
+						goto(resolve('?buddy-app=disabled'));
 					} catch (e) {
 						log.error('Failed to disable buddy', 'error', e);
 						toast({
@@ -411,7 +413,7 @@ let installPending = $state(false);
 	<div style="display: grid; gap: 1em;">
 		<span>Adds a SteamInputDB button to a games Library page in Steams Desktop UI</span>
 		<span>The button opens the SteamInputDB page for the currently selected Game/App</span>
-		<enhanced:img src="$lib/assets/buddy-app/desktop-button.png" alt="Example screenshot"></enhanced:img>
+		<enhanced:img src="#lib/assets/buddy-app/desktop-button.png" alt="Example screenshot"></enhanced:img>
 	</div>
 {/snippet}
 
@@ -419,7 +421,7 @@ let installPending = $state(false);
 	<div style="display: grid; gap: 1em;">
 		<span>Adds a SteamInputDB button to a games Library page in Steams Big Picture UI</span>
 		<span>The button opens the SteamInputDB page for the currently selected Game/App</span>
-		<enhanced:img src="$lib/assets/buddy-app/bpm-button.png" alt="Example screenshot"></enhanced:img>
+		<enhanced:img src="#lib/assets/buddy-app/bpm-button.png" alt="Example screenshot"></enhanced:img>
 	</div>
 {/snippet}
 
@@ -460,9 +462,10 @@ let installPending = $state(false);
 						installPending = false;
 						finishInstallModalOpen = false;
 						BuddyState.pingBuddy(fetch);
-						goto(resolve('/buddy-app'), { replaceState: true, invalidateAll: true });
+						goto(resolve('buddy-app'), { replaceState: true, invalidateAll: true });
+
 						setTimeout(() => {
-							goto(resolve('/buddy-app'), { replaceState: true, invalidateAll: true });
+							goto(resolve('buddy-app'), { replaceState: true, invalidateAll: true });
 						}, 5000);
 					});
 			}}

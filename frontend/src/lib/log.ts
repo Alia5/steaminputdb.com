@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 
-import { PUBLIC_LOG_LEVEL } from '$env/static/public';
+import { PUBLIC_LOG_LEVEL } from '$app/env/public';
 
 const ANSI = {
     reset: '\u001b[0m',

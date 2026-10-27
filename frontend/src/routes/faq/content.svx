@@ -1,6 +1,6 @@
 <script>
 
-import Logo from '$lib/assets/logo.svg?component';
+import Logo from '#lib/assets/logo.svg?component';
 </script>
 
 # FAQ
@@ -62,7 +62,7 @@ Clicking it will open a dialog, where you can select which game and which contro
 <strong>Example</strong>
 
 <enhanced:img
-    src="$lib/assets/buddy-app/advanced-apply.png?w=1280;640;400"
+    src="#lib/assets/buddy-app/advanced-apply.png?w=1280;640;400"
     alt="Advanced apply dialog"
     style="margin-top: 0.25em;
     margin-bottom: 0.25em;

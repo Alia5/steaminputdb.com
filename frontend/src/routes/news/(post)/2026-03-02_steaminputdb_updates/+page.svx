@@ -6,7 +6,7 @@ date: 2026-03-02
 
 <script>
 
-import Author from '$lib/components/author.svelte';
+import Author from '#lib/components/author.svelte';
 const ogimgSrc = "/ogimage.png";
 
 </script>

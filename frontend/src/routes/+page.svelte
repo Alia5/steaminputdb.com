@@ -1,7 +1,7 @@
 <script lang="ts">
 import { resolve } from '$app/paths';
-import SC2 from '$lib/assets/SC2_Googley.svg.svelte';
-import { createHomeSchemaJsonLd } from '$lib/schema/home';
+import SC2 from '#lib/assets/SC2_Googley.svg.svelte';
+import { createHomeSchemaJsonLd } from '#lib/schema/home.js';
 import { onMount } from 'svelte';
 import type { PageProps } from './$types';
 import HotTodayBar from './HotTodayBar.svelte';
@@ -40,7 +40,9 @@ onMount(() => {
 
 	<meta property="og:site_name" content="SteamInputDB" />
 	<meta property="og:type" content="website" />
+
 	<meta property="og:title" content="SteamInputDB | Database of every Steam Input configuration" />
+
 	<meta
 		property="og:description"
 		content="SteamInputDB is a database of every Steam Input configuration using the Steam API."
@@ -50,15 +52,21 @@ onMount(() => {
 	<meta property="og:image:alt" content="SteamInputDB preview image" />
 
 	<meta name="twitter:card" content="summary_large_image" />
+
 	<meta name="twitter:title" content="SteamInputDB | Database of every Steam Input configuration" />
+
 	<meta
 		name="twitter:description"
 		content="SteamInputDB is a database of every Steam Input configuration using the Steam API."
 	/>
+
 	<meta name="twitter:image" content="https://www.steaminputdb.com/ogimage.png" />
+
 	<meta name="twitter:image:alt" content="SteamInputDB preview image" />
 
-	<svelte:element this={"script"} type="application/ld+json">{createHomeSchemaJsonLd()}</svelte:element>
+	<svelte:element this={"script"} type="application/ld+json">
+		{createHomeSchemaJsonLd()}
+	</svelte:element>
 </svelte:head>
 
 <svelte:window
@@ -124,7 +132,7 @@ onMount(() => {
 			<p>
 				Browse this website directly in Steam or apply configurations to any game with a single click
 			</p>
-			<a href={resolve('/buddy-app/install')} class="button">Learn more | Install</a>
+			<a href={resolve('buddy-app/install')} class="button">Learn more | Install</a>
 		</section>
 	</div>
 </main>

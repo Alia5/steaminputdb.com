@@ -1,7 +1,7 @@
 <script lang="ts">
 import { page } from '$app/state';
-import SC2 from '$lib/assets/SC2_Googley.svg.svelte';
-import { statusCodeNames } from '$lib/statuscodes';
+import SC2 from '#lib/assets/SC2_Googley.svg.svelte';
+import { statusCodeNames } from '#lib/statuscodes.js';
 import { onMount } from 'svelte';
 
 let eyes = $state<{

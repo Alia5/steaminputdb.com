@@ -3,7 +3,7 @@ export { configurationFeatureList };
 </script>
 
 <script lang="ts">
-import type { components } from '$lib/api/openapi';
+import type { components } from '#lib/api/openapi';
 import Icon from '@iconify/svelte';
 </script>
 

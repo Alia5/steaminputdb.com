@@ -7,7 +7,7 @@ hero: /ogimage.png?enhanced&w=400
 
 <script>
 
-import Author from '$lib/components/author.svelte';
+import Author from '#lib/components/author.svelte';
 const ogimgSrc = "/ogimage.png";
 
 </script>

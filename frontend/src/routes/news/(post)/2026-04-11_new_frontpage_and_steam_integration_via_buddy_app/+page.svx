@@ -7,8 +7,8 @@ lead: Along with displaying the trending configs on the frontpage SteamInputDB n
 
 <script>
 
-import Author from '$lib/components/author.svelte';
-import Logo from '$lib/assets/logo.svg';
+import Author from '#lib/components/author.svelte';
+import Logo from '#lib/assets/logo.svg';
 import IcoWindows from '~icons/mdi/windows';
 import IcoLinux from '~icons/mdi/linux';
 import IcoSteam from '~icons/mdi/steam';
@@ -90,13 +90,13 @@ None of this is ever transmitted to our server! **All of your data stays local o
   - Apply configurations to specific (_connected_) controllers
   - Apply **any** configuration to **any** game, even across titles and non-Steam games.  
     Think: taking a config from _Game [1]_ and applying it to _Game [2]_, or to a non-Steam shortcut
-    <enhanced:img src="$lib/assets/buddy-app/advanced-apply.png?w=1280;640;400" alt="Advanced apply dialog" style="margin-top: 0.25em; margin-bottom: 0.25em; padding: 0.5em; padding-top: 0; width: 50%" />  
+    <enhanced:img src="#lib/assets/buddy-app/advanced-apply.png?w=1280;640;400" alt="Advanced apply dialog" style="margin-top: 0.25em; margin-bottom: 0.25em; padding: 0.5em; padding-top: 0; width: 50%" />  
 - Controller-aware filtering  
   Pre-filters configs to your actually connected controllers, removing UI clutter and complexity
 - Library buttons inside Steam for each game, so you can jump straight to available configs from your library  
   - Works in both Desktop and Big Picture mode
   - Optionally uses Steams built-in browser, so you can stay in Steam while browsing configs 
-  <enhanced:img src="$lib/assets/buddy-app/desktop-button.png" alt="Library Button" style="margin-top: 0.25em; margin-bottom: 0.25em; width: 50%" />  
+  <enhanced:img src="#lib/assets/buddy-app/desktop-button.png" alt="Library Button" style="margin-top: 0.25em; margin-bottom: 0.25em; width: 50%" />  
 - And more to come! <sup style="opacity: 0.5;">(soon™)</sup>  
 
 [SteamInputDB-Buddy](/buddy-app/install) is available for both <IcoWindows  style="vertical-align: middle; margin-left: 0.25em;" /> Windows

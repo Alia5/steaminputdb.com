@@ -1,5 +1,5 @@
 <script lang="ts" module>
-import { log } from '$lib/log';
+import { log } from '#lib/log.js';
 import { mount, unmount, type Snippet } from 'svelte';
 import { quadIn, quadOut } from 'svelte/easing';
 import { slide } from 'svelte/transition';

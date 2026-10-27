@@ -1,6 +1,6 @@
-import { PUBLIC_API_BASE_URL_LOCAL } from '$env/static/public';
-import { clientWithSvelteFetch } from '$lib/api/client';
-import type { components } from '$lib/api/openapi';
+import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
+import { clientWithSvelteFetch } from '#lib/api/client.js';
+import type { components } from '#lib/api/openapi';
 import { error } from '@sveltejs/kit';
 
 export const PAGE_SIZE = 20;
@@ -66,9 +66,8 @@ export const fetchConfigs = async (
                 message: 'No data received from search endpoint'
             });
         }
+
         return r.data;
-
-
     }
     return {
     };

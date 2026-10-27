@@ -2,7 +2,7 @@
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { page } from '$app/state';
-import Spinner from '$lib/components/Spinner.svelte';
+import Spinner from '#lib/components/Spinner.svelte';
 import Icon from '@iconify/svelte';
 import { onMount } from 'svelte';
 import { fade } from 'svelte/transition';

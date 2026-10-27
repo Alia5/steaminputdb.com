@@ -1,10 +1,10 @@
 <script lang="ts">
 import { deserialize } from '$app/forms';
 import { resolve } from '$app/paths';
-import type { components } from '$lib/api/openapi';
-import { log } from '$lib/log';
-import { controllertype } from '$lib/snippets/controllertype.svelte';
-import { assetUrlBase } from '$lib/steamapi/const';
+import type { components } from '#lib/api/openapi';
+import { log } from '#lib/log.js';
+import { controllertype } from '#lib/snippets/controllertype.svelte';
+import { assetUrlBase } from '#lib/steamapi/const.js';
 import { cubicInOut, cubicOut } from 'svelte/easing';
 import { fade } from 'svelte/transition';
 import IconLink from '~icons/mdi/link-variant';

@@ -5,7 +5,7 @@ const userInfo = $derived(page.data.userInfo);
 const steamId = $derived(page.data.steamId);
 </script>
 
-<a href={resolve(`/user/${steamId}`)}>
+<a href={resolve(`user/${steamId}`)}>
 	{#if userInfo?.avatar}
 		<picture>
 			<enhanced:img src={userInfo.avatar} alt="User Avatar" height="100%"></enhanced:img>

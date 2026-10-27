@@ -1,11 +1,11 @@
 <script lang="ts">
-import { selectAllHandler } from '$lib/attachments/selectAllHandler.svelte';
-import Spinner from '$lib/components/Spinner.svelte';
+import { selectAllHandler } from '#lib/attachments/selectAllHandler.svelte.js';
+import Spinner from '#lib/components/Spinner.svelte';
 import { fade } from 'svelte/transition';
 
 import AboutBuddy from './about-buddy.svx';
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import IcoGitHub from '~icons/mdi/github';
 import IcoLinux from '~icons/mdi/linux';
 import IcoWindows from '~icons/mdi/windows';
@@ -70,7 +70,9 @@ const fetchReleases = async () => {
 
 	<meta property="og:site_name" content="SteamInputDB - BuddyApp" />
 	<meta property="og:type" content="website" />
+
 	<meta property="og:title" content="SteamInputDB - BuddyApp" />
+
 	<meta
 		property="og:description"
 		content="SteamInputDB-Buddy is an official buddy-app for SteamInputDB that provides direct integration into the Steam client "
@@ -80,7 +82,9 @@ const fetchReleases = async () => {
 	<meta property="og:image:alt" content="SteamInputDB preview image" />
 
 	<meta name="twitter:card" content="summary_large_image" />
+
 	<meta name="twitter:title" content="SteamInputDB - BuddyApp" />
+
 	<meta
 		name="twitter:description"
 		content="SteamInputDB-Buddy is an official buddy-app for SteamInputDB that provides direct integration into the Steam client "
@@ -90,10 +94,12 @@ const fetchReleases = async () => {
 </svelte:head>
 
 <main class="mdcontainer">
-	<h1><span>SteamInputDB-<strong>Buddy</strong></span> <em>(Beta)</em></h1>
-	<section id="about-buddy">
-		<AboutBuddy />
-	</section>
+	<h1>
+		<span>SteamInputDB-<strong>Buddy</strong></span>
+		<em>(Beta)</em>
+	</h1>
+
+	<section id="about-buddy"><AboutBuddy /></section>
 
 	<section id="install">
 		<h2>Downloads | Installation</h2>

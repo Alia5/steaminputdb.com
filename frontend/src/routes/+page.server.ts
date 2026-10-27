@@ -1,8 +1,8 @@
 import { resolve } from '$app/paths';
-import { PUBLIC_API_BASE_URL_LOCAL } from '$env/static/public';
-import { clientWithSvelteFetch } from '$lib/api/client';
-import type { components } from '$lib/api/openapi';
-import { log } from '$lib/log';
+import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
+import { clientWithSvelteFetch } from '#lib/api/client.js';
+import type { components } from '#lib/api/openapi';
+import { log } from '#lib/log.js';
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -58,7 +58,7 @@ export const load: PageServerLoad = async (event) => {
 export const actions = {
     search: async (event) => {
         const params = await event.request.formData();
-        throw redirect(302, resolve( `/config/search?searchtext=${params.get('searchtext')}&sort-by=vote`));
+        throw redirect(302, resolve(`config/search?searchtext=${params.get('searchtext')}&sort-by=vote`));
     },
     searchPreview: async (event) => {
         const params = await event.request.formData();

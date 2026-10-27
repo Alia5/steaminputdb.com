@@ -1,5 +1,5 @@
-import { clientWithSvelteFetch } from '$lib/buddy-api/client';
-import { log } from '$lib/log';
+import { clientWithSvelteFetch } from '#lib/buddy-api/client.js';
+import { log } from '#lib/log.js';
 import { error } from '@sveltejs/kit';
 
 

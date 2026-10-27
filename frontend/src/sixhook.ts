@@ -1,8 +1,9 @@
-import { PRIVATE_SIX_HOSTNAME, PRIVATE_SIX_MKDOCS_DIR } from '$env/static/private';
-import { PUBLIC_API_BASE_URL_LOCAL } from '$env/static/public';
-import { clientWithSvelteFetch } from '$lib/api/client';
-import { log } from '$lib/log';
-import { redirect, type Handle } from '@sveltejs/kit';
+import { redirect } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
+import { PRIVATE_SIX_HOSTNAME, PRIVATE_SIX_MKDOCS_DIR } from '$app/env/private';
+import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
+import { clientWithSvelteFetch } from '#lib/api/client.js';
+import { log } from '#lib/log.js';
 import { lookup as mimeType } from 'mrmime';
 import { error } from 'node:console';
 import type { Stats } from 'node:fs';
@@ -29,13 +30,8 @@ const enhanceDownloadsJson = async (file: Buffer): Promise<string> => {
 };
 
 const incDownloadCount = async (assetName: string): Promise<void> => {
-    const req = await clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL).POST('/v1/private/sixdownloads/{assetName}', {
-        params: {
-            path: {
-                assetName: assetName
-            }
-        }
-    });
+    const req = await clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL).POST('/v1/private/sixdownloads/{assetName}', { params: { path: { assetName } } });
+
     if (req.error) {
         throw req.error;
     }
@@ -48,7 +44,7 @@ export const sixHook: Handle = async ({ event, resolve }) => {
         }
         const sixUrl = new URL(event.url);
         sixUrl.hostname = PRIVATE_SIX_HOSTNAME;
-        sixUrl.pathname = event.url.pathname.slice('/six'.length);
+        sixUrl.pathname = event.url.pathname.slice(('/six').length);
         redirect(307, sixUrl);
     }
     if (event.url.pathname === '/') {

@@ -1,5 +1,5 @@
 
-import { log } from '$lib/log';
+import { log } from '#lib/log.js';
 import createClient, { type FetchResponse } from 'openapi-fetch';
 import type { paths } from './openapi';
 

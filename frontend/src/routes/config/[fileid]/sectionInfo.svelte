@@ -4,11 +4,11 @@ export { sectionInfo };
 
 <script lang="ts">
 import { resolve } from '$app/paths';
-import type { components } from '$lib/api/openapi';
-import { selectAllHandler } from '$lib/attachments/selectAllHandler.svelte';
-import { configRating } from '$lib/snippets/configRating.svelte';
-import { configurationFeatureList } from '$lib/snippets/configurationfeaturelist.svelte';
-import { controllertype } from '$lib/snippets/controllertype.svelte';
+import type { components } from '#lib/api/openapi';
+import { selectAllHandler } from '#lib/attachments/selectAllHandler.svelte.js';
+import { configRating } from '#lib/snippets/configRating.svelte';
+import { configurationFeatureList } from '#lib/snippets/configurationfeaturelist.svelte';
+import { controllertype } from '#lib/snippets/controllertype.svelte';
 import { format, formatDistance, formatDistanceToNow, formatDuration, intervalToDuration } from 'date-fns';
 </script>
 
@@ -30,14 +30,10 @@ import { format, formatDistance, formatDistanceToNow, formatDuration, intervalTo
 			</dd>
 			{#if creatorInfo}
 				<dt>Author</dt>
-				<dd>
-					<a href={resolve(`/user/${fileInfo.creator_id}`)}>{creatorInfo.personaname}</a>
-				</dd>
+				<dd><a href={resolve(`user/${fileInfo.creator_id}`)}>{creatorInfo.personaname}</a></dd>
 			{:else}
 				<dt>Author ID</dt>
-				<dd>
-					<a href={resolve(`/user/${fileInfo.creator_id}`)}>{fileInfo.creator_id}</a>
-				</dd>
+				<dd><a href={resolve(`user/${fileInfo.creator_id}`)}>{fileInfo.creator_id}</a></dd>
 			{/if}
 			<dt>Created</dt>
 			<dd>
@@ -126,7 +122,7 @@ import { format, formatDistance, formatDistanceToNow, formatDuration, intervalTo
 			<dt>{appInfo ? 'Game' : 'Shortcut'}</dt>
 			<dd>
 				{#if appInfo}
-					<a href={resolve(`/app/${appInfo.app_id}`)}> {appInfo.name} <i>({appInfo.app_id})</i></a>
+					<a href={resolve(`app/${appInfo.app_id}`)}>{appInfo.name} <i>({appInfo.app_id})</i></a>
 				{:else}
 					{fileInfo.app_id_string}
 				{/if}

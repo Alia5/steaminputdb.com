@@ -3,20 +3,20 @@ import { deserialize } from '$app/forms';
 import { afterNavigate, beforeNavigate } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { page } from '$app/state';
-import type { components } from '$lib/api/openapi';
-import { PAGE_SIZE } from '$lib/api/searchConfigs';
-import SC2 from '$lib/assets/SC2_Googley.svg.svelte';
-import { intersectionObserver } from '$lib/attachments/intersectionObserver.svelte';
-import { tooltip } from '$lib/attachments/tooltip.svelte';
-import SearchForm from '$lib/components/search/searchform.svelte';
-import Spinner from '$lib/components/Spinner.svelte';
-import { log } from '$lib/log';
-import { createUserSchemaJsonLd } from '$lib/schema/user';
-import { configRating } from '$lib/snippets/configRating.svelte';
-import { configurationFeatureList } from '$lib/snippets/configurationfeaturelist.svelte';
-import { controllertype } from '$lib/snippets/controllertype.svelte';
-import { statusCodeNames } from '$lib/statuscodes';
-import { assetUrlBase, communityUrlBase } from '$lib/steamapi/const';
+import type { components } from '#lib/api/openapi';
+import { PAGE_SIZE } from '#lib/api/searchConfigs.js';
+import SC2 from '#lib/assets/SC2_Googley.svg.svelte';
+import { intersectionObserver } from '#lib/attachments/intersectionObserver.svelte.js';
+import { tooltip } from '#lib/attachments/tooltip.svelte';
+import SearchForm from '#lib/components/search/searchform.svelte';
+import Spinner from '#lib/components/Spinner.svelte';
+import { log } from '#lib/log.js';
+import { createUserSchemaJsonLd } from '#lib/schema/user.js';
+import { configRating } from '#lib/snippets/configRating.svelte';
+import { configurationFeatureList } from '#lib/snippets/configurationfeaturelist.svelte';
+import { controllertype } from '#lib/snippets/controllertype.svelte';
+import { statusCodeNames } from '#lib/statuscodes.js';
+import { assetUrlBase, communityUrlBase } from '#lib/steamapi/const.js';
 import Icon from '@iconify/svelte';
 import { formatDistance } from 'date-fns';
 import { onMount } from 'svelte';
@@ -144,11 +144,16 @@ const loadMore = async () => {
 };
 
 beforeNavigate((event) => {
+	if (event.shallow && event.type === 'goto') return;
+
 	if (event.type == 'form') {
 		loading = true;
 	}
 });
-afterNavigate(() => {
+
+afterNavigate(({ shallow, type }) => {
+	if (shallow && type === 'goto') return;
+
 	loading = false;
 });
 
@@ -162,7 +167,9 @@ onMount(() => {
 	<meta property="og:site_name" content="SteamInputDB" />
 	<meta property="og:type" content="website" />
 	<meta property="og:url" content={page.url.href} />
+
 	<meta property="og:title" content="SteamInputDB | {playerInfo?.personaname ?? page.params.userid} " />
+
 	<meta
 		name="description"
 		content="Search for Steam Input configurations from {playerInfo?.personaname ?? page.params.userid}"
@@ -182,11 +189,14 @@ onMount(() => {
 	/>
 	{#if playerInfo?.avatarfull}
 		<meta property="og:image" content={playerInfo.avatarfull} />
+
 		<meta
 			property="og:image:alt"
 			content="SteamInputDB | UserProfile {playerInfo?.personaname ?? page.params.userid} "
 		/>
+
 		<meta name="twitter:image" content={playerInfo.avatarfull} />
+
 		<meta
 			name="twitter:image:alt"
 			content="SteamInputDB | UserProfile {playerInfo?.personaname ?? page.params.userid} "
@@ -325,7 +335,7 @@ onMount(() => {
 							<a
 								class="plain"
 								style={loading ? 'pointer-events: none; opacity: 0.4;' : ''}
-								href={resolve(`/config/${item.file_id}`)}
+								href={resolve(`config/${item.file_id}`)}
 								transition:slide|global={{ duration: 196, easing: cubicInOut }}
 							>
 								<div class="thumb">

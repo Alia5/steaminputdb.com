@@ -1,6 +1,13 @@
-import { browser } from '$app/environment';
-import { PUBLIC_API_BASE_URL, PUBLIC_API_BASE_URL_LOCAL, PUBLIC_API_SERVER_URL, PUBLIC_DEV } from '$env/static/public';
-import { log } from '$lib/log';
+import { browser } from '$app/env';
+
+import {
+    PUBLIC_API_BASE_URL,
+    PUBLIC_API_BASE_URL_LOCAL,
+    PUBLIC_API_SERVER_URL,
+    PUBLIC_DEV
+} from '$app/env/public';
+
+import { log } from '#lib/log.js';
 import createClient, { type FetchResponse } from 'openapi-fetch';
 import type { paths } from './openapi';
 
@@ -11,24 +18,7 @@ if (!browser) {
 }
 
 log.debug('Creating API client with', 'url', apiURL);
-export const client = createClient<paths>({
-    baseUrl: apiURL
-});
 
-
-export const clientWithSvelteFetch = (fetch: typeof window.fetch, url?: string) => createClient<paths>({
-    baseUrl: url || apiURL,
-    fetch
-});
-
-export type ResponseType<
-    M extends keyof typeof client,
-    P extends keyof paths,
-> = P extends keyof paths
-    ? Lowercase<M> extends keyof paths[P]
-        ? paths[P][Lowercase<M>] extends Record<string | number, unknown>
-            ? FetchResponse<paths[P][Lowercase<M>], unknown, `${string}/${string}`>
-            : never
-        : never
-    : never;
-
+export const client = createClient<paths>({ baseUrl: apiURL });
+export const clientWithSvelteFetch = (fetch: typeof window.fetch, url?: string) => createClient<paths>({ baseUrl: url || apiURL, fetch });
+export type ResponseType<M extends keyof typeof client, P extends keyof paths> = P extends keyof paths ? Lowercase<M> extends keyof paths[P] ? paths[P][Lowercase<M>] extends Record<string | number, unknown> ? FetchResponse<paths[P][Lowercase<M>], unknown, `${string}/${string}`> : never : never : never;

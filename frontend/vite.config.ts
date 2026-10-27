@@ -1,3 +1,10 @@
+// import adapter from '@sveltejs/adapter-static';
+import adapter from '@sveltejs/adapter-node';
+
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+import { mdsvex } from "mdsvex";
+import rehypeExternalLinks from 'rehype-external-links';
+import remarkGfm from "remark-gfm";
 import svg from '@poppanator/sveltekit-svg';
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import { sveltekit } from '@sveltejs/kit/vite';
@@ -17,12 +24,34 @@ export default defineConfig({
         allowedHosts: ['host.docker.internal','steaminputdb.local','dev.local', '*']
     },
     build: {
-        cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5', 'ios17.5'] // leave my css alone!
-
+        cssTarget: [
+            'chrome123',
+            'edge123',
+            'firefox120',
+            'safari17.5',
+            'ios17.5'
+        ] /* leave my css alone! */
     },
     plugins: [
         enhancedImages(),
-        sveltekit(),
+        sveltekit({
+            compilerOptions: { runes: true, experimental: { async: true } },
+            // pages: '../backend/frontend/dist',
+            // assets: '../backend/frontend/dist',
+            // fallback: 'index.html'
+            extensions: [".svelte", ".svx"],
+            preprocess: [
+                vitePreprocess({ style: true }),
+                mdsvex({
+                    remarkPlugins: [[remarkGfm, {}]],
+                    rehypePlugins: [
+                        [rehypeExternalLinks, { rel: ['nofollow'], target: '_blank' }]
+                    ]
+                })
+            ],
+            adapter: adapter({})
+        }),
+
         svg({
             includePaths: [
                 './src/static/',
@@ -35,12 +64,9 @@ export default defineConfig({
                     'preset-default',
                     {
                         name: 'prefixIds',
-                        params: {
-                            delim: '',
-                            prefix: () => `s${svgoPrefixIdsCount++}`
-                        }
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    } as any
+                        params: { delim: '', prefix: () => `s${svgoPrefixIdsCount++}` }
+                    } as // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    any
                 ]
             }
         }),
@@ -57,11 +83,7 @@ export default defineConfig({
                         name: 'Noto Sans',
                         styles: 'ital,wdth,wght@0,62.5..100,100..900;1,62.5..100,100..900'
                     },
-                    {
-                        name: 'Noto Color Emoji',
-                        defer: false,
-                        styles: 'wght@400'
-                    },
+                    { name: 'Noto Color Emoji', defer: false, styles: 'wght@400' },
                     {
                         name: 'Roboto',
                         defer: false,

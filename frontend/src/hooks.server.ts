@@ -1,10 +1,16 @@
-import type { Handle } from '@sveltejs/kit';
 import { randomUUID } from 'node:crypto';
 
-import { building } from '$app/environment';
-import { ANSI, log } from '$lib/log';
-import { getStatusText, httpActiveConnections, httpRequestDuration, httpRequestsTotal } from '$lib/metrics';
-import { sequence } from '@sveltejs/kit/hooks';
+import { building } from '$app/env';
+import { ANSI, log } from '#lib/log.js';
+
+import {
+    getStatusText,
+    httpActiveConnections,
+    httpRequestDuration,
+    httpRequestsTotal
+} from '#lib/metrics.js';
+
+import { sequence, type Handle } from '@sveltejs/kit/hooks';
 import { sixHook } from './sixhook';
 
 function metricPathLabel(routeId: string | null): string {

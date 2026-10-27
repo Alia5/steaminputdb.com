@@ -1,4 +1,4 @@
-import { register } from '$lib/metrics';
+import { register } from '#lib/metrics.js';
 import type { RequestHandler } from '@sveltejs/kit';
 import { isIP } from 'node:net';
 

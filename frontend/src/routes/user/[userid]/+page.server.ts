@@ -1,8 +1,8 @@
-import { PUBLIC_API_BASE_URL_LOCAL } from '$env/static/public';
-import { clientWithSvelteFetch, type ResponseType } from '$lib/api/client';
-import type { components } from '$lib/api/openapi';
-import { fetchConfigs } from '$lib/api/searchConfigs';
-import { log } from '$lib/log';
+import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
+import { clientWithSvelteFetch, type ResponseType } from '#lib/api/client.js';
+import type { components } from '#lib/api/openapi';
+import { fetchConfigs } from '#lib/api/searchConfigs.js';
+import { log } from '#lib/log.js';
 import { error, fail, isHttpError } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -22,13 +22,10 @@ export const load: PageServerLoad = async ({ params, fetch, url }) => {
     const loadRes: {
         playerInfo?: components['schemas']['AppItem'];
         configs?: components['schemas']['ConfigsResponse'];
-        searchError?: {
-            status?: number;
-            message?: string;
-        } & Record<string, unknown>;
-    } = {
-
-    };
+        searchError?:
+            { status?: number; message?: string } &
+            Record<string, unknown>;
+    } = {};
 
     const client = clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL);
     let infoResp: Awaited<ResponseType<'GET', '/v1/steam/userinfo'>> & {
@@ -68,7 +65,8 @@ export const load: PageServerLoad = async ({ params, fetch, url }) => {
         }
         loadRes.playerInfo = infoResp.data;
 
-    })(), (async () => {
+    })(),
+    (async () => {
         try {
             const searchParams = url.searchParams;
             searchParams.set('userid', userid);

@@ -7,7 +7,10 @@ import UserMenu from './UserMenu.svelte';
 let steamId = $derived(page.data.steamId);
 let userInfo = $derived(page.data.userInfo);
 let loginRoute = $state(false);
-beforeNavigate(({ from, to }) => {
+
+beforeNavigate(({ from, to, shallow, type }) => {
+	if (shallow && type === 'goto') return;
+
 	if (from?.route.id?.includes('/login') || to?.route.id?.includes('/login')) {
 		loginRoute = true;
 		return;
@@ -17,13 +20,13 @@ beforeNavigate(({ from, to }) => {
 </script>
 
 {#if page.url?.pathname === `/user/${steamId}`}
-	<a class={loginRoute ? 'login-view-transition' : ''} href={resolve('/logout')}>
+	<a class={loginRoute ? 'login-view-transition' : ''} href={resolve('logout')}>
 		<Icon icon="mdi:logout" width="1.2em" height="1.2em" />
 		<span>Logout</span>
 	</a>
 {:else if !page.route.id?.startsWith('/login')}
 	{#if !userInfo}
-		<a class={loginRoute ? 'login-view-transition' : ''} href={resolve('/login')}>
+		<a class={loginRoute ? 'login-view-transition' : ''} href={resolve('login')}>
 			<Icon icon="mdi:steam" width="1.2em" height="1.2em" />
 			<span>Sign In</span>
 		</a>

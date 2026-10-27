@@ -1,7 +1,7 @@
-import { browser } from '$app/environment';
-import { clientWithSvelteFetch } from '$lib/buddy-api/client';
-import type { components } from '$lib/buddy-api/openapi';
-import { log } from '$lib/log';
+import { browser } from '$app/env';
+import { clientWithSvelteFetch } from '#lib/buddy-api/client.js';
+import type { components } from '#lib/buddy-api/openapi';
+import { log } from '#lib/log.js';
 import { pingBuddy } from '../../routes/(buddy-app)/buddy-app/requests';
 
 

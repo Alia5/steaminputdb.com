@@ -1,6 +1,6 @@
 <script lang="ts">
 import { page } from '$app/state';
-import { buildSteamLoginUrl } from '$lib/steam_login';
+import { buildSteamLoginUrl } from '#lib/steam_login.js';
 import Icon from '@iconify/svelte';
 import Content from './content.svx';
 </script>

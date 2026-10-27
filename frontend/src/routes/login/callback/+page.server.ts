@@ -1,6 +1,6 @@
-import { PUBLIC_API_BASE_URL_LOCAL } from '$env/static/public';
-import { clientWithSvelteFetch } from '$lib/api/client';
-import { log } from '$lib/log';
+import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
+import { clientWithSvelteFetch } from '#lib/api/client.js';
+import { log } from '#lib/log.js';
 import { error, fail, type Actions } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 

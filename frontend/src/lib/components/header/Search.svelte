@@ -1,9 +1,9 @@
 <script lang="ts">
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { deserialize } from '$app/forms';
-import type { ResponseType } from '$lib/api/client';
-import { Debounced } from '$lib/debounce.svelte';
-import { log } from '$lib/log';
+import type { ResponseType } from '#lib/api/client.js';
+import { Debounced } from '#lib/debounce.svelte.js';
+import { log } from '#lib/log.js';
 import { cubicIn, cubicInOut, cubicOut } from 'svelte/easing';
 import { fly, slide } from 'svelte/transition';
 import Searchbar from '../search/searchbar.svelte';

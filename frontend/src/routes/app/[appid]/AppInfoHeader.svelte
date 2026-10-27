@@ -4,30 +4,30 @@ const CONTROLLER_SUPPORT_LEVEL_PARTIAL = 1;
 </script>
 
 <script lang="ts">
-import type { components } from '$lib/api/openapi';
-import { ControllerSupportRating } from '$lib/api/steaminputdbEnums';
-import { tooltip } from '$lib/attachments/tooltip.svelte';
-import { assetUrlBase, communityUrlBase, steamStoreUrlBase } from '$lib/steamapi/const';
+import type { components } from '#lib/api/openapi';
+import { ControllerSupportRating } from '#lib/api/steaminputdbEnums.js';
+import { tooltip } from '#lib/attachments/tooltip.svelte';
+import { assetUrlBase, communityUrlBase, steamStoreUrlBase } from '#lib/steamapi/const.js';
 import Icon from '@iconify/svelte';
 import { cubicOut } from 'svelte/easing';
 import { fade } from 'svelte/transition';
 import IcoDesktop from '~icons/mdi/monitor';
 
-import RatingBronze from '$lib/assets/ratings/RatingBronze.svg?component';
-import RatingGold from '$lib/assets/ratings/RatingGold.svg?component';
-import RatingNoSupport from '$lib/assets/ratings/RatingNoSupport.svg?component';
-import RatingPlatinum from '$lib/assets/ratings/RatingPlatinum.svg?component';
-import RatingSilver from '$lib/assets/ratings/RatingSilver.svg?component';
-import RatingUnknown from '$lib/assets/ratings/RatingUnknown.svg?component';
-import IcoFullController from '$lib/assets/steam_controller_type_svgs/xbox.svg?component';
-import IcoPartialController from '$lib/assets/steam_controller_type_svgs/xbox_partial.svg?component';
+import RatingBronze from '#lib/assets/ratings/RatingBronze.svg?component';
+import RatingGold from '#lib/assets/ratings/RatingGold.svg?component';
+import RatingNoSupport from '#lib/assets/ratings/RatingNoSupport.svg?component';
+import RatingPlatinum from '#lib/assets/ratings/RatingPlatinum.svg?component';
+import RatingSilver from '#lib/assets/ratings/RatingSilver.svg?component';
+import RatingUnknown from '#lib/assets/ratings/RatingUnknown.svg?component';
+import IcoFullController from '#lib/assets/steam_controller_type_svgs/xbox.svg?component';
+import IcoPartialController from '#lib/assets/steam_controller_type_svgs/xbox_partial.svg?component';
 import IconHelp from '~icons/material-symbols/help-outline';
 
-import IcoDs4Full from '$lib/assets/steam_controller_type_svgs/ps4.svg?component';
-import IcoDs4Partial from '$lib/assets/steam_controller_type_svgs/ps4_partial.svg?component';
-import IcoDs5Full from '$lib/assets/steam_controller_type_svgs/ps5.svg?component';
-import IcoDs5Partial from '$lib/assets/steam_controller_type_svgs/ps5_partial.svg?component';
-import IcoSIAPI from '$lib/assets/steam_controller_type_svgs/siapi.svg?component';
+import IcoDs4Full from '#lib/assets/steam_controller_type_svgs/ps4.svg?component';
+import IcoDs4Partial from '#lib/assets/steam_controller_type_svgs/ps4_partial.svg?component';
+import IcoDs5Full from '#lib/assets/steam_controller_type_svgs/ps5.svg?component';
+import IcoDs5Partial from '#lib/assets/steam_controller_type_svgs/ps5_partial.svg?component';
+import IcoSIAPI from '#lib/assets/steam_controller_type_svgs/siapi.svg?component';
 
 import IcoSteam from '~icons/mdi/steam';
 import IcoPCGW from '~icons/simple-icons/pcgamingwiki';

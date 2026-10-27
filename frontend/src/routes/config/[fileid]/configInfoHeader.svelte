@@ -1,16 +1,16 @@
 <script lang="ts">
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 import { resolve } from '$app/paths';
 
-import type { components } from '$lib/api/openapi';
-import { tooltip } from '$lib/attachments/tooltip.svelte';
-import { client } from '$lib/buddy-api/client';
-import type { components as buddyComponents } from '$lib/buddy-api/openapi';
-import { BuddyState } from '$lib/buddy-app/buddyState.svelte';
-import { CONTROLLER_LIST } from '$lib/components/search/controllerlist.svelte';
-import { configRating } from '$lib/snippets/configRating.svelte';
-import { assetUrlBase, communityUrlBase } from '$lib/steamapi/const';
+import type { components } from '#lib/api/openapi';
+import { tooltip } from '#lib/attachments/tooltip.svelte';
+import { client } from '#lib/buddy-api/client.js';
+import type { components as buddyComponents } from '#lib/buddy-api/openapi';
+import { BuddyState } from '#lib/buddy-app/buddyState.svelte.js';
+import { CONTROLLER_LIST } from '#lib/components/search/controllerlist.svelte.js';
+import { configRating } from '#lib/snippets/configRating.svelte';
+import { assetUrlBase, communityUrlBase } from '#lib/steamapi/const.js';
 import { format, formatDistance, formatDistanceToNow } from 'date-fns';
 import { cubicOut } from 'svelte/easing';
 import { fade, slide } from 'svelte/transition';
@@ -70,9 +70,9 @@ $inspect(controller);
 				<span>by</span>
 				<div>
 					{#if creatorInfo?.steamid}
-						<a href={resolve(`/user/${creatorInfo?.steamid}`)}>
-							{creatorInfo?.personaname || 'Unknown'}
-						</a>
+						<a href={resolve(`user/${creatorInfo?.steamid}`)}
+							>{creatorInfo?.personaname || 'Unknown'}</a
+						>
 					{:else}
 						<span>{creatorInfo?.personaname || 'Unknown'}</span>
 					{/if}
@@ -93,9 +93,9 @@ $inspect(controller);
 					<IcoLink style="width: 1.2em; height: 1.2em;" />
 				{/if}
 				<h2>
-					<a href={resolve(`/app/${appInfo?.app_id || fileInfo.app_id_string}`)}>
-						{appInfo?.name || fileInfo.app_id_string}
-					</a>
+					<a href={resolve(`app/${appInfo?.app_id || fileInfo.app_id_string}`)}
+						>{appInfo?.name || fileInfo.app_id_string}</a
+					>
 				</h2>
 				<div class="created-date">
 					<span>{format(new Date(fileInfo.time_created), 'PPpp')}</span>
