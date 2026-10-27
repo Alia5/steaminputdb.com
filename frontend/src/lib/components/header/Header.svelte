@@ -188,10 +188,18 @@ $effect(() => {
 		<span>News</span>
 	</a>
 
-	<a href={resolve('config/search')} onclick={() => modal.close()}>
-		<IconSearch style="font-size: 1.4em;" />
-		<span>Advanced Search</span>
-	</a>
+	{#if page.url.pathname !== '/config/search'}
+		<a href={resolve('config/search')} onclick={() => modal.close()}>
+			<IconSearch style="font-size: 1.4em;" />
+			<span>Input Layout Search</span>
+		</a>
+	{/if}
+	{#if page.url.pathname !== '/app/search'}
+		<a href={resolve('app/search')} onclick={() => modal.close()}>
+			<IconSearch style="font-size: 1.4em;" />
+			<span>Game Search</span>
+		</a>
+	{/if}
 	{#if browser && document.cookie?.includes('buddy-app=enabled') && BuddyState.reachable}
 		<a href={resolve('buddy-app')} onclick={() => modal.close()}>
 			<IconSettings style="font-size: 1.4em;" />

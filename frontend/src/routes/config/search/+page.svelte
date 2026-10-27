@@ -1,14 +1,10 @@
 <script lang="ts">
-import { deserialize } from '$app/forms';
-import { afterNavigate, beforeNavigate } from '$app/navigation';
-import { resolve } from '$app/paths';
-import { page } from '$app/state';
 import type { ResponseData, ResponseVariantByKey } from '#lib/api/client.js';
 import type { components } from '#lib/api/openapi';
 import SC2 from '#lib/assets/SC2_Googley.svg.svelte';
 import { intersectionObserver } from '#lib/attachments/intersectionObserver.svelte.js';
 import { tooltip } from '#lib/attachments/tooltip.svelte';
-import SearchForm from '#lib/components/search/searchform.svelte';
+import ConfigSearchForm from '#lib/components/search/configsearchform.svelte';
 import Spinner from '#lib/components/Spinner.svelte';
 import { log } from '#lib/log.js';
 import { createHomeSchemaJsonLd } from '#lib/schema/home.js';
@@ -17,6 +13,10 @@ import { configurationFeatureList } from '#lib/snippets/configurationfeaturelist
 import { controllertype } from '#lib/snippets/controllertype.svelte';
 import { statusCodeNames } from '#lib/statuscodes.js';
 import { assetUrlBase } from '#lib/steamapi/const.js';
+import { deserialize } from '$app/forms';
+import { afterNavigate, beforeNavigate } from '$app/navigation';
+import { resolve } from '$app/paths';
+import { page } from '$app/state';
 import Icon from '@iconify/svelte';
 import { formatDistance } from 'date-fns';
 import { onMount } from 'svelte';
@@ -48,7 +48,7 @@ const loadMore = async () => {
 	}
 
 	loadingMore = true;
-	const searchParams = page.url.searchParams;
+	const searchParams = new URL(page.url.href).searchParams;
 	searchParams.set('page', `${Math.floor(results.items.length / PAGE_SIZE) + 1}`);
 	try {
 		const response = await fetch('?/searchConfigs', {
@@ -222,7 +222,7 @@ afterNavigate(({ shallow, type }) => {
 
 <main>
 	<search>
-		<SearchForm
+		<ConfigSearchForm
 			bind:form={form}
 			disabled={loading}
 			method="GET"

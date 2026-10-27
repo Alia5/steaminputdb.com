@@ -5,7 +5,7 @@ import { PAGE_SIZE } from '#lib/api/searchConfigs.js';
 import SC2 from '#lib/assets/SC2_Googley.svg.svelte';
 import { intersectionObserver } from '#lib/attachments/intersectionObserver.svelte.js';
 import { tooltip } from '#lib/attachments/tooltip.svelte';
-import SearchForm from '#lib/components/search/searchform.svelte';
+import ConfigSearchForm from '#lib/components/search/configsearchform.svelte';
 import Spinner from '#lib/components/Spinner.svelte';
 import { log } from '#lib/log.js';
 import { createUserSchemaJsonLd } from '#lib/schema/user.js';
@@ -285,7 +285,7 @@ onMount(() => {
 			</div>
 		</section>
 		<search>
-			<SearchForm
+			<ConfigSearchForm
 				bind:form={form}
 				disabled={loading}
 				method="GET"
