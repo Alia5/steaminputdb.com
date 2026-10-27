@@ -61,7 +61,7 @@ func RegisterRoute(a huma.API, opts ...bool) {
 		huma.Operation{
 			Method:  http.MethodGet,
 			Path:    "/v1/steam/filedetails",
-			Tags:    []string{"steam", "filedetails"},
+			Tags:    []string{"steam"},
 			Summary: "Get Controller config details",
 			Description: `
 Retrieve details for a given controller config file ID.  

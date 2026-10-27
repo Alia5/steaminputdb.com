@@ -39,6 +39,7 @@ func registerPatchSteamInputDBInfos(a huma.API, dal db.DAL, _ huma.Registry, sc 
 	huma.Register(a, huma.Operation{
 		Method:  "PATCH",
 		Path:    "/v1/steam/appinfo/{app_id}/steaminputdbinfos",
+		Tags:    []string{"controller support"},
 		Summary: "Update Steam Input DB Controller support info",
 		Middlewares: huma.Middlewares{
 			auth.ExtractSteamIDMiddleware,

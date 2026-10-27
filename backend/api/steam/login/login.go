@@ -76,7 +76,7 @@ func registerRoutes(a huma.API, loginURL string) {
 		huma.Operation{
 			Method:  http.MethodPost,
 			Path:    "/v1/steam/login",
-			Tags:    []string{"steam", "auth"},
+			Tags:    []string{"steam auth"},
 			Summary: "Log in with Steam",
 			Description: `Authenticate user via Steam OpenID and return JWT token  
 			Wrapper endpoint for SSR frontend`,
@@ -91,7 +91,7 @@ func registerRoutes(a huma.API, loginURL string) {
 		huma.Operation{
 			Method:      http.MethodGet,
 			Path:        "/v1/steam/login",
-			Tags:        []string{"steam", "auth"},
+			Tags:        []string{"steam auth"},
 			Summary:     "Log in with Steam",
 			Description: `Authenticate user via Steam OpenID and return JWT token in Cookie`,
 			Errors: []int{

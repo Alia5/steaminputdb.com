@@ -20,7 +20,7 @@ func RegisterRoutes(a huma.API) {
 		huma.Operation{
 			Method:      http.MethodPost,
 			Path:        "/v1/search/games",
-			Tags:        []string{"search"},
+			Tags:        []string{"search", "search games", "controller support"},
 			Summary:     "Search Steam games",
 			Description: "Search for games that are available on Steam",
 			Errors: []int{

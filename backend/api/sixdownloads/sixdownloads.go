@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/netip"
+	"os"
 
 	"github.com/Alia5/steaminputdb.com/db"
 	"github.com/danielgtaylor/huma/v2"
@@ -25,6 +26,7 @@ func RegisterRoutes(a huma.API, dal db.DAL) {
 		huma.Operation{
 			Method: http.MethodGet,
 			Path:   "/v1/private/sixdownloads",
+			Hidden: os.Getenv("DEV") != "1",
 			Middlewares: huma.Middlewares{
 				privateMiddleware(a),
 			},
@@ -50,6 +52,7 @@ func RegisterRoutes(a huma.API, dal db.DAL) {
 		huma.Operation{
 			Method: http.MethodGet,
 			Path:   "/v1/private/sixdownloads/{assetName}",
+			Hidden: os.Getenv("DEV") != "1",
 			Middlewares: huma.Middlewares{
 				privateMiddleware(a),
 			},
@@ -76,6 +79,7 @@ func RegisterRoutes(a huma.API, dal db.DAL) {
 		huma.Operation{
 			Method: http.MethodPost,
 			Path:   "/v1/private/sixdownloads/{assetName}",
+			Hidden: os.Getenv("DEV") != "1",
 			Middlewares: huma.Middlewares{
 				privateMiddleware(a),
 			},

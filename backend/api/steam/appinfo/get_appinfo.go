@@ -52,9 +52,9 @@ func registerGetAppInfo(a huma.API, dal db.DAL, registry huma.Registry, sc clien
 		huma.Operation{
 			Method:      http.MethodGet,
 			Path:        "/v1/steam/appinfo/{app_id}",
-			Tags:        []string{"steam", "app"},
-			Summary:     "Get Steam app info",
-			Description: "Retrieve app information from Steam Store for a given app ID",
+			Tags:        []string{"steam", "controller support"},
+			Summary:     "Get Steam app and steaminputdb controller support infos",
+			Description: "Retrieve app information from Steam Store for a given app ID, additonally and optionally include steaminputdb controller support info",
 			Errors: []int{
 				http.StatusBadGateway, http.StatusNotFound, http.StatusForbidden,
 			},

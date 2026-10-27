@@ -2633,6 +2633,7 @@ paths:
       summary: Search SteamInput configurations
       tags:
         - search
+        - search configs
   /v1/search/games:
     post:
       description: Search for games that are available on Steam
@@ -2666,9 +2667,11 @@ paths:
       summary: Search Steam games
       tags:
         - search
+        - search games
+        - controller support
   /v1/steam/appinfo/{app_id}:
     get:
-      description: Retrieve app information from Steam Store for a given app ID
+      description: Retrieve app information from Steam Store for a given app ID, additonally and optionally include steaminputdb controller support info
       parameters:
         - in: path
           name: app_id
@@ -2744,10 +2747,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorModel"
           description: Bad Gateway
-      summary: Get Steam app info
+      summary: Get Steam app and steaminputdb controller support infos
       tags:
         - steam
-        - app
+        - controller support
   /v1/steam/appinfo/{app_id}/steaminputdbinfos:
     patch:
       parameters:
@@ -2777,6 +2780,8 @@ paths:
                 $ref: "#/components/schemas/ErrorModel"
           description: Error
       summary: Update Steam Input DB Controller support info
+      tags:
+        - controller support
   /v1/steam/filedetails:
     get:
       description: |-
@@ -2844,7 +2849,6 @@ paths:
       summary: Get Controller config details
       tags:
         - steam
-        - filedetails
   /v1/steam/login:
     get:
       description: Authenticate user via Steam OpenID and return JWT token in Cookie
@@ -2947,8 +2951,7 @@ paths:
           description: Bad Gateway
       summary: Log in with Steam
       tags:
-        - steam
-        - auth
+        - steam auth
     post:
       description: |-
         Authenticate user via Steam OpenID and return JWT token  
@@ -3052,8 +3055,7 @@ paths:
           description: Bad Gateway
       summary: Log in with Steam
       tags:
-        - steam
-        - auth
+        - steam auth
   /v1/steam/userinfo:
     get:
       description: |-
@@ -3129,8 +3131,7 @@ paths:
           description: Bad Gateway
       summary: Get Steam user info
       tags:
-        - steam
-        - user
+        - steam user
 servers:
   - description: Local API
     url: http://localhost:8889

@@ -82,7 +82,7 @@ func RegisterRoutes(a huma.API, dal db.DAL, opts ...bool) {
 		huma.Operation{
 			Method:  http.MethodGet,
 			Path:    "/v1/steam/userinfo",
-			Tags:    []string{"steam", "user"},
+			Tags:    []string{"steam user"},
 			Summary: "Get Steam user info",
 			Description: `Retrieve user information from Steam for the provided userId,  
 or for attempt authenticated user if no userId is provided  
