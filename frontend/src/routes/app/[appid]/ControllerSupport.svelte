@@ -296,6 +296,10 @@ A feature where any logged in User will be able to to propose changes will follo
 								<IconMDIChecked style="width: 1.6em; height: 1.6em; color: green" />
 								<span>Manual Override / Lock</span>
 							{/if}
+							{#if glyphsInfo.manual_select == false}
+								<IcoMdiCross style="width: 1.6em; height: 1.6em; color: firebrick" />
+								<span>No Manual Override / Lock</span>
+							{/if}
 						</div>
 						{#if steaminputdbInfo?.steaminputapi_support?.glyphs && (steaminputdbInfo.steaminputapi_support?.steam_input_type ?? 0) > 1}
 							{@const siapiGlphTags = steaminputdbInfo?.steaminputapi_support?.glyphs}
