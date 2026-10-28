@@ -19,6 +19,8 @@ var tables = []any{
 	&models.AppCreator{},
 	&models.AppCreatorToApp{},
 	&models.OfficialSteamInputConfig{},
+	&models.ModEvent{},
+
 	&models.SteamUser{},
 	&models.AppMixedInputInfo{},
 	&models.MixedInputModLinks{},

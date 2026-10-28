@@ -104,7 +104,7 @@ func TestUpdateSteamInputDBInfo(t *testing.T) {
 			name:  "APP_NOT_FOUND",
 			noApp: true,
 			update: func(c context.Context, dal appinfodal.DAL) error {
-				return dal.UpdateSteamInputDBInfo(c, fullInfo(testAppID))
+				return dal.UpdateSteamInputDBInfo(c, fullInfo(testAppID), nil)
 			},
 			expectedErr: gorm.ErrRecordNotFound,
 		},
@@ -127,7 +127,7 @@ func TestUpdateSteamInputDBInfo(t *testing.T) {
 		{
 			name: "CREATE_ALL",
 			update: func(c context.Context, dal appinfodal.DAL) error {
-				return dal.UpdateSteamInputDBInfo(c, fullInfo(testAppID))
+				return dal.UpdateSteamInputDBInfo(c, fullInfo(testAppID), nil)
 			},
 			expected: fullInfo(testAppID),
 		},
@@ -141,7 +141,9 @@ func TestUpdateSteamInputDBInfo(t *testing.T) {
 					MixedInputInfo: &models.AppMixedInputInfo{
 						MixedInputSupport: new(models.MixedInputUnsupported),
 					},
-				})
+				},
+					nil,
+				)
 			},
 			expected: func() *models.AppInfo {
 				info := fullInfo(testAppID)
@@ -170,7 +172,9 @@ func TestUpdateSteamInputDBInfo(t *testing.T) {
 						GlyphTags:        []*models.AppGlyphTag{},
 					},
 					HWFeatures: []*models.AppHWFeatures{},
-				})
+				},
+					nil,
+				)
 			},
 			expected: &models.AppInfo{
 				AppID:                  testAppID,
@@ -384,11 +388,11 @@ func TestUpdateSteamInputDBInfo(t *testing.T) {
 					AppID: testAppID + 1,
 				})
 				require.NoError(t, err)
-				err = dal.AppInfo().UpdateSteamInputDBInfo(c, fullInfo(testAppID+1))
+				err = dal.AppInfo().UpdateSteamInputDBInfo(c, fullInfo(testAppID+1), nil)
 				require.NoError(t, err)
 			}
 			if tc.initial != nil {
-				err = dal.AppInfo().UpdateSteamInputDBInfo(c, tc.initial)
+				err = dal.AppInfo().UpdateSteamInputDBInfo(c, tc.initial, nil)
 				require.NoError(t, err)
 			}
 

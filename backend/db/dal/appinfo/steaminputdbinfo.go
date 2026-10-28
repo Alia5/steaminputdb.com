@@ -8,7 +8,7 @@ import (
 	"gorm.io/gorm/clause"
 )
 
-func (d *dal) UpdateSteamInputDBInfo(ctx context.Context, appInfo *models.AppInfo) error {
+func (d *dal) UpdateSteamInputDBInfo(ctx context.Context, appInfo *models.AppInfo, modEvent *models.ModEvent) error {
 	return d.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		err := d.UpdateControllerSupportRating(ctx, appInfo.AppID, appInfo.ControllerSupportRating, tx)
 		if err != nil {
@@ -50,6 +50,13 @@ func (d *dal) UpdateSteamInputDBInfo(ctx context.Context, appInfo *models.AppInf
 				return err
 			}
 		}
+		if modEvent != nil {
+			if modEvent.UserSteamID == nil {
+				return gorm.ErrInvalidData
+			}
+			return d.db.WithContext(ctx).Create(modEvent).Error
+		}
+
 		return nil
 	})
 }

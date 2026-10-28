@@ -2,6 +2,7 @@ package appinfo
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -76,8 +77,15 @@ func registerPatchSteamInputDBInfos(a huma.API, dal db.DAL, sc client.Client, us
 			return nil, err
 		}
 
+		eventData, _ := json.Marshal(req)
+		modEvent := &models.ModEvent{
+			Event:       models.ModEventTypeControllerInfoUpdated,
+			UserSteamID: &steamID64,
+			Info:        eventData,
+		}
+
 		update := mapSteamInputDBInfoToAppInfo(req.AppID, &req.Body, dbInfo)
-		err = dal.AppInfo().UpdateSteamInputDBInfo(c, update)
+		err = dal.AppInfo().UpdateSteamInputDBInfo(c, update, modEvent)
 		if err != nil {
 			slog.Error("db update failed", "error", err)
 			return nil, huma.Error502BadGateway("database error", err)

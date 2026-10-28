@@ -15,7 +15,7 @@ type DAL interface {
 
 	Insert(ctx context.Context, appInfo *models.AppInfo) error
 	UpdateBaseInfo(ctx context.Context, appInfo *models.AppInfo) error
-	UpdateSteamInputDBInfo(ctx context.Context, appInfo *models.AppInfo) error
+	UpdateSteamInputDBInfo(ctx context.Context, appInfo *models.AppInfo, modEvent *models.ModEvent) error
 	UpdateControllerSupportRating(ctx context.Context, appID uint32, rating models.ControllerSupportRating, tx *gorm.DB) error
 	UpdateControllerSupportNotes(ctx context.Context, appID uint32, notes *string, tx *gorm.DB) error
 	UpdateMixedInputInfo(ctx context.Context, appID uint32, info *models.AppMixedInputInfo, tx *gorm.DB) error
