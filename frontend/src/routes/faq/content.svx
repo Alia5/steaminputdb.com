@@ -17,17 +17,15 @@ It uses data _directly from Steam_ (via the Steam Web API) to fetch, search, and
 Upload your configuration _directly in Steam_, and it will be immediatly available on SteamInputDB!  
 And yes, it works with **non-Steam** games, too! 😎
 
-
-In the **future**, there will be even more community features, including multiple rating systems for games:  
-
-- How well does a game play with which controller?
-- Is Steam Input required for certain controllers?
-- Are gyro controls possible?  
-  Via Mouse? Native?
+Additionally, SteamInputDB provides it's own rating system and controller, Steam Input API integration, as well mixed-input support information.
 
 Think of it as something similar to what [ProtonDB](https://www.protondb.com/) does for Proton compatibility, but for controller support.
 
-Using the official [SteamInputDB-Buddy App](https://www.steaminputdb.com/buddy-app/install), SteamInputDB provides direct integration into the Steam client.
+I created this site because I think that Steams built-in sharing system does severely lack discoverability and usability.  
+
+### SteamInputDB-Buddy App
+
+Additionally, SteamInputDB provides direct integration into the Steam client via the official [SteamInputDB-Buddy App](https://www.steaminputdb.com/buddy-app/install).
 
 SteamInputDB-Buddy, currently features:
 
@@ -40,13 +38,7 @@ SteamInputDB-Buddy, currently features:
 - Library buttons inside Steam for each game, so you can jump straight to available configs from your library  
   - Works in both Desktop and Big Picture mode
   - Optionally uses Steams built-in browser, so you can stay in Steam while browsing configs 
-- And more to come! <sup style="opacity: 0.5;">(soon™)</sup>  
 
-I created this project because I think that Steams built-in sharing system does severely lack discoverability and usability.  
-At the current state, I'd call this project the absolute bare minimum viable product, but I hope more features will be added in the future.  
-
-This project is open source and available on [GitHub](https://github.com/Alia5/steaminputdb.com).  
-Feel free to contribute or open an issue if you have any suggestions or find any bugs.
 
 ## How to use the configs
 
@@ -102,6 +94,15 @@ Steam should open a preview-window for the config, where you can click "Apply" a
 4. Paste the downloaded config or replace the contents of the one that's already there.
 5. Start Steam
 
+## I don't want my configs to be shown on this site
+
+SteamInputDB can not influence visibility of items provided by a third party Service (Steam).  
+
+SteamInputDB merely uses Steams (public) API to retrieve the available Steam Input Configs.  
+As such, regarding configurations, SteamInputDB is purely a data-relay service, showing information that is available from Steam
+
+If you don't want your configs to show up on this site, remove/unshare them from Steam.  
+There is nothing SteamInputDB can do about this.
 
 <style lang="postcss">
 .box {

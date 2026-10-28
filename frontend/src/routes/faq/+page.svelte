@@ -1,5 +1,8 @@
 <script lang="ts">
+import ToC from '#lib/components/ToC.svelte';
 import Content from './content.svx';
+
+let content = $state<HTMLElement>();
 </script>
 
 <svelte:head>
@@ -13,27 +16,56 @@ import Content from './content.svx';
 </svelte:head>
 
 <main>
-	<div>
+	<div bind:this={content}>
 		<Content />
 	</div>
+	<aside>
+		<ToC container={content} />
+	</aside>
 </main>
 
 <style lang="postcss">
+:global(html) {
+	scroll-behavior: smooth;
+}
+
 main {
+	--header-offset: 7em;
 	padding: 2em;
 	display: grid;
-	gap: 0.75em;
+	grid-template-columns: minmax(0, 1fr) 16em;
+	gap: 2em;
 	height: 100%;
 	min-width: 50%;
 	--max-width: 1440px;
 	max-width: min(100%, var(--max-width));
 	place-self: center;
+
+	@media (max-width: 1000px) {
+		grid-template-columns: 100%;
+	}
 }
+
+aside {
+	position: sticky;
+	top: var(--header-offset);
+	align-self: start;
+	max-height: calc(100dvh - var(--header-offset) - 2em);
+	overflow: auto;
+
+	@media (max-width: 1000px) {
+		display: none;
+	}
+}
+
 div {
 	display: grid;
 	text-align: justify;
 	gap: 0.5em;
 	height: fit-content;
+
+	font-size: 1.25em;
+
 	:global(h1),
 	:global(h2),
 	:global(h3),
@@ -42,6 +74,7 @@ div {
 	:global(h6) {
 		margin-top: 0.5em;
 		margin-bottom: 0.2em;
+		scroll-margin-top: var(--header-offset);
 	}
 	:global(li) {
 		margin-bottom: 0.33em;
