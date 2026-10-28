@@ -44,8 +44,8 @@ type ControllerModFilter struct {
 }
 type MixedInputFilter struct {
 	Type         *models.MixedInputSupportType `json:"type,omitzero,omitempty" nullable:"true"`
-	OrBetter     bool                         `json:"or_better,omitzero,omitempty"`
-	GlyphFlicker *bool                        `json:"glyph_flicker,omitempty,omitzero" nullable:"true"`
+	OrBetter     bool                          `json:"or_better,omitzero,omitempty"`
+	GlyphFlicker *bool                         `json:"glyph_flicker,omitempty,omitzero" nullable:"true"`
 }
 
 type GlyphInfoFilter struct {
@@ -168,10 +168,10 @@ type SIDBControllerSupport struct {
 }
 
 type MixedInputInfo struct {
-	MixedInputType    models.MixedInputSupportType `json:"type"`
-	GlyphFlicker      *bool                        `json:"glyph_flicker,omitempty,omitzero" nullable:"true"`
-	Notes             string                       `json:"notes,omitzero,omitempty"`
-	MixedInputModURLs []MixedInputMods             `json:"mixed_input_mods,omitempty"`
+	MixedInputType    *models.MixedInputSupportType `json:"type,omitempty,omitzero" nullable:"true"`
+	GlyphFlicker      *bool                         `json:"glyph_flicker,omitempty,omitzero" nullable:"true"`
+	Notes             string                        `json:"notes,omitzero,omitempty"`
+	MixedInputModURLs []MixedInputMods              `json:"mixed_input_mods,omitempty"`
 }
 
 type MixedInputMods struct {
@@ -194,7 +194,7 @@ type GlyphControllerSupport struct {
 type SteamInputAPISupport struct {
 	Glyphs models.AppGlyphTagTypes `json:"glyphs,omitempty,omitzero"`
 
-	CameraSupport  models.SteamInputCameraSupport   `json:"camera_support"`
+	CameraSupport  *models.SteamInputCameraSupport  `json:"camera_support,omitempty,omitzero" nullable:"true"`
 	PixelsPer360   *string                          `json:"pixels_per_360,omitempty,omitzero" nullable:"true"`
 	SupportTags    models.SteamInputAPISupportTypes `json:"support_tags,omitempty"`
 	SteamInputType *models.SteamInputType           `json:"steam_input_type,omitempty,omitzero" nullable:"true"`

@@ -34,7 +34,7 @@ type AppMixedInputInfo struct {
 	AppID                  uint32 `gorm:"primaryKey;autoIncrement:false"`
 	CreatedAt              time.Time
 	UpdatedAt              time.Time
-	MixedInputSupport      MixedInputSupportType `gorm:"index"`
+	MixedInputSupport      *MixedInputSupportType `gorm:"index"`
 	MixedInputGlyphFlicker *bool
 	MixedInputNotes        string
 	MixedInputModLinks     []*MixedInputModLinks `gorm:"foreignKey:AppID"`

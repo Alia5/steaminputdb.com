@@ -294,9 +294,9 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 			path: path,
 			body: `{
 				"controller_support_rating": 4,
-				"mixed_input": {"type": 0, "glyph_flicker": null, "notes": "", "mixed_input_mods": []},
+				"mixed_input": {"type": null, "glyph_flicker": null, "notes": "", "mixed_input_mods": []},
 				"glyphs": {"autodetect": null, "manual_select": null, "notes": "", "controllers": []},
-				"steaminputapi_support": {"glyphs": [], "camera_support": 0, "pixels_per_360": null, "steam_input_type": null, "notes": "", "support_tags": []},
+				"steaminputapi_support": {"glyphs": [], "camera_support": null, "pixels_per_360": null, "steam_input_type": null, "notes": "", "support_tags": []},
 				"hw_features": []
 			}`,
 			expectedStatus: http.StatusOK,

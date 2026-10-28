@@ -126,7 +126,7 @@ func mapSteamInputDBInfoToAppInfo(appID uint32, info *UpdateSteamInputDBInfosBod
 	mixedInput := info.MixedInputInfo
 	if mixedInput != nil {
 		createsEmptyMixedInput := dbInfo.MixedInputInfo == nil
-		createsEmptyMixedInput = createsEmptyMixedInput && mixedInput.MixedInputType == models.MixedInputSupportUnknown
+		createsEmptyMixedInput = createsEmptyMixedInput && mixedInput.MixedInputType == nil
 		createsEmptyMixedInput = createsEmptyMixedInput && mixedInput.GlyphFlicker == nil
 		createsEmptyMixedInput = createsEmptyMixedInput && mixedInput.Notes == ""
 		createsEmptyMixedInput = createsEmptyMixedInput && len(mixedInput.MixedInputModURLs) == 0
@@ -214,7 +214,7 @@ func mapSteamInputDBInfoToAppInfo(appID uint32, info *UpdateSteamInputDBInfosBod
 		}
 		createsEmptySIAPISupport := dbInfo.SteamInputAPISupport == nil
 		createsEmptySIAPISupport = createsEmptySIAPISupport && dbInfo.Glyphs == nil
-		createsEmptySIAPISupport = createsEmptySIAPISupport && siapi.CameraSupport == models.SteamInputCameraSupportUnknown
+		createsEmptySIAPISupport = createsEmptySIAPISupport && siapi.CameraSupport == nil
 		createsEmptySIAPISupport = createsEmptySIAPISupport && siapi.PixelsPer360 == nil
 		createsEmptySIAPISupport = createsEmptySIAPISupport && siapi.SteamInputType == nil
 		createsEmptySIAPISupport = createsEmptySIAPISupport && siapi.Notes == ""

@@ -22,7 +22,7 @@ import IcoTouchpads from '~icons/fluent/cursor-hover-16-filled';
 import IcoRumble from '~icons/fluent/haptic-strong-16-filled';
 import IcoGyro from '~icons/game-icons/gyroscope';
 import IcoActionSets from '~icons/material-symbols/layers-rounded';
-import IcoDropdown from '~icons/mdi/chevron-down';
+import IconMDIChecked from '~icons/mdi/check-circle-outline';
 import IcoMdiCross from '~icons/mdi/close-circle-outline';
 import IconMdiGamepad from '~icons/mdi/controller';
 import IconMdiGamepadCircle from '~icons/mdi/gamepad-circle';
@@ -63,7 +63,7 @@ let steaminputdbInfo = $derived.by(() => {
 	}
 	if (!draft?.steaminputdb_info?.mixed_input) {
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		draft.steaminputdb_info!.mixed_input = { type: 0 } as any;
+		draft.steaminputdb_info!.mixed_input = {} as any;
 	}
 	if (!draft?.steaminputdb_info?.glyphs) {
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -72,7 +72,7 @@ let steaminputdbInfo = $derived.by(() => {
 
 	if (!draft?.steaminputdb_info?.steaminputapi_support) {
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		draft.steaminputdb_info!.steaminputapi_support = { camera_support: 0 } as any;
+		draft.steaminputdb_info!.steaminputapi_support = {} as any;
 	}
 
 	return draft?.steaminputdb_info as Exclude<
@@ -425,43 +425,122 @@ let previewAppInfo = $derived({
 				<h3><IcoMixedInput style="width: 2em; height: 2em;" />Mixed Input</h3>
 				<div>
 					<div>
-						<label for="mixed-input-type" class="dropdown">
-							<span>Mixed Input: </span>
-							<select
-								id="mixed-input-type"
-								name="mixed-input-type"
-								bind:value={steaminputdbInfo.mixed_input.type}
-							>
-								<option value={0}>Unknown</option>
-								<option value={1}>Unsupported</option>
-								<option value={2}>Supported</option>
-								<option value={3}>Requires Mod</option>
-								<option value={4}>Partial</option>
-							</select>
-
-							<IcoDropdown />
-						</label>
-						<label for="glypth-flicker">
-							<label for="mixed-input-type" class="dropdown">
-								<span>Glyph Flicker: </span>
-								<select
-									id="glyph-flicker"
-									name="glyph-flicker"
-									bind:value={steaminputdbInfo.mixed_input.glyph_flicker}
-								>
-									<option value={null}>Unknown</option>
-									<option value={true}>Yes</option>
-									<option value={false}>No</option>
-								</select>
-								<IcoDropdown />
+						<fieldset
+							id="mixed-input-type"
+							onclickcapture={(e) => {
+								const target = e.target;
+								if (!(target instanceof HTMLInputElement)) {
+									return;
+								}
+								if (target.type !== 'radio') {
+									return;
+								}
+								if (`${steaminputdbInfo.mixed_input.type}` === target.value) {
+									steaminputdbInfo.mixed_input.type = undefined;
+								}
+							}}
+						>
+							<label for="mixed-input-type-supported">
+								<input
+									type="radio"
+									id="mixed-input-type-supported"
+									name="mixed-input-type"
+									value={2}
+									bind:group={steaminputdbInfo.mixed_input.type}
+								/>
+								<IconMDIChecked style="width: 1.2em; height: 1.2em; color: green" />
+								<span>Supported</span>
 							</label>
-						</label>
+							<label for="mixed-input-type-requires-mod">
+								<input
+									type="radio"
+									id="mixed-input-type-requires-mod"
+									name="mixed-input-type"
+									value={3}
+									bind:group={steaminputdbInfo.mixed_input.type}
+								/>
+								<IconMDIChecked style="width: 1.2em; height: 1.2em; color: yellowgreen" />
+								<span>Requires Mod</span>
+							</label>
+							<label for="mixed-input-type-partial">
+								<input
+									type="radio"
+									id="mixed-input-type-partial"
+									name="mixed-input-type"
+									value={4}
+									bind:group={steaminputdbInfo.mixed_input.type}
+								/>
+								<IcoMdiDash style="width: 1.2em; height: 1.2em; color: orange" />
+								<span>Partial</span>
+							</label>
+							<label for="mixed-input-type-unknown">
+								<input
+									type="radio"
+									id="mixed-input-type-unknown"
+									name="mixed-input-type"
+									value={0}
+									bind:group={steaminputdbInfo.mixed_input.type}
+								/>
+								<IcoMdiDash style="width: 1.2em; height: 1.2em; color: gray" />
+								<span>Unknown</span>
+							</label>
+							<label for="mixed-input-type-unsupported">
+								<input
+									type="radio"
+									id="mixed-input-type-unsupported"
+									name="mixed-input-type"
+									value={1}
+									bind:group={steaminputdbInfo.mixed_input.type}
+								/>
+								<IcoMdiCross style="width: 1.2em; height: 1.2em; color: firebrick" />
+								<span>Unsupported</span>
+							</label>
+						</fieldset>
+						<fieldset
+							id="mixed-input-glyph-flicker"
+							onclickcapture={(e) => {
+								const target = e.target;
+								if (!(target instanceof HTMLInputElement)) {
+									return;
+								}
+								if (target.type !== 'radio') {
+									return;
+								}
+								if (`${steaminputdbInfo.mixed_input.glyph_flicker}` === target.value) {
+									steaminputdbInfo.mixed_input.glyph_flicker = undefined;
+								}
+							}}
+						>
+							<label for="mixed-input-glyph-flicker-false">
+								<input
+									type="radio"
+									id="mixed-input-glyph-flicker-false"
+									name="mixed-input-glyph-flicker"
+									value={false}
+									bind:group={steaminputdbInfo.mixed_input.glyph_flicker}
+								/>
+								<IconMDIChecked style="width: 1.2em; height: 1.2em; color: green" />
+								<span>Without Flicker</span>
+							</label>
+							<label for="mixed-input-glyph-flicker-true">
+								<input
+									type="radio"
+									id="mixed-input-glyph-flicker-true"
+									name="mixed-input-glyph-flicker"
+									value={true}
+									bind:group={steaminputdbInfo.mixed_input.glyph_flicker}
+								/>
+								<IcoMdiCross style="width: 1.2em; height: 1.2em; color: firebrick" />
+								<span>Flicker</span>
+							</label>
+						</fieldset>
 					</div>
 				</div>
 			</section>
 			<section id="glyphs" class="info-group">
 				<h3><IconMdiGamepadCircle style="width: 1.6em; height: 1.6em;" /> Glyphs</h3>
 				<div>
+					<span>Provides Glyphs specific to...</span>
 					<div class="ctrl-glyphs">
 						<!-- eslint-disable prettier/prettier -->
 						{#each CONTROLLER_LIST.filter((c) => {
@@ -474,43 +553,89 @@ let previewAppInfo = $derived({
                                 || c.type === 'controller_ps4'
                                 || c.type === 'controller_switch_pro'
                                 || c.type === 'controller_generic'
-                                ;				
+                                ;
 						}) as controller (controller.type)}
 							{@render controllerGlyphSelect(controller.type, controller.niceName)}
 						{/each}
                     <!-- eslint-enable prettier/prettier -->
 					</div>
 					<div>
-						<label for="glyph-detect">
-							<label for="glyph-detect" class="dropdown">
-								<span>Glyph Autodetect: </span>
-								<select
-									id="glyph-detect"
-									name="glyph-detect"
-									bind:value={steaminputdbInfo.glyphs.autodetect}
-								>
-									<option value={null}>Unknown</option>
-									<option value={true}>Yes</option>
-									<option value={false}>No</option>
-								</select>
-								<IcoDropdown />
+						<fieldset
+							id="glyph-autodetect"
+							onclickcapture={(e) => {
+								const target = e.target;
+								if (!(target instanceof HTMLInputElement)) {
+									return;
+								}
+								if (target.type !== 'radio') {
+									return;
+								}
+								if (`${steaminputdbInfo.glyphs.autodetect}` === target.value) {
+									steaminputdbInfo.glyphs.autodetect = undefined;
+								}
+							}}
+						>
+							<label for="glyph-autodetect-true">
+								<input
+									type="radio"
+									id="glyph-autodetect-true"
+									name="glyph-autodetect"
+									value={true}
+									bind:group={steaminputdbInfo.glyphs.autodetect}
+								/>
+								<IconMDIChecked style="width: 1.2em; height: 1.2em; color: green" />
+								<span>Autodetect</span>
 							</label>
-						</label>
-						<label for="manual-glyph-select">
-							<label for="manual-glyph-select" class="dropdown">
-								<span>Manual Override / Lock: </span>
-								<select
-									id="manual-glyph-select"
-									name="manual-glyph-select"
-									bind:value={steaminputdbInfo.glyphs.manual_select}
-								>
-									<option value={null}>Unknown</option>
-									<option value={true}>Yes</option>
-									<option value={false}>No</option>
-								</select>
-								<IcoDropdown />
+							<label for="glyph-autodetect-false">
+								<input
+									type="radio"
+									id="glyph-autodetect-false"
+									name="glyph-autodetect"
+									value={false}
+									bind:group={steaminputdbInfo.glyphs.autodetect}
+								/>
+								<IcoMdiCross style="width: 1.2em; height: 1.2em; color: firebrick" />
+								<span>No Autodetect</span>
 							</label>
-						</label>
+						</fieldset>
+						<fieldset
+							id="glyph-manual-select"
+							onclickcapture={(e) => {
+								const target = e.target;
+								if (!(target instanceof HTMLInputElement)) {
+									return;
+								}
+								if (target.type !== 'radio') {
+									return;
+								}
+								if (`${steaminputdbInfo.glyphs.manual_select}` === target.value) {
+									steaminputdbInfo.glyphs.manual_select = undefined;
+								}
+							}}
+						>
+							<label for="glyph-manual-select-true">
+								<input
+									type="radio"
+									id="glyph-manual-select-true"
+									name="glyph-manual-select"
+									value={true}
+									bind:group={steaminputdbInfo.glyphs.manual_select}
+								/>
+								<IconMDIChecked style="width: 1.2em; height: 1.2em; color: green" />
+								<span>Manual Override / Lock</span>
+							</label>
+							<label for="glyph-manual-select-false">
+								<input
+									type="radio"
+									id="glyph-manual-select-false"
+									name="glyph-manual-select"
+									value={false}
+									bind:group={steaminputdbInfo.glyphs.manual_select}
+								/>
+								<IcoMdiCross style="width: 1.2em; height: 1.2em; color: firebrick" />
+								<span>No Manual Override / Lock</span>
+							</label>
+						</fieldset>
 					</div>
 					{#if (steaminputdbInfo.steaminputapi_support?.steam_input_type ?? 0) <= 1}
 						<em style="margin-top: 1em;"
@@ -592,50 +717,146 @@ let previewAppInfo = $derived({
 				</div>
 			</section>
 			<section id="steaminputapi" class="info-group" style="margin-bottom: 1em">
-				<h3><IcoSIAPI style="width: 2em; height: 2em;" /> Steam Input Support</h3>
 				<div>
-					<label for="steam-input-type">
-						<label for="steam-input-type" class="dropdown">
-							<span>Steam Input Type: </span>
-							<select
-								id="steam-input-type"
-								name="steam-input-type"
-								bind:value={steaminputdbInfo.steaminputapi_support.steam_input_type}
-							>
-								<option value={0}>Unknown</option>
-								<option value={1}>Steam Input unaware</option>
-								<option value={2}>Steam Virtual Gamepad</option>
-								<option value={3}>Native Steam Input API</option>
-								<option value={4}>Requires Steam Input</option>
-							</select>
-							<IcoDropdown />
+					<h3><IcoSIAPI style="width: 2em; height: 2em;" /> Steam Input API Support</h3>
+				</div>
+				<div>
+					<fieldset
+						id="siapi-type"
+						onclickcapture={(e) => {
+							const target = e.target;
+							if (!(target instanceof HTMLInputElement)) {
+								return;
+							}
+							if (target.type !== 'radio') {
+								return;
+							}
+							if (
+								`${steaminputdbInfo.steaminputapi_support.steam_input_type}` === target.value
+							) {
+								steaminputdbInfo.steaminputapi_support.steam_input_type = undefined;
+							}
+						}}
+					>
+						<label for="siapi-type-native-api">
+							<input
+								type="radio"
+								id="siapi-type-native-api"
+								name="siapi-type"
+								value={3}
+								bind:group={steaminputdbInfo.steaminputapi_support.steam_input_type}
+							/>
+							<IconMDIChecked style="width: 1.2em; height: 1.2em; color: green" />
+							<span>Native Steam Input API</span>
 						</label>
-					</label>
+						<label for="siapi-type-required">
+							<input
+								type="radio"
+								id="siapi-type-required"
+								name="siapi-type"
+								value={4}
+								bind:group={steaminputdbInfo.steaminputapi_support.steam_input_type}
+							/>
+							<IconMDIChecked style="width: 1.2em; height: 1.2em; color: orange" />
+							<span>Steam Input Required</span>
+						</label>
+						<label for="siapi-type-virtual-gamepad">
+							<input
+								type="radio"
+								id="siapi-type-virtual-gamepad"
+								name="siapi-type"
+								value={2}
+								bind:group={steaminputdbInfo.steaminputapi_support.steam_input_type}
+							/>
+							<IcoMdiDash style="width: 1.2em; height: 1.2em;" />
+							<span>Steam Virtual Gamepad</span>
+						</label>
+						<label for="siapi-type-none">
+							<input
+								type="radio"
+								id="siapi-type-none"
+								name="siapi-type"
+								value={1}
+								bind:group={steaminputdbInfo.steaminputapi_support.steam_input_type}
+							/>
+							<IcoMdiCross style="width: 1.2em; height: 1.2em;" />
+							<span>Steam Input unaware</span>
+						</label>
+						<label for="siapi-type-unknown">
+							<input
+								type="radio"
+								id="siapi-type-unknown"
+								name="siapi-type"
+								value={0}
+								bind:group={steaminputdbInfo.steaminputapi_support.steam_input_type}
+							/>
+							<IcoMdiDash style="width: 1.2em; height: 1.2em; color: gray" />
+							<span>Unknown</span>
+						</label>
+					</fieldset>
 				</div>
+
 				<div>
-					<div>
-						{#each Object.values(SteamInputAPISupportType) as tag (tag)}
-							{@render steamInputAPISupportTags(tag)}
-						{/each}
-					</div>
-				</div>
-				<div>
-					<label for="siapi-camera-support">
-						<label for="siapi-camera-support" class="dropdown">
-							<span>SIAPI Camera Support: </span>
-							<select
-								id="siapi-camera-support"
+					<fieldset
+						id="siapi-camera"
+						onclickcapture={(e) => {
+							const target = e.target;
+							if (!(target instanceof HTMLInputElement)) {
+								return;
+							}
+							if (target.type !== 'radio') {
+								return;
+							}
+							if (`${steaminputdbInfo.steaminputapi_support.camera_support}` === target.value) {
+								steaminputdbInfo.steaminputapi_support.camera_support = undefined;
+							}
+						}}
+					>
+						<label for="siapi-camera-support-full">
+							<input
+								type="radio"
+								id="siapi-camera-support-full"
 								name="siapi-camera-support"
-								bind:value={steaminputdbInfo.steaminputapi_support.camera_support}
-							>
-								<option value={0}>Unknown</option>
-								<option value={1}>None</option>
-								<option value={2}>Partial</option>
-								<option value={3}>Full</option>
-							</select>
-							<IcoDropdown />
+								value={3}
+								bind:group={steaminputdbInfo.steaminputapi_support.camera_support}
+							/>
+							<IconMDIChecked style="width: 1.2em; height: 1.2em; color: green" />
+							<span>Full Camera Support</span>
 						</label>
-					</label>
+						<label for="siapi-camera-support-partial">
+							<input
+								type="radio"
+								id="siapi-camera-support-partial"
+								name="siapi-camera-support"
+								value={2}
+								bind:group={steaminputdbInfo.steaminputapi_support.camera_support}
+							/>
+							<IcoMdiDash style="width: 1.2em; height: 1.2em; color: orange" />
+							<span>Partial Camera Support</span>
+						</label>
+						<label for="siapi-camera-support-unknown">
+							<input
+								type="radio"
+								id="siapi-camera-support-unknown"
+								name="siapi-camera-support"
+								value={0}
+								bind:group={steaminputdbInfo.steaminputapi_support.camera_support}
+							/>
+							<IcoMdiDash style="width: 1.2em; height: 1.2em; color: gray" />
+							<span>Unknown</span>
+						</label>
+						<label for="siapi-camera-support-none">
+							<input
+								type="radio"
+								id="siapi-camera-support-none"
+								name="siapi-camera-support"
+								value={1}
+								bind:group={steaminputdbInfo.steaminputapi_support.camera_support}
+							/>
+							<IcoMdiCross style="width: 1.2em; height: 1.2em; color: firebrick" />
+							<span>No Camera Support</span>
+						</label>
+					</fieldset>
 					<div style="gap: 1em;">
 						<span style="display: flex; align-items: center; gap: 0.5ch;"
 							><IcoDotsPer360 style="width: 1.6em; height: 1.6em;" />Pixels Per 360°
@@ -645,6 +866,13 @@ let previewAppInfo = $derived({
 							placeholder="Enter &quot;Native&quot; or value..."
 							bind:value={steaminputdbInfo.steaminputapi_support.pixels_per_360}
 						/>
+					</div>
+				</div>
+				<div>
+					<div>
+						{#each Object.values(SteamInputAPISupportType) as tag (tag)}
+							{@render steamInputAPISupportTags(tag)}
+						{/each}
 					</div>
 				</div>
 			</section>
@@ -862,6 +1090,20 @@ h3 {
 	}
 }
 
+#steaminputapi {
+	display: flex;
+	flex-flow: row wrap;
+	gap: 1em;
+	align-items: center;
+	justify-content: space-evenly;
+	& > :first-child,
+	& > :last-child {
+		width: 100%;
+		flex-basis: 100%;
+		text-align: center;
+	}
+}
+
 #mixed-input {
 	display: flex;
 	flex-flow: column wrap;
@@ -954,64 +1196,20 @@ label {
 	gap: 1ch;
 }
 
-label.dropdown {
-	margin-left: auto;
-	display: grid;
-	grid-template-columns: auto auto;
-	gap: 0.5em;
-	align-items: center;
-	position: relative;
-	isolation: isolate;
+fieldset {
+	border-radius: 0.5em;
+	padding: 1em;
+	gap: 1em;
+	display: flex;
+	flex-flow: row wrap;
+	justify-content: space-evenly;
 	border: 1px solid color-mix(in srgb, var(--text-color), transparent 90%);
-	padding: 0.5em 1em;
-	box-shadow: 0 1px 4px 0 rgb(0 0 0 / 0.25);
-	border-radius: 100vw;
-	transition: all var(--transition-duration) var(--default-ease);
-
-	& :global([disabled]) {
-		opacity: 0.5;
-	}
-
-	&:hover,
-	&:focus-within {
-		outline: 0.1em solid var(--color-primary);
-		box-shadow: 0 0 1.3em -0.4em var(--color-primary);
-	}
-
-	& > :first-child {
-		white-space: nowrap;
-	}
-	:global(> :last-child) {
-		content: '';
-		color: var(--text-color);
-		position: absolute;
-		z-index: 1;
-		height: 100%;
-		width: 1.4em;
-		top: 50%;
-		translate: 0 -50%;
-		right: 0.5em;
-		background-size: contain;
-		pointer-events: none;
-	}
+	transition: all var(--transition-duration);
 }
 
-select {
-	font-style: inherit;
-	background: transparent;
-	border: 1px solid transparent;
-	outline: none;
-	color: var(--text-color);
-	cursor: pointer;
-	appearance: none;
-	padding-right: 1em;
-	position: relative;
-	width: 100%;
-
-	& option {
-		color: var(--text-color);
-		background: var(--card-color);
-	}
+#siapi-type,
+#siapi-camera {
+	flex-flow: column wrap;
 }
 
 textarea {

@@ -976,9 +976,9 @@ components:
             - 3
             - 4
           format: int64
-          type: integer
-      required:
-        - type
+          type:
+            - integer
+            - "null"
       type: object
     MixedInputMods:
       additionalProperties: false
@@ -1563,7 +1563,9 @@ components:
             - 2
             - 3
           format: int64
-          type: integer
+          type:
+            - integer
+            - "null"
         glyphs:
           description: "Where controller glyphs are shown: 0=Unknown, 1=Steam Input API buttons, 2=In-game buttons, 3=Steam Input API texts"
           items:
@@ -1612,8 +1614,6 @@ components:
           type:
             - array
             - "null"
-      required:
-        - camera_support
       type: object
     SteamInputAPISupportFilter:
       additionalProperties: false

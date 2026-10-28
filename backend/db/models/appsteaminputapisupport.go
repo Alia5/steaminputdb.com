@@ -89,7 +89,7 @@ type AppSteamInputAPISupport struct {
 	UpdatedAt time.Time
 
 	SIAPITypes         []*AppSIAPITypes `gorm:"foreignKey:AppID"`
-	SIAPICameraSupport SteamInputCameraSupport
+	SIAPICameraSupport *SteamInputCameraSupport
 	SIAPIPixelsPer360  *string
 	SIAPICameraNotes   string
 	SIAPIType          *SteamInputType

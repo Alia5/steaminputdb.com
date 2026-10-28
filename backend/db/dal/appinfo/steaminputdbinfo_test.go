@@ -21,7 +21,7 @@ func fullInfo(appID uint32) *models.AppInfo {
 		ControllerSupportRating: models.ControllerSupportRatingGold,
 		ControllerSupportNotes:  new("notes"),
 		MixedInputInfo: &models.AppMixedInputInfo{
-			MixedInputSupport:      models.MixedInputWithMod,
+			MixedInputSupport:      new(models.MixedInputWithMod),
 			MixedInputGlyphFlicker: new(true),
 			MixedInputNotes:        "mixed notes",
 			MixedInputModLinks: []*models.MixedInputModLinks{
@@ -34,7 +34,7 @@ func fullInfo(appID uint32) *models.AppInfo {
 			},
 		},
 		SteamInputAPISupport: &models.AppSteamInputAPISupport{
-			SIAPICameraSupport: models.SteamInputCameraSupportFull,
+			SIAPICameraSupport: new(models.SteamInputCameraSupportFull),
 			SIAPIPixelsPer360:  new("1234"),
 			Notes:              "siapi notes",
 			SIAPITypes: []*models.AppSIAPITypes{
@@ -139,14 +139,14 @@ func TestUpdateSteamInputDBInfo(t *testing.T) {
 					AppID:                   testAppID,
 					ControllerSupportRating: models.ControllerSupportRatingSilver,
 					MixedInputInfo: &models.AppMixedInputInfo{
-						MixedInputSupport: models.MixedInputUnsupported,
+						MixedInputSupport: new(models.MixedInputUnsupported),
 					},
 				})
 			},
 			expected: func() *models.AppInfo {
 				info := fullInfo(testAppID)
 				info.ControllerSupportRating = models.ControllerSupportRatingSilver
-				info.MixedInputInfo.MixedInputSupport = models.MixedInputUnsupported
+				info.MixedInputInfo.MixedInputSupport = new(models.MixedInputUnsupported)
 				info.MixedInputInfo.MixedInputGlyphFlicker = nil
 				info.MixedInputInfo.MixedInputNotes = ""
 				return info
@@ -222,7 +222,7 @@ func TestUpdateSteamInputDBInfo(t *testing.T) {
 			initial: fullInfo(testAppID),
 			update: func(c context.Context, dal appinfodal.DAL) error {
 				return dal.UpdateMixedInputInfo(c, testAppID, &models.AppMixedInputInfo{
-					MixedInputSupport: models.MixedInputSupported,
+					MixedInputSupport: new(models.MixedInputSupported),
 					MixedInputModLinks: []*models.MixedInputModLinks{
 						{
 							URI: "https://example.com/b",
@@ -236,7 +236,7 @@ func TestUpdateSteamInputDBInfo(t *testing.T) {
 			expected: func() *models.AppInfo {
 				info := fullInfo(testAppID)
 				info.MixedInputInfo = &models.AppMixedInputInfo{
-					MixedInputSupport: models.MixedInputSupported,
+					MixedInputSupport: new(models.MixedInputSupported),
 					MixedInputModLinks: []*models.MixedInputModLinks{
 						{
 							URI: "https://example.com/b",
@@ -298,7 +298,7 @@ func TestUpdateSteamInputDBInfo(t *testing.T) {
 			initial: fullInfo(testAppID),
 			update: func(c context.Context, dal appinfodal.DAL) error {
 				return dal.UpdateSteamInputAPISupport(c, testAppID, &models.AppSteamInputAPISupport{
-					SIAPICameraSupport: models.SteamInputCameraSupportPartial,
+					SIAPICameraSupport: new(models.SteamInputCameraSupportPartial),
 					SIAPITypes: []*models.AppSIAPITypes{
 						{
 							Type: models.SteamInputAPIActionSets,
@@ -312,7 +312,7 @@ func TestUpdateSteamInputDBInfo(t *testing.T) {
 			expected: func() *models.AppInfo {
 				info := fullInfo(testAppID)
 				info.SteamInputAPISupport = &models.AppSteamInputAPISupport{
-					SIAPICameraSupport: models.SteamInputCameraSupportPartial,
+					SIAPICameraSupport: new(models.SteamInputCameraSupportPartial),
 					SIAPITypes: []*models.AppSIAPITypes{
 						{
 							Type: models.SteamInputAPIActionSets,
