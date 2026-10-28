@@ -84,7 +84,7 @@ func searchLocalDB(ctx context.Context, dal db.DAL, req *SearchAppsRequest) (*Se
 
 	if filter.MixedInput != nil {
 		search.MixedInputInfo = &appinfo.AppMixedInputInfoFilter{
-			MixedInputSupport:         &filter.MixedInput.Type,
+			MixedInputSupport:         filter.MixedInput.Type,
 			MixedInputSupportOrBetter: filter.MixedInput.OrBetter,
 			MixedInputGlyphFlicker:    filter.MixedInput.GlyphFlicker,
 		}

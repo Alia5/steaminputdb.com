@@ -948,7 +948,9 @@ components:
             - 3
             - 4
           format: int64
-          type: integer
+          type:
+            - integer
+            - "null"
       type: object
     MixedInputInfo:
       additionalProperties: false

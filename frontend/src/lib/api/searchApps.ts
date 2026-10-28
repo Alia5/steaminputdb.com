@@ -126,7 +126,7 @@ export const maybeSteamInputDbFilter = (
     }
 
     const mixedInputType = optionalEnum('mixed-input-type', MixedInputSupportType);
-    if (mixedInputType !== undefined) {
+    if (mixedInputType !== undefined || params.has('mixed-input-glyph-flicker')) {
         filter.mixed_input = {
             type: mixedInputType,
             or_better: params.get('mixed-input-or-better') === 'true',

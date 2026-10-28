@@ -43,7 +43,7 @@ type ControllerModFilter struct {
 	HasMods *bool `json:"has_mods,omitempty,omitzero" nullable:"true"`
 }
 type MixedInputFilter struct {
-	Type         models.MixedInputSupportType `json:"type,omitzero,omitempty"`
+	Type         *models.MixedInputSupportType `json:"type,omitzero,omitempty" nullable:"true"`
 	OrBetter     bool                         `json:"or_better,omitzero,omitempty"`
 	GlyphFlicker *bool                        `json:"glyph_flicker,omitempty,omitzero" nullable:"true"`
 }
