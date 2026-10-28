@@ -29,6 +29,7 @@ type SteamInputDBInfoFilter struct {
 	IsSteamInputDbEnhanced *bool                       `json:"is_steam_input_db_enhanced,omitzero,omitempty" nullable:"true"`
 	ControllerSupport      *ControllerSupportFilter    `json:"controller_support,omitzero,omitempty"`
 	MixedInput             *MixedInputFilter           `json:"mixed_input,omitzero,omitempty"`
+	ControllerMod          *ControllerModFilter        `json:"controller_mod,omitzero,omitempty"`
 	GlyphInfo              *GlyphInfoFilter            `json:"glyph_info,omitzero,omitempty"`
 	SteamInputAPISupport   *SteamInputAPISupportFilter `json:"steam_input_api_support,omitzero,omitempty"`
 	HardwareFeatures       *HardwareFeaturesFilter     `json:"hardware_features,omitzero,omitempty"`
@@ -38,12 +39,13 @@ type ControllerSupportFilter struct {
 	Rating   models.ControllerSupportRating `json:"rating,omitzero,omitempty"`
 	OrBetter bool                           `json:"or_better,omitzero,omitempty"`
 }
-
+type ControllerModFilter struct {
+	HasMods *bool `json:"has_mods,omitempty,omitzero" nullable:"true"`
+}
 type MixedInputFilter struct {
 	Type         models.MixedInputSupportType `json:"type,omitzero,omitempty"`
 	OrBetter     bool                         `json:"or_better,omitzero,omitempty"`
 	GlyphFlicker *bool                        `json:"glyph_flicker,omitempty,omitzero" nullable:"true"`
-	HasMods      *bool                        `json:"has_mods,omitempty,omitzero" nullable:"true"`
 }
 
 type GlyphInfoFilter struct {

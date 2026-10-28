@@ -89,11 +89,12 @@ input[type='checkbox']:not(.toggle) {
 			background-color: color-mix(in srgb, var(--text-color), transparent 75%);
 		}
 	}
+	&:hover {
+		cursor: pointer;
+	}
 
 	&:disabled {
 		opacity: 0.5;
-	}
-	&:hover {
-		cursor: pointer;
+		cursor: not-allowed;
 	}
 }

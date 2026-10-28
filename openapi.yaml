@@ -569,6 +569,14 @@ components:
           minimum: 0
           type: integer
       type: object
+    ControllerModFilter:
+      additionalProperties: false
+      properties:
+        has_mods:
+          type:
+            - boolean
+            - "null"
+      type: object
     ControllerSupport:
       additionalProperties: false
       properties:
@@ -926,10 +934,6 @@ components:
       additionalProperties: false
       properties:
         glyph_flicker:
-          type:
-            - boolean
-            - "null"
-        has_mods:
           type:
             - boolean
             - "null"
@@ -1686,6 +1690,8 @@ components:
     SteamInputDBInfoFilter:
       additionalProperties: false
       properties:
+        controller_mod:
+          $ref: "#/components/schemas/ControllerModFilter"
         controller_support:
           $ref: "#/components/schemas/ControllerSupportFilter"
         glyph_info:

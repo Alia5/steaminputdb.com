@@ -142,13 +142,13 @@ func (d *dal) Find(ctx context.Context, search AppInfoSearch) (*AppInfoSearchRes
 		}
 		if search.AppInfo.ControllerSupportRating != nil {
 			if search.AppInfo.ControllerSupportRatingOrBetter {
-				q = q.Where("app_infos.controller_support_rating >= ?", *search.AppInfo.ControllerSupportRating)
+				q = q.Where("COALESCE(app_infos.controller_support_rating, 0) >= ?", *search.AppInfo.ControllerSupportRating)
 			} else {
-				q = q.Where("app_infos.controller_support_rating = ?", *search.AppInfo.ControllerSupportRating)
+				q = q.Where("COALESCE(app_infos.controller_support_rating, 0) = ?", *search.AppInfo.ControllerSupportRating)
 			}
 		}
 		if search.AppInfo.SteamInputDbEnhanced != nil {
-			enhanced := d.db.Where("app_infos.controller_support_rating > 0")
+			enhanced := d.db.Where("COALESCE(app_infos.controller_support_rating, 0) > 0")
 			enhanced = enhanced.Or("COALESCE(app_infos.controller_support_notes, '') <> ''")
 			enhanced = enhanced.Or("COALESCE(app_infos.hw_feature_notes, '') <> ''")
 			enhanced = enhanced.Or("app_infos.app_id IN (?)", d.db.Model(&models.AppMixedInputInfo{}).Select("app_id"))
@@ -240,15 +240,23 @@ func (d *dal) Find(ctx context.Context, search AppInfoSearch) (*AppInfoSearchRes
 	}
 
 	if search.Order != nil && search.Order.By != AppOrderByDefault {
-		q = q.Order(
-			clause.OrderByColumn{
-				Column: clause.Column{
-					Table: "app_infos",
-					Name:  string(search.Order.By),
+		if search.Order.By == AppOrderByControllerSupportRating {
+			direction := "ASC"
+			if search.Order.Direction == OrderDesc {
+				direction = "DESC"
+			}
+			q = q.Order("COALESCE(app_infos.controller_support_rating, 0) " + direction)
+		} else {
+			q = q.Order(
+				clause.OrderByColumn{
+					Column: clause.Column{
+						Table: "app_infos",
+						Name:  string(search.Order.By),
+					},
+					Desc: search.Order.Direction == OrderDesc,
 				},
-				Desc: search.Order.Direction == OrderDesc,
-			},
-		)
+			)
+		}
 		q = q.Order("app_infos.name ASC")
 	} else if searchTerm != "" && d.db.Name() == "postgres" {
 		q = q.Clauses(
@@ -260,7 +268,7 @@ func (d *dal) Find(ctx context.Context, search AppInfoSearch) (*AppInfoSearchRes
 			},
 		)
 	} else {
-		q = q.Order("app_infos.name ASC")
+		q = q.Order("app_infos.updated_at DESC, app_infos.name ASC")
 	}
 
 	result := &AppInfoSearchResult{}

@@ -24,14 +24,15 @@ const HIDE_THRESHOLD_PX = 72;
 
 let searchShowsResults = $state(false);
 
+import IcoCtrlGeneric from '#lib/assets/steam_controller_type_svgs/controller_generic.svg?component';
 import { BuddyState } from '#lib/buddy-app/buddyState.svelte.js';
 import { browser } from '$app/env';
 import IconNews from '~icons/material-symbols/news-rounded';
 import IconAccount from '~icons/mdi/account';
 import IconSettings from '~icons/mdi/cog';
 import IconLogout from '~icons/mdi/logout';
-import IconSearch from '~icons/mdi/magnify';
 import IconMenu from '~icons/mdi/menu';
+import IcoSteam from '~icons/mdi/steam';
 
 let windowHeight = $state(0);
 let windowWidth = $state(0);
@@ -190,13 +191,13 @@ $effect(() => {
 
 	{#if page.url.pathname !== '/config/search'}
 		<a href={resolve('config/search')} onclick={() => modal.close()}>
-			<IconSearch style="font-size: 1.4em;" />
+			<IcoCtrlGeneric style="width: 1.4em; height: 1.4em;" />
 			<span>Input Layout Search</span>
 		</a>
 	{/if}
 	{#if page.url.pathname !== '/app/search'}
 		<a href={resolve('app/search')} onclick={() => modal.close()}>
-			<IconSearch style="font-size: 1.4em;" />
+			<IcoSteam style="font-size: 1.4em;" />
 			<span>Game Search</span>
 		</a>
 	{/if}
