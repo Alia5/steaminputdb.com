@@ -87,7 +87,7 @@ func TestSteamAppInfo(t *testing.T) {
 
 			api, dal, err := sidbtest.MockAPI(t)
 			require.NoError(t, err)
-			appinfo.RegisterRoute(api, dal)
+			appinfo.RegisterRoute(api, dal, steamClient)
 			resp := api.Get(tc.path)
 
 			assert.Equal(t, tc.expectedStatus, resp.Code, "body: %s", resp.Body.String())

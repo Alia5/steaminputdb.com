@@ -16,7 +16,7 @@ import (
 func RegisterRoutes(a huma.API, dal db.DAL) {
 	login.RegisterRoutes(a, dal)
 	user.RegisterRoutes(a, dal)
-	appinfo.RegisterRoute(a, dal)
+	appinfo.RegisterRoute(a, dal, appinfo.NewSteamClient())
 	filedetails.RegisterRoute(a)
 }
 

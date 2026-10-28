@@ -46,7 +46,7 @@ func BenchmarkAppInfo(b *testing.B) {
 
 			api, dal, err := sidbtest.MockAPI(b)
 			require.NoError(b, err)
-			appinfo.RegisterRoute(api, dal, tc.useMemCache)
+			appinfo.RegisterRoute(api, dal, steamClient, tc.useMemCache)
 			//warmup
 			_ = api.Get("/v1/steam/appinfo/250900")
 			for b.Loop() {
@@ -54,7 +54,7 @@ func BenchmarkAppInfo(b *testing.B) {
 					b.StopTimer()
 					api, dal, err = sidbtest.MockAPI(b)
 					require.NoError(b, err)
-					appinfo.RegisterRoute(api, dal, tc.useMemCache)
+					appinfo.RegisterRoute(api, dal, steamClient, tc.useMemCache)
 					b.StartTimer()
 				}
 				resp := api.Get("/v1/steam/appinfo/250900")

@@ -71,8 +71,8 @@ type connection struct {
 	steamID        uint64
 }
 
-func dial(addr string) (*connection, error) {
-	conn, err := net.DialTimeout("tcp", addr, 10*time.Second)
+func dial(addr string, timeout time.Duration) (*connection, error) {
+	conn, err := net.DialTimeout("tcp", addr, timeout)
 	if err != nil {
 		return nil, err
 	}

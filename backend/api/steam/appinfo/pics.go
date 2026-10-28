@@ -14,6 +14,8 @@ import (
 )
 
 func fetchFromSteamClient(ctx context.Context, sc client.Client, appID uint32) (*clientappinfo.Info, error) {
+	ctx, cancel := context.WithTimeout(ctx, steamClientTimeout)
+	defer cancel()
 	infos, err := clientappinfo.Get(ctx, sc, appID)
 	if err != nil {
 		return nil, err

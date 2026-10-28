@@ -10,6 +10,7 @@ import (
 	"github.com/Alia5/steaminputdb.com/api/steam/appinfo"
 	"github.com/Alia5/steaminputdb.com/config"
 	"github.com/Alia5/steaminputdb.com/db"
+	"github.com/Alia5/steaminputdb.com/db/dal/modlog"
 	"github.com/Alia5/steaminputdb.com/db/models"
 	sidbtest "github.com/Alia5/steaminputdb.com/testing"
 	"github.com/danielgtaylor/huma/v2/humatest"
@@ -26,6 +27,7 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 		expectedStatus int
 		expectedBody   string
 		setup          func(t *testing.T, api humatest.TestAPI, dal db.DAL)
+		extraChecks    func(t *testing.T, dal db.DAL)
 	}
 
 	const path = "/v1/steam/appinfo/999999/steaminputdbinfos"
@@ -260,6 +262,38 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 			},
 		},
 		{
+			name:           "WRITES_MOD_LOG",
+			path:           path,
+			body:           `{"controller_support_rating": 4}`,
+			expectedStatus: http.StatusOK,
+			expectedBody: `{
+				"app_id": 999999,
+				"name": "Test App",
+				"store_url_path": "",
+				"type": "",
+				"steaminputdb_info": {
+					"controller_support_rating": 4
+				}
+			}`,
+			setup: func(t *testing.T, api humatest.TestAPI, dal db.DAL) {
+				err := dal.SteamUser().Insert(context.Background(), &models.SteamUser{
+					SteamID:     76561197997352479,
+					PersonaName: "TestUser",
+					TrustedMod:  true,
+				})
+				require.NoError(t, err)
+			},
+			extraChecks: func(t *testing.T, dal db.DAL) {
+				events, err := dal.ModLog().Search(context.Background(), &modlog.ModLogSearch{})
+				require.NoError(t, err)
+				require.Len(t, events, 1)
+				assert.Equal(t, models.ModEventTypeControllerInfoUpdated, events[0].Event)
+				require.NotNil(t, events[0].UserSteamID)
+				assert.Equal(t, uint64(76561197997352479), *events[0].UserSteamID)
+				assert.JSONEq(t, `{"AppID": 999999, "Body": {"controller_support_rating": 4}}`, string(events[0].Info))
+			},
+		},
+		{
 			name: "ONLY_STEAM_INPUT_TYPE_CREATES_SECTION",
 			path: path,
 			body: `{
@@ -429,7 +463,7 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 				Name:  "Test App",
 			})
 			require.NoError(t, err)
-			appinfo.RegisterRoute(api, dal)
+			appinfo.RegisterRoute(api, dal, steamClient)
 
 			if tc.setup != nil {
 				tc.setup(t, api, dal)
@@ -447,6 +481,10 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 			getResp := api.Get("/v1/steam/appinfo/999999?steaminputdb_info=true")
 			assert.Equal(t, http.StatusOK, getResp.Code, "body: %s", getResp.Body.String())
 			assert.JSONEq(t, tc.expectedBody, getResp.Body.String())
+
+			if tc.extraChecks != nil {
+				tc.extraChecks(t, dal)
+			}
 		})
 	}
 }

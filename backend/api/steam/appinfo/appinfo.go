@@ -12,11 +12,28 @@ import (
 )
 
 const (
-	dbMaxAge         = 24 * time.Hour
-	reconnectTimeout = 10 * time.Second
+	dbMaxAge           = 24 * time.Hour
+	reconnectTimeout   = 10 * time.Second
+	steamClientTimeout = 10 * time.Second
 )
 
-func RegisterRoute(a huma.API, dal db.DAL, opts ...bool) {
+func NewSteamClient() client.Client {
+	sc := client.New()
+	scDetails := client.LoginDetails{Anonymous: true, Language: "english"}
+	if err := sc.Connect(context.Background()); err != nil {
+		slog.Error("steam client connect failed", "error", err)
+	} else {
+		ctx, cancel := context.WithTimeout(context.Background(), steamClientTimeout)
+		defer cancel()
+		if err := sc.Login(ctx, scDetails); err != nil {
+			slog.Error("steam client login failed", "error", err)
+		}
+	}
+	sc.EnableAutoReconnect(scDetails, reconnectTimeout)
+	return sc
+}
+
+func RegisterRoute(a huma.API, dal db.DAL, sc client.Client, opts ...bool) {
 	var useMemCache bool
 	if len(opts) > 0 {
 		useMemCache = opts[0]
@@ -25,15 +42,6 @@ func RegisterRoute(a huma.API, dal db.DAL, opts ...bool) {
 	}
 	cache := memcache.New(30*time.Minute, 1000)
 
-	sc := client.New()
-	bgCtx := context.Background()
-	scDetails := client.LoginDetails{Anonymous: true, Language: "english"}
-	if err := sc.Connect(bgCtx); err != nil {
-		slog.Error("steam client connect failed", "error", err)
-	} else if err := sc.Login(bgCtx, scDetails); err != nil {
-		slog.Error("steam client login failed", "error", err)
-	}
-	sc.EnableAutoReconnect(scDetails, reconnectTimeout)
 	registerGetAppInfo(a, dal, sc, useMemCache, cache)
 	registerPatchSteamInputDBInfos(a, dal, sc, useMemCache, cache)
 

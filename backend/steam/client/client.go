@@ -35,6 +35,8 @@ const (
 	eResultOK           int32  = 1
 	defaultHeartbeat    int32  = 5
 	cmListURL                  = "https://api.steampowered.com/ISteamDirectory/GetCMList/v1/?cellId=0"
+	connectAttempts            = 3
+	connectTimeout             = 3 * time.Second
 
 	steamIDAnon       = uint64(1)<<56 | uint64(10)<<52
 	steamIDIndividual = uint64(1)<<56 | uint64(1)<<52 | uint64(1)<<32
@@ -94,6 +96,24 @@ func (c *client) Connect(ctx context.Context) error {
 		c.mu.Unlock()
 		return nil
 	}
+	c.mu.Unlock()
+
+	var err error
+	for attempt := 1; attempt <= connectAttempts; attempt++ {
+		err = c.connectOnce(ctx)
+		if err == nil {
+			return nil
+		}
+		if ctx.Err() != nil {
+			return err
+		}
+		slog.Warn("CM connect failed", "attempt", attempt, "error", err)
+	}
+	return fmt.Errorf("connect after %d attempts: %w", connectAttempts, err)
+}
+
+func (c *client) connectOnce(ctx context.Context) error {
+	c.mu.Lock()
 	c.done = make(chan struct{})
 	c.encrypted = make(chan error, 1)
 	c.mu.Unlock()
@@ -106,7 +126,7 @@ func (c *client) Connect(ctx context.Context) error {
 		return fmt.Errorf("discover CM: %w", err)
 	}
 	slog.Info("connecting to CM", "addr", addr)
-	conn, err := dial(addr)
+	conn, err := dial(addr, connectTimeout)
 	if err != nil {
 		cancel()
 		return fmt.Errorf("dial: %w", err)
@@ -124,6 +144,9 @@ func (c *client) Connect(ctx context.Context) error {
 			c.Disconnect()
 			return err
 		}
+	case <-time.After(connectTimeout):
+		c.Disconnect()
+		return fmt.Errorf("handshake: %w", context.DeadlineExceeded)
 	case <-ctx.Done():
 		c.Disconnect()
 		return ctx.Err()

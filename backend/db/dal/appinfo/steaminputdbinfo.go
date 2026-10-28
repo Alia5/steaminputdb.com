@@ -54,7 +54,7 @@ func (d *dal) UpdateSteamInputDBInfo(ctx context.Context, appInfo *models.AppInf
 			if modEvent.UserSteamID == nil {
 				return gorm.ErrInvalidData
 			}
-			return d.db.WithContext(ctx).Create(modEvent).Error
+			return tx.WithContext(ctx).Create(modEvent).Error
 		}
 
 		return nil
