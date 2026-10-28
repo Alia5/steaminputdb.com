@@ -75,9 +75,9 @@ const controllerListOrder = (type?: string) => {
 		return c.type === type;
 	}) as controller (controller.type)}
 		<div
-			style="display: grid; justify-items: center;"
+			style="display: grid; justify-items: center; align-items: end;"
 			{@attach tooltip({
-				content: glyphNotes ?? '',
+				content: glyphNotes ? controller.niceName + '\n\n' + glyphNotes : controller.niceName,
 				outDelay: 100,
 				arrow: true,
 				autoPlacement: false,
@@ -87,8 +87,8 @@ const controllerListOrder = (type?: string) => {
 		>
 			{#if glyphNotes}
 				<IcoHelp style="width: 1.3em; height: 1.3em; opacity: 0.7;" />
-			{:else}
-				<div class="spacer" style="width: 1.3em; height: 1.3em;"></div>
+				<!-- {:else}
+				<div class="spacer" style="width: 1.3em; height: 1.3em;"></div> -->
 			{/if}
 			{#if type?.includes('xbox')}
 				<IcoXbox style="width: 2.4em; height: 2.4em;" />
@@ -669,7 +669,7 @@ h3 {
 		display: flex;
 		flex-flow: row wrap;
 		gap: 1em;
-		align-items: center;
+		align-items: end;
 	}
 }
 
