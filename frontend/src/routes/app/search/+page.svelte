@@ -1,8 +1,30 @@
 <script lang="ts">
 import type { ResponseData, ResponseVariantByKey } from '#lib/api/client.js';
+import {
+	AppGlyphTagType,
+	ControllerSupportRating,
+	HWFeature,
+	isHWFeatureForFamily,
+	MixedInputSupportType,
+	SteamInputAPISupportType,
+	SteamInputCameraSupport,
+	SteamInputType
+} from '#lib/api/steaminputdbEnums.js';
+import IcoHaptics from '#lib/assets/icohaptics.svg?component';
+import RatingBronze from '#lib/assets/ratings/RatingBronze.svg?component';
+import RatingGold from '#lib/assets/ratings/RatingGold.svg?component';
+import RatingNoSupport from '#lib/assets/ratings/RatingNoSupport.svg?component';
+import RatingPlatinum from '#lib/assets/ratings/RatingPlatinum.svg?component';
+import RatingSilver from '#lib/assets/ratings/RatingSilver.svg?component';
+import RatingUnknown from '#lib/assets/ratings/RatingUnknown.svg?component';
 import SC2 from '#lib/assets/SC2_Googley.svg.svelte';
+import IcoSIAPI from '#lib/assets/steam_controller_type_svgs/siapi.svg?component';
+import IcoXbox from '#lib/assets/steam_controller_type_svgs/xbox.svg?component';
 import { intersectionObserver } from '#lib/attachments/intersectionObserver.svelte.js';
 import { tooltip } from '#lib/attachments/tooltip.svelte';
+import IcoDotsPer360 from '#lib/components/layout_preview/glyphs/cmnd_dots_per_360_calibration_spin.svg?component';
+import IcoTrigger from '#lib/components/layout_preview/glyphs/shared_trigger.svg?component';
+import { CONTROLLER_LIST } from '#lib/components/search/controllerlist.svelte.js';
 import Spinner from '#lib/components/Spinner.svelte';
 import { log } from '#lib/log.js';
 import { createHomeSchemaJsonLd } from '#lib/schema/home.js';
@@ -16,6 +38,18 @@ import Icon from '@iconify/svelte';
 import { onMount } from 'svelte';
 import { cubicIn, cubicInOut, cubicOut } from 'svelte/easing';
 import { fade, fly, slide } from 'svelte/transition';
+import IcoTouchpads from '~icons/fluent/cursor-hover-16-filled';
+import IcoRumble from '~icons/fluent/haptic-strong-16-filled';
+import IcoGyro from '~icons/game-icons/gyroscope';
+import IcoActionSets from '~icons/material-symbols/layers-rounded';
+import IconMDIChecked from '~icons/mdi/check-circle-outline';
+import IcoMdiCross from '~icons/mdi/close-circle-outline';
+import IconMdiGamepad from '~icons/mdi/controller';
+import IcoLightbar from '~icons/mdi/lightbulb-on';
+import IcoMdiDash from '~icons/mdi/minus-circle-outline';
+import IcoMdiSetRight from '~icons/mdi/set-right';
+import IcoSpeaker from '~icons/mdi/volume';
+import IcoAudioHaptics from '~icons/mdi/volume-vibrate';
 import { PAGE_SIZE } from '../../../lib/api/searchApps';
 import type { PageProps } from './$types';
 import AppSearchForm from './AppSearchForm.svelte';
@@ -260,19 +294,254 @@ afterNavigate(({ shallow, type }) => {
 											></enhanced:img>
 										</picture>
 									{/if}
-									<i>
-										{#if item.app_id}
-											<Icon icon="mdi:steam" width="1.2em" />
-										{:else}
-											<Icon icon="mdi:link-variant" width="1.2em" />
-										{/if}
-										{item?.name ?? item.app_id}
-									</i>
 								</svelte:boundary>
 							</div>
 							<div class="info">
 								<div>
 									<strong class="title">{item.name}</strong>
+									{#if item.steaminputdb_info?.glyphs}
+										{@const glyphs = item.steaminputdb_info.glyphs}
+										<div>
+											<strong>Glyphs:</strong>
+											<div>
+												{#each CONTROLLER_LIST.filter( (c) => glyphs.controllers?.some((g) => g.controller_type === c.type) ) as controller (controller.type)}
+													<controller.icon
+														style="width: 1.6em; height: 1.6em;"
+														{@attach tooltip({ content: controller.niceName })}
+													/>
+												{/each}
+											</div>
+											{#if glyphs.autodetect === true}
+												<span
+													><IconMDIChecked
+														style="width: 1.2em; height: 1.2em; color: green"
+													/> Autodetect</span
+												>
+											{:else if glyphs.autodetect === false}
+												<span
+													><IcoMdiCross
+														style="width: 1.2em; height: 1.2em; color: firebrick"
+													/> No Autodetect</span
+												>
+											{/if}
+											{#if glyphs.manual_select === true}
+												<span
+													><IconMDIChecked
+														style="width: 1.2em; height: 1.2em; color: green"
+													/> Manual Override / Lock</span
+												>
+											{:else if glyphs.manual_select === false}
+												<span
+													><IcoMdiCross
+														style="width: 1.2em; height: 1.2em; color: firebrick"
+													/> No Manual Override / Lock</span
+												>
+											{/if}
+										</div>
+									{/if}
+									{#if item.steaminputdb_info?.mixed_input && item.steaminputdb_info.mixed_input.type !== MixedInputSupportType.Unknown}
+										{@const mixedInput = item.steaminputdb_info.mixed_input}
+										<div>
+											<strong>Mixed Input:</strong>
+											{#if mixedInput.type === MixedInputSupportType.Unsupported}
+												<span
+													><IcoMdiCross
+														style="width: 1.2em; height: 1.2em; color: firebrick"
+													/> Unsupported</span
+												>
+											{:else if mixedInput.type === MixedInputSupportType.Supported}
+												<span
+													><IconMDIChecked
+														style="width: 1.2em; height: 1.2em; color: green"
+													/> Supported</span
+												>
+											{:else if mixedInput.type === MixedInputSupportType.WithMod}
+												<span
+													><IconMDIChecked
+														style="width: 1.2em; height: 1.2em; color: yellowgreen"
+													/> Requires Mod</span
+												>
+											{:else if mixedInput.type === MixedInputSupportType.Partial}
+												<span
+													><IcoMdiDash
+														style="width: 1.2em; height: 1.2em; color: orange"
+													/> Partial</span
+												>
+											{/if}
+											{#if mixedInput.type !== MixedInputSupportType.Unsupported}
+												{#if mixedInput.glyph_flicker === false}
+													<span
+														><IconMDIChecked
+															style="width: 1.2em; height: 1.2em; color: green"
+														/> Without Glyph Flicker</span
+													>
+												{:else if mixedInput.glyph_flicker === true}
+													<span
+														><IcoMdiCross
+															style="width: 1.2em; height: 1.2em; color: firebrick"
+														/> Glyph Flicker</span
+													>
+												{/if}
+											{/if}
+										</div>
+									{/if}
+									{#if item.steaminputdb_info?.steaminputapi_support}
+										{@const siapi = item.steaminputdb_info.steaminputapi_support}
+										{#if siapi.steam_input_type || siapi.support_tags?.length || siapi.glyphs?.length || siapi.camera_support}
+											<div>
+												<strong>Steam Input API:</strong>
+												{#if siapi.steam_input_type === SteamInputType.None}
+													<span
+														><IcoMdiCross style="width: 1.2em; height: 1.2em;" /> Steam
+														Input unaware</span
+													>
+												{:else if siapi.steam_input_type === SteamInputType.VirtualGamepad}
+													<span
+														><IcoMdiDash style="width: 1.2em; height: 1.2em;" /> Steam
+														Virtual Gamepad</span
+													>
+												{:else if siapi.steam_input_type === SteamInputType.NativeAPI}
+													<span
+														><IconMDIChecked
+															style="width: 1.2em; height: 1.2em; color: green"
+														/> Native Steam Input API</span
+													>
+												{:else if siapi.steam_input_type === SteamInputType.Required}
+													<span
+														><IconMDIChecked
+															style="width: 1.2em; height: 1.2em; color: orange"
+														/> Steam Input Required</span
+													>
+												{/if}
+												{#each siapi.support_tags ?? [] as tag (tag)}
+													{#if tag === SteamInputAPISupportType.InGameActions}
+														<span
+															class="feature"
+															style="background-color: turquoise;"
+															><IcoMdiSetRight
+																style="width: 1.2em; height: 1.2em;"
+															/> In-Game Actions</span
+														>
+													{:else if tag === SteamInputAPISupportType.ActionSets}
+														<span
+															class="feature"
+															style="background-color: yellowgreen;"
+															><IcoActionSets
+																style="width: 1.2em; height: 1.2em;"
+															/> Action Sets</span
+														>
+													{:else if tag === SteamInputAPISupportType.XInputActions}
+														<span
+															class="feature"
+															style="background-color: lightgreen;"
+															><IcoXbox style="width: 1.2em; height: 1.2em;" /> XInput
+															Style Actions</span
+														>
+													{:else if tag === SteamInputAPISupportType.Discontinued}
+														<span class="feature" style="background-color: red;"
+															><IcoMdiCross
+																style="width: 1.2em; height: 1.2em;"
+															/> Discontinued</span
+														>
+													{/if}
+												{/each}
+												{#each siapi.glyphs ?? [] as tag (tag)}
+													{#if tag === AppGlyphTagType.SteamInputAPIButtons}
+														<span
+															class="feature"
+															style="background-color: #00dfff;"
+															><IcoSIAPI style="width: 1.4em; height: 1.4em;" /> Steam
+															Input API Glyphs</span
+														>
+													{:else if tag === AppGlyphTagType.InGameButtons}
+														<span
+															class="feature"
+															style="background-color: #12ff12;"
+															><IconMdiGamepad
+																style="width: 1.2em; height: 1.2em;"
+															/> In-Game Glyphs</span
+														>
+													{:else if tag === AppGlyphTagType.SteamInputAPITexts}
+														<span class="feature" style="background-color: red;"
+															><IcoMdiDash
+																style="width: 1.2em; height: 1.2em;"
+															/> Steam Input API Button Text</span
+														>
+													{/if}
+												{/each}
+												{#if siapi.camera_support === SteamInputCameraSupport.None}
+													<span
+														><IcoMdiCross
+															style="width: 1.2em; height: 1.2em; color: red"
+														/> No SIAPI Camera Support</span
+													>
+												{:else if siapi.camera_support === SteamInputCameraSupport.Partial}
+													<span
+														><IcoMdiDash
+															style="width: 1.2em; height: 1.2em; color: orange"
+														/> Partial SIAPI Camera Support</span
+													>
+												{:else if siapi.camera_support === SteamInputCameraSupport.Full}
+													<span
+														><IconMDIChecked
+															style="width: 1.2em; height: 1.2em; color: green"
+														/> Full SIAPI Camera Support</span
+													>
+												{/if}
+												{#if siapi.camera_support && siapi.pixels_per_360}
+													<span
+														><IcoDotsPer360
+															style="width: 1.2em; height: 1.2em;"
+														/> <code>{siapi.pixels_per_360}</code> Pixels Per 360°</span
+													>
+												{/if}
+											</div>
+										{/if}
+									{/if}
+									{#if item.steaminputdb_info?.hw_features?.length}
+										{@const hwFeatures = item.steaminputdb_info.hw_features.filter((f) =>
+											isHWFeatureForFamily(f.controller_family, f.feature)
+										)}
+										{#if hwFeatures.length}
+											<div>
+												<strong>Hardware Features:</strong>
+												{#each Object.values(HWFeature).filter( (feature) => hwFeatures.some((f) => f.feature === feature) ) as feature (feature)}
+													{@render hwFeature(feature)}
+												{/each}
+											</div>
+										{/if}
+									{/if}
+								</div>
+								<div
+									class="rating"
+									{@attach tooltip({
+										snippet: controllerSupportRatingHelp,
+										snippetInDefaultBackground: true,
+										autoPlacement: true,
+										outDelay: 200,
+										arrow: true,
+										arrowFollowCursor: true
+									})}
+								>
+									{#if item.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Platinum}
+										<RatingPlatinum />
+										<span style="color: #afd5e0;">Platinum</span>
+									{:else if item.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Gold}
+										<RatingGold />
+										<span style="color: #d4a74f;">Gold</span>
+									{:else if item.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Silver}
+										<RatingSilver />
+										<span style="color: silver;">Silver</span>
+									{:else if item.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Bronze}
+										<RatingBronze />
+										<span style="color: #b1865b;">Bronze</span>
+									{:else if item.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Wood}
+										<RatingNoSupport style="color: firebrick;" />
+										<span>No controller support</span>
+									{:else}
+										<RatingUnknown />
+										<span>Not yet rated</span>
+									{/if}
 								</div>
 							</div>
 						</a>
@@ -303,6 +572,51 @@ afterNavigate(({ shallow, type }) => {
 		{/if}
 	</search>
 </main>
+
+{#snippet controllerSupportRatingHelp()}
+	<div
+		style="display: grid; place-items: center; max-width: 80svw; filter: drop-shadow(0 0 0.3rem rgba(0, 0, 0, 0.5));"
+	>
+		<p style="text-align: center; font-size: 1.2em; font-weight: bold; margin-bottom: 0.5em;">
+			Controller support rating
+		</p>
+		<p style="text-align: center;">
+			The controller support rating system is a work and progress and to be determined
+		</p>
+		<p style="text-align: center;">
+			Ratings will be based on a set of criteria including native controller support, SteamInputAPI,
+			glyphs, and mixed input support.
+		</p>
+	</div>
+{/snippet}
+
+{#snippet hwFeature(feature: number)}
+	<span class="feature">
+		{#if feature === HWFeature.MotionInputs}
+			<IcoGyro style="width: 1.4em; height: 1.4em;" /> Motion Inputs
+		{:else if feature === HWFeature.NativeGyroCamera}
+			<IcoDotsPer360 style="width: 1.2em; height: 1.2em;" /> Native gyro camera
+		{:else if feature === HWFeature.Rumble}
+			<IcoRumble style="width: 1.2em; height: 1.2em;" /> Rumble
+		{:else if feature === HWFeature.HDHaptics}
+			<IcoHaptics style="width: 1.2em; height: 1.2em;" /> HD Haptics
+		{:else if feature === HWFeature.Lightbar}
+			<IcoLightbar style="width: 1.2em; height: 1.2em;" /> Lightbar
+		{:else if feature === HWFeature.AdaptiveTriggersWired}
+			<IcoTrigger style="width: 1.2em; height: 1.2em;" /> Adaptive Triggers (Wired)
+		{:else if feature === HWFeature.AdaptiveTriggersWireless}
+			<IcoTrigger style="width: 1.2em; height: 1.2em;" /> Adaptive Triggers (Wireless)
+		{:else if feature === HWFeature.ImpulseTriggers}
+			<IcoTrigger style="width: 1.2em; height: 1.2em;" /> Impulse Triggers
+		{:else if feature === HWFeature.Touchpads}
+			<IcoTouchpads style="width: 1.2em; height: 1.2em;" /> Touchpads
+		{:else if feature === HWFeature.AudioHaptics}
+			<IcoAudioHaptics style="width: 1.2em; height: 1.2em;" /> Audio-based Haptics
+		{:else if feature === HWFeature.Speaker}
+			<IcoSpeaker style="width: 1.2em; height: 1.2em;" /> Speaker / Audio Output
+		{/if}
+	</span>
+{/snippet}
 
 <style lang="postcss">
 main {
@@ -501,20 +815,6 @@ a {
 	& picture {
 		isolation: isolate;
 		position: relative;
-		&::before {
-			content: '';
-			position: absolute;
-			inset: 0px;
-			mask: linear-gradient(
-				170deg,
-				rgb(255 255 255 / 0.9) 0%,
-				rgb(255 255 255 / 0.7) 25%,
-				transparent 50%
-			);
-			mask-type: alpha;
-			backdrop-filter: saturate(0.1) brightness(0.3);
-			z-index: 1;
-		}
 	}
 
 	display: grid;
@@ -523,20 +823,18 @@ a {
 		grid-row: 1;
 		grid-column: 1;
 	}
+}
 
-	& i {
-		font-size: 1em;
-		padding: 0.5em;
-		filter: drop-shadow(1px 1px 1px black) drop-shadow(0px 0px 4px rgb(0 0 0 / 0.25))
-			drop-shadow(0px 0px 2px black);
-		display: grid;
-		grid-auto-flow: column;
-		align-items: center;
-		justify-content: start;
-		height: fit-content;
-		gap: 0.25em;
-		font-weight: bold;
-	}
+.rating {
+	display: grid;
+	align-items: end;
+	align-self: center;
+	gap: 0.5em;
+	margin: 0 auto;
+	justify-self: center;
+	height: auto;
+	width: 12ch;
+	text-align: center;
 }
 
 .info {
@@ -560,35 +858,26 @@ a {
 		& > div {
 			display: flex;
 			flex-flow: row wrap;
-			gap: 0.5em;
+			column-gap: 1em;
+			row-gap: 0.5ch;
 			overflow: clip;
 			overflow-clip-margin: 1em;
-		}
-
-		& > :nth-child(2) {
-			display: flex;
-			flex-flow: row wrap;
 			align-items: center;
-			width: fit-content;
-			gap: 1em;
-			& > :first-child {
+			& > span {
+				align-items: center;
+				display: flex;
+				gap: 0.5ch;
+			}
+			& > div {
 				display: flex;
 				flex-flow: row wrap;
 				align-items: center;
+				gap: 0.5em;
+			}
+			& > strong {
 				color: var(--highlight-color);
-				gap: 0.25em;
-				font-weight: bold;
-				font-size: 1.1em;
+				margin-right: -0.5em;
 			}
-			& > :nth-child(2) {
-				opacity: 0.8;
-			}
-		}
-		& > :nth-child(3) {
-			white-space: nowrap;
-			text-overflow: ellipsis;
-			overflow: hidden;
-			max-width: 100%;
 		}
 
 		& > :last-child {
@@ -601,6 +890,22 @@ a {
 .loading {
 	align-self: baseline;
 	z-index: 1;
+}
+
+.feature {
+	display: flex;
+	align-items: center;
+	gap: 0.2ch;
+	padding: 0.25em 0.5em;
+	border-radius: var(--border-radius);
+	box-shadow: var(--card-shadow);
+	background: var(--card-background-noise);
+	font-size: 0.9em;
+	font-weight: bold;
+	white-space: nowrap;
+	& > :global(:first-child) {
+		margin-right: 0.5ch;
+	}
 }
 
 #back-to-top {
