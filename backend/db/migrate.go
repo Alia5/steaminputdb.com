@@ -11,6 +11,7 @@ import (
 )
 
 var tables = []any{
+	&models.ApiKey{},
 	&models.AppCreatorRole{},
 	&models.AppInfo{},
 	&models.AppControllerSupport{},
@@ -20,7 +21,6 @@ var tables = []any{
 	&models.AppCreatorToApp{},
 	&models.OfficialSteamInputConfig{},
 	&models.ModEvent{},
-
 	&models.SteamUser{},
 	&models.AppMixedInputInfo{},
 	&models.MixedInputModLinks{},
