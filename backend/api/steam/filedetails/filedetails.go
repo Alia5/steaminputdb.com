@@ -38,7 +38,7 @@ type ConfigDetailResponse struct {
 }
 
 type Request struct {
-	FileID            uint32 `query:"file_id" required:"true"`
+	FileID            uint32 `query:"file_id" required:"true" doc:"Steam workshop ID of the config"`
 	PlaytimeStatsDays uint32 `query:"playtime_stats,omitempty,omitzero" default:"30" doc:"Number of days for playtime statistics"` // days
 	Raw               bool   `query:"raw,omitempty" default:"false"`                                                               // if true, returns the raw steamapi.PublishedFileDetails instead of the processed ConfigResponseItem
 }

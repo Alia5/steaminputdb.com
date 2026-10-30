@@ -26,7 +26,7 @@ func RegisterRoutes(a huma.API, dal db.DAL) {
 			Tags:    []string{"search", "games", "controller support"},
 			Summary: "Search Steam games",
 			Description: `Search for games that are available on Steam  
-Supports filtering by controller support info
+Supports filtering by SteamInputDB controller support info
 
 Without ` + "`steaminputdb_info`" + `-filters, requests bypass SteamInputDBs own database and pagination is disabled.
 			`,
