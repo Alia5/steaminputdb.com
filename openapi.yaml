@@ -4119,7 +4119,7 @@ paths:
   /v1/userreport/user/{steam_id}:
     get:
       description: |
-        List user reports submitted by a Steam user
+        List reports submitted by a Steam user
 
         Listing not yet approved reports is restricted to the same logged in user or moderators
       parameters:
@@ -4204,7 +4204,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorModel"
           description: Internal Server Error
-      summary: List user reports of a user
+      summary: List reports of a user
       tags:
         - userreport
         - user

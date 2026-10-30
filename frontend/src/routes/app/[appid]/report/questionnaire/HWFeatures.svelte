@@ -18,6 +18,7 @@ import IcoSteam from '~icons/mdi/steam';
 import IcoSpeaker from '~icons/mdi/volume';
 import IcoAudioHaptics from '~icons/mdi/volume-vibrate';
 
+import type { ResponseData, ResponseVariantByKey } from '#lib/api/client';
 import type { components } from '#lib/api/openapi.js';
 import { HWFeature, HWFeatureControllerType, HWFeaturesForFamily } from '#lib/api/steaminputdbEnums.js';
 import { tooltip } from '#lib/attachments/tooltip.svelte';
@@ -28,12 +29,13 @@ import IcoEye from '~icons/mdi/eye';
 import IcoPencil from '~icons/mdi/pencil';
 
 let {
-	questionnaireData = $bindable()
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	appInfo,
+	userReportHWFeatures = $bindable()
 }: {
-	questionnaireData: Exclude<Required<components['schemas']['AppItem']['steaminputdb_info']>, undefined>; // TODO: type
+	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
+	userReportHWFeatures: NonNullable<components['schemas']['UserReport']['hw_features']>;
 } = $props();
-
-// TODO: types, but whatever
 
 // TODO: once cross step data is available: show families of the controllers ticked in the General step first,
 // pack all other families into a details/summary block ("show others") with slide transition
@@ -44,7 +46,6 @@ type HWFeatureName = keyof typeof HWFeature;
 type HWFeatureData = {
 	features: Record<HWFamily, Partial<Record<HWFeatureName, boolean | undefined>>>;
 	feature_notes: Record<HWFamily, Partial<Record<HWFeatureName, string | undefined>>>;
-	notes?: string;
 };
 
 let hwFeatureData = $state<HWFeatureData>({
@@ -55,6 +56,19 @@ let hwFeatureData = $state<HWFeatureData>({
 let notesPreview = $state(false);
 
 let currentState = $state<HWFamily | 'notes'>('Common');
+
+$effect(() => {
+	userReportHWFeatures.features = (Object.keys(hwFeatureData.features) as HWFamily[]).flatMap((family) => {
+		return (Object.keys(hwFeatureData.features[family]) as HWFeatureName[])
+			.filter((feature) => hwFeatureData.features[family][feature] !== undefined)
+			.map((feature) => ({
+				feature: HWFeature[feature],
+				controller_family: HWFeatureControllerType[family],
+				selected: hwFeatureData.features[family][feature] as boolean,
+				notes: hwFeatureData.feature_notes[family][feature]
+			}));
+	});
+});
 </script>
 
 <section id="hw-features" class="card glass" transition:slide|global={{ duration: 196, easing: cubicInOut }}>
@@ -154,7 +168,7 @@ let currentState = $state<HWFamily | 'notes'>('Common');
 					placeholder="Extra information related to Hardware Features..."
 					style="width: 0; min-width: 100%; resize: vertical;"
 					onfocus={() => (currentState = 'notes')}
-					bind:value={hwFeatureData.notes}></textarea>
+					bind:value={userReportHWFeatures.notes}></textarea>
 				<button
 					class="edit-info-button"
 					type="button"
@@ -166,10 +180,10 @@ let currentState = $state<HWFamily | 'notes'>('Common');
 				</button>
 			{:else}
 				<div class="mdcontainer" style="padding: 0 1em;">
-					{#if !hwFeatureData.notes}
+					{#if !userReportHWFeatures.notes}
 						<span class="muted"> Nothing entered...</span>
 					{:else}
-						<Markdown content={hwFeatureData.notes ?? ''} />
+						<Markdown content={userReportHWFeatures.notes ?? ''} />
 					{/if}
 				</div>
 				<button class="edit-info-button" type="button" onclick={() => (notesPreview = false)}>

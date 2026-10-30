@@ -6,6 +6,7 @@ import IconMDIChecked from '~icons/mdi/check-circle-outline';
 import IcoMdiCross from '~icons/mdi/close-circle-outline';
 import IconMdiGamepadCircle from '~icons/mdi/gamepad-circle';
 
+import type { ResponseData, ResponseVariantByKey } from '#lib/api/client';
 import type { components } from '#lib/api/openapi.js';
 import Markdown from '#lib/components/markdown/markdown.svelte';
 import { cubicInOut } from 'svelte/easing';
@@ -16,18 +17,16 @@ import IcoPencil from '~icons/mdi/pencil';
 import IcoGenericGlpyh from '~icons/mynaui/one-circle';
 
 let {
-	questionnaireData = $bindable()
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	appInfo,
+	userReportGlyphs = $bindable()
 }: {
-	questionnaireData: Exclude<Required<components['schemas']['AppItem']['steaminputdb_info']>, undefined>; // TODO: type
+	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
+	userReportGlyphs: NonNullable<components['schemas']['UserReport']['glyphs']>;
 } = $props();
-
-// TODO: types, but whatever
 
 type GlyphData = {
 	controllers: GlyphSupportControllers & GlyphNotes;
-	autodetect?: boolean | undefined;
-	manual_override?: boolean | undefined;
-	notes?: string;
 };
 
 type GlyphSupportControllers = {
@@ -70,6 +69,16 @@ let anySpecificGlyphSelected = $derived(
 );
 
 let currentState = $state('what-controllers');
+
+$effect(() => {
+	userReportGlyphs.controllers = Object.entries(glyphData.controllers)
+		.filter(([k, v]) => !k.endsWith('_notes') && v !== undefined)
+		.map(([k, v]) => ({
+			controller_type: k as keyof GlyphSupportControllers,
+			selected: v as boolean,
+			notes: glyphData.controllers[`${k}_notes` as keyof GlyphNotes]
+		}));
+});
 </script>
 
 <section id="glyphs" class="card glass" transition:slide|global={{ duration: 196, easing: cubicInOut }}>
@@ -143,8 +152,8 @@ let currentState = $state('what-controllers');
 					if (target.type !== 'radio') {
 						return;
 					}
-					if (`${glyphData.autodetect}` === target.value) {
-						glyphData.autodetect = undefined;
+					if (`${userReportGlyphs.autodetect}` === target.value) {
+						userReportGlyphs.autodetect = undefined;
 					}
 					currentState = 'autodetect';
 				}}
@@ -156,8 +165,8 @@ let currentState = $state('what-controllers');
 					if (target.type !== 'radio' || e.key !== ' ') {
 						return;
 					}
-					if (`${glyphData.autodetect}` === target.value) {
-						glyphData.autodetect = undefined;
+					if (`${userReportGlyphs.autodetect}` === target.value) {
+						userReportGlyphs.autodetect = undefined;
 						e.preventDefault();
 					}
 				}}
@@ -168,7 +177,7 @@ let currentState = $state('what-controllers');
 						id="glyph-autodetect-yes"
 						name="glyph-autodetect-yes"
 						value={true}
-						bind:group={glyphData.autodetect}
+						bind:group={userReportGlyphs.autodetect}
 					/>
 					<IconMDIChecked
 						style="width: 1.2em; height: 1.2em; color: green; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
@@ -181,7 +190,7 @@ let currentState = $state('what-controllers');
 						id="glyph-autodetect-no"
 						name="glyph-autodetect-no"
 						value={false}
-						bind:group={glyphData.autodetect}
+						bind:group={userReportGlyphs.autodetect}
 					/>
 					<IcoMdiCross
 						style="width: 1.2em; height: 1.2em; color: firebrick; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
@@ -208,8 +217,8 @@ let currentState = $state('what-controllers');
 					if (target.type !== 'radio') {
 						return;
 					}
-					if (`${glyphData.manual_override}` === target.value) {
-						glyphData.manual_override = undefined;
+					if (`${userReportGlyphs.manual_select}` === target.value) {
+						userReportGlyphs.manual_select = undefined;
 					}
 					currentState = 'manualselect';
 				}}
@@ -221,8 +230,8 @@ let currentState = $state('what-controllers');
 					if (target.type !== 'radio' || e.key !== ' ') {
 						return;
 					}
-					if (`${glyphData.manual_override}` === target.value) {
-						glyphData.manual_override = undefined;
+					if (`${userReportGlyphs.manual_select}` === target.value) {
+						userReportGlyphs.manual_select = undefined;
 						e.preventDefault();
 					}
 				}}
@@ -233,7 +242,7 @@ let currentState = $state('what-controllers');
 						id="glyph-manual-yes"
 						name="glyph-manual-yes"
 						value={true}
-						bind:group={glyphData.manual_override}
+						bind:group={userReportGlyphs.manual_select}
 					/>
 					<IconMDIChecked
 						style="width: 1.2em; height: 1.2em; color: green; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
@@ -246,7 +255,7 @@ let currentState = $state('what-controllers');
 						id="glyph-manual-no"
 						name="glyph-manual-no"
 						value={false}
-						bind:group={glyphData.manual_override}
+						bind:group={userReportGlyphs.manual_select}
 					/>
 					<IcoMdiCross
 						style="width: 1.2em; height: 1.2em; color: firebrick; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
@@ -273,7 +282,7 @@ let currentState = $state('what-controllers');
 					placeholder="Extra information related to Glyphs..."
 					style="width: 0; min-width: 100%; resize: vertical;"
 					onfocus={() => (currentState = 'notes')}
-					bind:value={glyphData.notes}></textarea>
+					bind:value={userReportGlyphs.notes}></textarea>
 				<button
 					type="button"
 					onclick={() => {
@@ -284,10 +293,10 @@ let currentState = $state('what-controllers');
 				</button>
 			{:else}
 				<div class="mdcontainer" style="padding: 0 1em;">
-					{#if !glyphData.notes}
+					{#if !userReportGlyphs.notes}
 						<span class="muted"> Nothing entered...</span>
 					{:else}
-						<Markdown content={glyphData.notes ?? ''} />
+						<Markdown content={userReportGlyphs.notes ?? ''} />
 					{/if}
 				</div>
 				<button type="button" onclick={() => (notesPreview = false)}>

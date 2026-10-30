@@ -8,8 +8,9 @@ import IcoMdiDash from '~icons/mdi/minus-circle-outline';
 import IcoPlus from '~icons/mdi/plus';
 import IcoTrash from '~icons/mdi/trash-can-outline';
 
+import type { ResponseData, ResponseVariantByKey } from '#lib/api/client';
 import type { components } from '#lib/api/openapi.js';
-import { MixedInputSupportType, type MixedInputSupportTypeValue } from '#lib/api/steaminputdbEnums.js';
+import { MixedInputSupportType } from '#lib/api/steaminputdbEnums.js';
 import Markdown from '#lib/components/markdown/markdown.svelte';
 import { toast } from '#lib/toaster/toaster.svelte';
 import { cubicInOut } from 'svelte/easing';
@@ -19,23 +20,15 @@ import IcoPencil from '~icons/mdi/pencil';
 import { getModHostNameNice, getModUrlName } from '../../modsUrlNames';
 
 let {
-	questionnaireData = $bindable()
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	appInfo,
+	userReportMixedInput = $bindable(),
+	controllerSupportMods = $bindable()
 }: {
-	questionnaireData: Exclude<Required<components['schemas']['AppItem']['steaminputdb_info']>, undefined>; // TODO: type
+	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
+	userReportMixedInput: NonNullable<components['schemas']['UserReport']['mixed_input']>;
+	controllerSupportMods: NonNullable<components['schemas']['UserReport']['controller_support_mods']>;
 } = $props();
-
-// TODO: types, but whatever
-
-type MixedInputData = {
-	type?: MixedInputSupportTypeValue | undefined;
-	mods: { url: string; name?: string }[];
-	glyph_flicker?: boolean | undefined;
-	notes?: string;
-};
-
-let mixedInputData = $state<MixedInputData>({
-	mods: []
-});
 
 let notesPreview = $state(false);
 
@@ -124,8 +117,8 @@ let currentState = $state('playable');
 			if (target.type !== 'radio') {
 				return;
 			}
-			if (`${mixedInputData.type}` === target.value) {
-				mixedInputData.type = undefined;
+			if (`${userReportMixedInput.type}` === target.value) {
+				userReportMixedInput.type = undefined;
 			}
 			currentState = 'playable';
 		}}
@@ -137,8 +130,8 @@ let currentState = $state('playable');
 			if (target.type !== 'radio' || e.key !== ' ') {
 				return;
 			}
-			if (`${mixedInputData.type}` === target.value) {
-				mixedInputData.type = undefined;
+			if (`${userReportMixedInput.type}` === target.value) {
+				userReportMixedInput.type = undefined;
 				e.preventDefault();
 			}
 		}}
@@ -149,7 +142,7 @@ let currentState = $state('playable');
 				id="mixed-input-type-supported"
 				name="mixed-input-type-supported"
 				value={MixedInputSupportType.Supported}
-				bind:group={mixedInputData.type}
+				bind:group={userReportMixedInput.type}
 			/>
 			<IconMDIChecked
 				style="width: 1.2em; height: 1.2em; color: green; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
@@ -162,18 +155,18 @@ let currentState = $state('playable');
 				id="mixed-input-type-requires-mod"
 				name="mixed-input-type-requires-mod"
 				value={MixedInputSupportType.WithMod}
-				bind:group={mixedInputData.type}
+				bind:group={userReportMixedInput.type}
 			/>
 			<IconMDIChecked
 				style="width: 1.2em; height: 1.2em; color: yellowgreen; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
 			/>
 			<span>Only with a mod</span>
 		</label>
-		{#if mixedInputData.type === MixedInputSupportType.WithMod}
+		{#if userReportMixedInput.type === MixedInputSupportType.WithMod}
 			<div class="follow-up mod-link-list" transition:slide={{ duration: 196, easing: cubicInOut }}>
 				<p class="muted">Which mod(s)?</p>
 				<ul>
-					{#each mixedInputData.mods as mod, idx (idx)}
+					{#each controllerSupportMods as mod, idx (idx)}
 						<li class="row">
 							<!-- eslint-disable-next-line -->
 						<a href={mod.url} target="_blank" rel="noopener noreferrer">
@@ -185,7 +178,7 @@ let currentState = $state('playable');
 								type="button"
 								style="padding: 0.75em;"
 								onclick={() => {
-									mixedInputData.mods.splice(idx, 1);
+									controllerSupportMods.splice(idx, 1);
 								}}
 							>
 								<IcoTrash style="width: 1.2em; height: 1.2em;" />
@@ -222,7 +215,7 @@ let currentState = $state('playable');
 								});
 								return;
 							}
-							mixedInputData.mods.push({
+							controllerSupportMods.push({
 								url,
 								name: nameInput.value.trim()
 							});
@@ -241,7 +234,7 @@ let currentState = $state('playable');
 				id="mixed-input-type-partial"
 				name="mixed-input-type-partial"
 				value={MixedInputSupportType.Partial}
-				bind:group={mixedInputData.type}
+				bind:group={userReportMixedInput.type}
 			/>
 			<IcoMdiDash
 				style="width: 1.2em; height: 1.2em; color: orange; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
@@ -254,7 +247,7 @@ let currentState = $state('playable');
 				id="mixed-input-type-unsupported"
 				name="mixed-input-type-unsupported"
 				value={MixedInputSupportType.Unsupported}
-				bind:group={mixedInputData.type}
+				bind:group={userReportMixedInput.type}
 			/>
 			<IcoMdiCross
 				style="width: 1.2em; height: 1.2em; color: firebrick; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
@@ -262,7 +255,7 @@ let currentState = $state('playable');
 			<span>No, not playable without major problems</span>
 		</label>
 	</fieldset>
-	{#if mixedInputData.type !== undefined && mixedInputData.type !== MixedInputSupportType.Unsupported}
+	{#if userReportMixedInput.type !== undefined && userReportMixedInput.type !== MixedInputSupportType.Unsupported}
 		<div transition:slide={{ duration: 196, easing: cubicInOut }}>
 			<h4 id="glyph-flicker" class={currentState === 'glyph-flicker' ? 'active-header' : ''}>
 				Do the glyphs flicker between controller and keyboard / mouse while doing that?
@@ -283,8 +276,8 @@ let currentState = $state('playable');
 					if (target.type !== 'radio') {
 						return;
 					}
-					if (`${mixedInputData.glyph_flicker}` === target.value) {
-						mixedInputData.glyph_flicker = undefined;
+					if (`${userReportMixedInput.glyph_flicker}` === target.value) {
+						userReportMixedInput.glyph_flicker = undefined;
 					}
 					currentState = 'glyph-flicker';
 				}}
@@ -296,8 +289,8 @@ let currentState = $state('playable');
 					if (target.type !== 'radio' || e.key !== ' ') {
 						return;
 					}
-					if (`${mixedInputData.glyph_flicker}` === target.value) {
-						mixedInputData.glyph_flicker = undefined;
+					if (`${userReportMixedInput.glyph_flicker}` === target.value) {
+						userReportMixedInput.glyph_flicker = undefined;
 						e.preventDefault();
 					}
 				}}
@@ -308,7 +301,7 @@ let currentState = $state('playable');
 						id="mixed-input-glyph-flicker-no"
 						name="mixed-input-glyph-flicker-no"
 						value={false}
-						bind:group={mixedInputData.glyph_flicker}
+						bind:group={userReportMixedInput.glyph_flicker}
 					/>
 					<IconMDIChecked
 						style="width: 1.2em; height: 1.2em; color: green; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
@@ -321,7 +314,7 @@ let currentState = $state('playable');
 						id="mixed-input-glyph-flicker-yes"
 						name="mixed-input-glyph-flicker-yes"
 						value={true}
-						bind:group={mixedInputData.glyph_flicker}
+						bind:group={userReportMixedInput.glyph_flicker}
 					/>
 					<IcoMdiCross
 						style="width: 1.2em; height: 1.2em; color: firebrick; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
@@ -348,7 +341,7 @@ let currentState = $state('playable');
 					placeholder="Extra information related to Mixed Input..."
 					style="width: 0; min-width: 100%; resize: vertical;"
 					onfocus={() => (currentState = 'notes')}
-					bind:value={mixedInputData.notes}></textarea>
+					bind:value={userReportMixedInput.notes}></textarea>
 				<button
 					class="edit-info-button"
 					type="button"
@@ -360,10 +353,10 @@ let currentState = $state('playable');
 				</button>
 			{:else}
 				<div class="mdcontainer" style="padding: 0 1em;">
-					{#if !mixedInputData.notes}
+					{#if !userReportMixedInput.notes}
 						<span class="muted"> Nothing entered...</span>
 					{:else}
-						<Markdown content={mixedInputData.notes ?? ''} />
+						<Markdown content={userReportMixedInput.notes ?? ''} />
 					{/if}
 				</div>
 				<button class="edit-info-button" type="button" onclick={() => (notesPreview = false)}>

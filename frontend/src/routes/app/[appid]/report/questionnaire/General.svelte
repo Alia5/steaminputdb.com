@@ -1,4 +1,5 @@
 <script lang="ts">
+import type { ResponseData, ResponseVariantByKey } from '#lib/api/client';
 import type { components } from '#lib/api/openapi.js';
 import { CONTROLLER_LIST } from '#lib/components/search/controllerlist.svelte';
 import { cubicInOut } from 'svelte/easing';
@@ -10,12 +11,13 @@ import IcoWindows from '~icons/mdi/microsoft-windows';
 import IcoMdiDash from '~icons/mdi/minus-circle-outline';
 
 let {
-	questionnaireData = $bindable()
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	appInfo,
+	userReportGeneral = $bindable()
 }: {
-	questionnaireData: Exclude<Required<components['schemas']['AppItem']['steaminputdb_info']>, undefined>; // TODO: type
+	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
+	userReportGeneral: components['schemas']['UserReport']['general'];
 } = $props();
-
-// TODO: types, but whatever
 
 type ReportControllers = {
 	controller_xboxone?: boolean | undefined;
@@ -29,21 +31,14 @@ type ReportControllers = {
 	controller_generic?: boolean | undefined;
 };
 
-type GeneralData = {
-	controllers: ReportControllers;
-	generic_controller_name?: string;
-	os?: 'linux' | 'windows' | undefined;
-	remapper?: boolean | undefined;
-	remapper_name?: string;
-	custom_firmware_dongle?: boolean | undefined;
-	custom_firmware_dongle_name?: string;
-};
-
-let generalData = $state<GeneralData>({
-	controllers: {}
-});
-
+let controllers = $state<ReportControllers>({});
 let currentState = $state('controllers');
+
+$effect(() => {
+	userReportGeneral.used_controllers = Object.entries(controllers)
+		.filter(([, v]) => v)
+		.map(([k]) => k) as (keyof ReportControllers)[];
+});
 </script>
 
 <section id="general" class="card glass" transition:slide|global={{ duration: 196, easing: cubicInOut }}>
@@ -82,12 +77,12 @@ let currentState = $state('controllers');
 			{@render controllerSelect(controller.type, controller.niceName)}
 		{/each}
 		<!-- eslint-enable prettier/prettier -->
-		{#if generalData.controllers.controller_generic}
+		{#if controllers.controller_generic}
 			<input
 				transition:slide={{ duration: 196, easing: cubicInOut }}
 				type="text"
 				placeholder="Which controller(s)?"
-				bind:value={generalData.generic_controller_name}
+				bind:value={userReportGeneral.unlisted_controller_name}
 			/>
 		{/if}
 	</fieldset>
@@ -111,8 +106,8 @@ let currentState = $state('controllers');
 			if (target.type !== 'radio') {
 				return;
 			}
-			if (generalData.os === target.value) {
-				generalData.os = undefined;
+			if (userReportGeneral.operating_system === target.value) {
+				userReportGeneral.operating_system = undefined;
 			}
 			currentState = 'os';
 		}}
@@ -124,8 +119,8 @@ let currentState = $state('controllers');
 			if (target.type !== 'radio' || e.key !== ' ') {
 				return;
 			}
-			if (generalData.os === target.value) {
-				generalData.os = undefined;
+			if (userReportGeneral.operating_system === target.value) {
+				userReportGeneral.operating_system = undefined;
 				e.preventDefault();
 			}
 		}}
@@ -136,7 +131,7 @@ let currentState = $state('controllers');
 				id="general-os-windows"
 				name="general-os-windows"
 				value="windows"
-				bind:group={generalData.os}
+				bind:group={userReportGeneral.operating_system}
 			/>
 			<IcoWindows
 				style="width: 1.2em; height: 1.2em; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
@@ -149,7 +144,7 @@ let currentState = $state('controllers');
 				id="general-os-linux"
 				name="general-os-linux"
 				value="linux"
-				bind:group={generalData.os}
+				bind:group={userReportGeneral.operating_system}
 			/>
 			<IcoLinux
 				style="width: 1.2em; height: 1.2em; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
@@ -177,12 +172,12 @@ let currentState = $state('controllers');
 			if (target.type !== 'radio') {
 				return;
 			}
-			const deselect = `${generalData.remapper}` === target.value;
+			const deselect = `${userReportGeneral.remapper_used}` === target.value;
 			if (deselect) {
-				generalData.remapper = undefined;
+				userReportGeneral.remapper_used = undefined;
 			}
 			if (deselect || target.value !== 'true') {
-				generalData.remapper_name = undefined;
+				userReportGeneral.remapper_name = undefined;
 			}
 			currentState = 'remapper';
 		}}
@@ -194,9 +189,9 @@ let currentState = $state('controllers');
 			if (target.type !== 'radio' || e.key !== ' ') {
 				return;
 			}
-			if (`${generalData.remapper}` === target.value) {
-				generalData.remapper = undefined;
-				generalData.remapper_name = undefined;
+			if (`${userReportGeneral.remapper_used}` === target.value) {
+				userReportGeneral.remapper_used = undefined;
+				userReportGeneral.remapper_name = undefined;
 				e.preventDefault();
 			}
 		}}
@@ -207,7 +202,7 @@ let currentState = $state('controllers');
 				id="general-remapper-no"
 				name="general-remapper-no"
 				value={false}
-				bind:group={generalData.remapper}
+				bind:group={userReportGeneral.remapper_used}
 			/>
 			<IconMDIChecked
 				style="width: 1.2em; height: 1.2em; color: green; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
@@ -220,19 +215,19 @@ let currentState = $state('controllers');
 				id="general-remapper-yes"
 				name="general-remapper-yes"
 				value={true}
-				bind:group={generalData.remapper}
+				bind:group={userReportGeneral.remapper_used}
 			/>
 			<IcoMdiDash
 				style="width: 1.2em; height: 1.2em; color: orange; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
 			/>
 			<span>Yes</span>
 		</label>
-		{#if generalData.remapper}
+		{#if userReportGeneral.remapper_used}
 			<input
 				transition:slide={{ duration: 196, easing: cubicInOut }}
 				type="text"
 				placeholder="Which remapper(s)?"
-				bind:value={generalData.remapper_name}
+				bind:value={userReportGeneral.remapper_name}
 			/>
 		{/if}
 	</fieldset>
@@ -261,12 +256,12 @@ let currentState = $state('controllers');
 			if (target.type !== 'radio') {
 				return;
 			}
-			const deselect = `${generalData.custom_firmware_dongle}` === target.value;
+			const deselect = `${userReportGeneral.custom_firmware_dongle_used}` === target.value;
 			if (deselect) {
-				generalData.custom_firmware_dongle = undefined;
+				userReportGeneral.custom_firmware_dongle_used = undefined;
 			}
 			if (deselect || target.value !== 'true') {
-				generalData.custom_firmware_dongle_name = undefined;
+				userReportGeneral.custom_firmware_dongle_name = undefined;
 			}
 			currentState = 'custom-firmware-dongle';
 		}}
@@ -278,9 +273,9 @@ let currentState = $state('controllers');
 			if (target.type !== 'radio' || e.key !== ' ') {
 				return;
 			}
-			if (`${generalData.custom_firmware_dongle}` === target.value) {
-				generalData.custom_firmware_dongle = undefined;
-				generalData.custom_firmware_dongle_name = undefined;
+			if (`${userReportGeneral.custom_firmware_dongle_used}` === target.value) {
+				userReportGeneral.custom_firmware_dongle_used = undefined;
+				userReportGeneral.custom_firmware_dongle_name = undefined;
 				e.preventDefault();
 			}
 		}}
@@ -291,7 +286,7 @@ let currentState = $state('controllers');
 				id="general-custom-firmware-dongle-no"
 				name="general-custom-firmware-dongle-no"
 				value={false}
-				bind:group={generalData.custom_firmware_dongle}
+				bind:group={userReportGeneral.custom_firmware_dongle_used}
 			/>
 			<IconMDIChecked
 				style="width: 1.2em; height: 1.2em; color: green; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
@@ -304,19 +299,19 @@ let currentState = $state('controllers');
 				id="general-custom-firmware-dongle-yes"
 				name="general-custom-firmware-dongle-yes"
 				value={true}
-				bind:group={generalData.custom_firmware_dongle}
+				bind:group={userReportGeneral.custom_firmware_dongle_used}
 			/>
 			<IcoMdiDash
 				style="width: 1.2em; height: 1.2em; color: orange; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
 			/>
 			<span>Yes</span>
 		</label>
-		{#if generalData.custom_firmware_dongle}
+		{#if userReportGeneral.custom_firmware_dongle_used}
 			<input
 				transition:slide={{ duration: 196, easing: cubicInOut }}
 				type="text"
 				placeholder="Which firmware / dongle?"
-				bind:value={generalData.custom_firmware_dongle_name}
+				bind:value={userReportGeneral.custom_firmware_dongle_name}
 			/>
 		{/if}
 	</fieldset>
@@ -331,7 +326,7 @@ let currentState = $state('controllers');
 				type="checkbox"
 				id={`general-controller-${type}`}
 				name={`general-controller-${type}`}
-				bind:checked={generalData.controllers[type]}
+				bind:checked={controllers[type]}
 			/>
 			<controller.icon style="width: 1.6em; height: 1.6em;" />
 			<span>

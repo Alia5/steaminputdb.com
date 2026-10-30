@@ -4,11 +4,13 @@ import IconMDIChecked from '~icons/mdi/check-circle-outline';
 import IcoMdiCross from '~icons/mdi/close-circle-outline';
 import IcoMdiDash from '~icons/mdi/minus-circle-outline';
 
+import type { ResponseData, ResponseVariantByKey } from '#lib/api/client';
 import type { components } from '#lib/api/openapi.js';
 import {
 	AppGlyphTagType,
+	SteamInputAPISupportType,
 	SteamInputCameraSupport,
-	type SteamInputCameraSupportValue
+	SteamInputType
 } from '#lib/api/steaminputdbEnums.js';
 import { tooltip } from '#lib/attachments/tooltip.svelte';
 import Markdown from '#lib/components/markdown/markdown.svelte';
@@ -20,12 +22,13 @@ import IcoEye from '~icons/mdi/eye';
 import IcoPencil from '~icons/mdi/pencil';
 
 let {
-	questionnaireData = $bindable()
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	appInfo,
+	userReportSIAPI = $bindable()
 }: {
-	questionnaireData: Exclude<Required<components['schemas']['AppItem']['steaminputdb_info']>, undefined>; // TODO: type
+	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
+	userReportSIAPI: NonNullable<components['schemas']['UserReport']['steaminputapi_support']>;
 } = $props();
-
-// TODO: types, but whatever
 
 type SteamInputAPIData = {
 	game_actions?: boolean | undefined;
@@ -33,10 +36,7 @@ type SteamInputAPIData = {
 	set_by_developer?: boolean | undefined;
 	requires_steam_input?: boolean | undefined;
 	action_sets?: boolean | undefined;
-	camera_support?: SteamInputCameraSupportValue | undefined;
-	pixels_per_360?: string;
 	glyphs: Partial<Record<keyof typeof AppGlyphTagType, boolean | undefined>>;
-	notes?: string;
 };
 
 let steamInputAPIData = $state<SteamInputAPIData>({
@@ -46,6 +46,76 @@ let steamInputAPIData = $state<SteamInputAPIData>({
 let notesPreview = $state(false);
 
 let currentState = $state('game-actions');
+
+$effect(() => {
+	userReportSIAPI.type = undefined;
+	if (steamInputAPIData.game_actions) {
+		userReportSIAPI.type = SteamInputType.NativeAPI;
+	}
+	if (steamInputAPIData.game_actions && steamInputAPIData.requires_steam_input) {
+		userReportSIAPI.type = SteamInputType.Required;
+	}
+	if (steamInputAPIData.game_actions === false && steamInputAPIData.set_by_developer === true) {
+		userReportSIAPI.type = SteamInputType.VirtualGamepad;
+	}
+	if (steamInputAPIData.game_actions === false && steamInputAPIData.set_by_developer === false) {
+		userReportSIAPI.type = SteamInputType.None;
+	}
+
+	userReportSIAPI.tags = [];
+	if (steamInputAPIData.game_actions && steamInputAPIData.xinput_style_actions === true) {
+		userReportSIAPI.tags.push({
+			tag: SteamInputAPISupportType.XInputActions,
+			selected: true
+		});
+		userReportSIAPI.tags.push({
+			tag: SteamInputAPISupportType.InGameActions,
+			selected: false
+		});
+	}
+	if (steamInputAPIData.game_actions && steamInputAPIData.xinput_style_actions === false) {
+		userReportSIAPI.tags.push({
+			tag: SteamInputAPISupportType.XInputActions,
+			selected: false
+		});
+		userReportSIAPI.tags.push({
+			tag: SteamInputAPISupportType.InGameActions,
+			selected: true
+		});
+	}
+	if (steamInputAPIData.game_actions && steamInputAPIData.action_sets === true) {
+		userReportSIAPI.tags.push({
+			tag: SteamInputAPISupportType.ActionSets,
+			selected: true
+		});
+	}
+	if (steamInputAPIData.game_actions && steamInputAPIData.action_sets === false) {
+		userReportSIAPI.tags.push({
+			tag: SteamInputAPISupportType.ActionSets,
+			selected: false
+		});
+	}
+
+	userReportSIAPI.glyphs = [];
+	if (steamInputAPIData.glyphs.SteamInputAPIButtons !== undefined) {
+		userReportSIAPI.glyphs.push({
+			type: AppGlyphTagType.SteamInputAPIButtons,
+			selected: steamInputAPIData.glyphs.SteamInputAPIButtons
+		});
+	}
+	if (steamInputAPIData.glyphs.InGameButtons !== undefined) {
+		userReportSIAPI.glyphs.push({
+			type: AppGlyphTagType.InGameButtons,
+			selected: steamInputAPIData.glyphs.InGameButtons
+		});
+	}
+	if (steamInputAPIData.glyphs.SteamInputAPITexts !== undefined) {
+		userReportSIAPI.glyphs.push({
+			type: AppGlyphTagType.SteamInputAPITexts,
+			selected: steamInputAPIData.glyphs.SteamInputAPITexts
+		});
+	}
+});
 </script>
 
 <section
@@ -506,8 +576,8 @@ let currentState = $state('game-actions');
 					if (target.type !== 'radio') {
 						return;
 					}
-					if (`${steamInputAPIData.camera_support}` === target.value) {
-						steamInputAPIData.camera_support = undefined;
+					if (`${userReportSIAPI.camera_support_type}` === target.value) {
+						userReportSIAPI.camera_support_type = undefined;
 					}
 					currentState = 'camera-support';
 				}}
@@ -519,8 +589,8 @@ let currentState = $state('game-actions');
 					if (target.type !== 'radio' || e.key !== ' ') {
 						return;
 					}
-					if (`${steamInputAPIData.camera_support}` === target.value) {
-						steamInputAPIData.camera_support = undefined;
+					if (`${userReportSIAPI.camera_support_type}` === target.value) {
+						userReportSIAPI.camera_support_type = undefined;
 						e.preventDefault();
 					}
 				}}
@@ -531,7 +601,7 @@ let currentState = $state('game-actions');
 						id="siapi-camera-support-full"
 						name="siapi-camera-support-full"
 						value={SteamInputCameraSupport.Full}
-						bind:group={steamInputAPIData.camera_support}
+						bind:group={userReportSIAPI.camera_support_type}
 					/>
 					<IconMDIChecked
 						style="width: 1.2em; height: 1.2em; color: green; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
@@ -544,7 +614,7 @@ let currentState = $state('game-actions');
 						id="siapi-camera-support-partial"
 						name="siapi-camera-support-partial"
 						value={SteamInputCameraSupport.Partial}
-						bind:group={steamInputAPIData.camera_support}
+						bind:group={userReportSIAPI.camera_support_type}
 					/>
 					<IcoMdiDash
 						style="width: 1.2em; height: 1.2em; color: orange; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
@@ -557,7 +627,7 @@ let currentState = $state('game-actions');
 						id="siapi-camera-support-none"
 						name="siapi-camera-support-none"
 						value={SteamInputCameraSupport.None}
-						bind:group={steamInputAPIData.camera_support}
+						bind:group={userReportSIAPI.camera_support_type}
 					/>
 					<IcoMdiCross
 						style="width: 1.2em; height: 1.2em; color: firebrick; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
@@ -565,7 +635,7 @@ let currentState = $state('game-actions');
 					<span>Like a stick, keeps turning while tilted or held</span>
 				</label>
 			</fieldset>
-			{#if steamInputAPIData.camera_support === SteamInputCameraSupport.Full || steamInputAPIData.camera_support === SteamInputCameraSupport.Partial}
+			{#if userReportSIAPI.camera_support_type === SteamInputCameraSupport.Full || userReportSIAPI.camera_support_type === SteamInputCameraSupport.Partial}
 				<div transition:slide={{ duration: 196, easing: cubicInOut }}>
 					<h4 id="pixels-per-360" class={currentState === 'pixels-per-360' ? 'active-header' : ''}>
 						Pixels per 360
@@ -583,7 +653,7 @@ let currentState = $state('game-actions');
 							type="text"
 							placeholder="Enter &quot;Native&quot; or value..."
 							onfocus={() => (currentState = 'pixels-per-360')}
-							bind:value={steamInputAPIData.pixels_per_360}
+							bind:value={userReportSIAPI.pixels_per_360}
 						/>
 					</fieldset>
 				</div>
@@ -719,7 +789,7 @@ let currentState = $state('game-actions');
 					placeholder="Extra information related to Steam Input Support..."
 					style="width: 0; min-width: 100%; resize: vertical;"
 					onfocus={() => (currentState = 'notes')}
-					bind:value={steamInputAPIData.notes}></textarea>
+					bind:value={userReportSIAPI.notes}></textarea>
 				<button
 					class="edit-info-button"
 					type="button"
@@ -731,10 +801,10 @@ let currentState = $state('game-actions');
 				</button>
 			{:else}
 				<div class="mdcontainer" style="padding: 0 1em;">
-					{#if !steamInputAPIData.notes}
+					{#if !userReportSIAPI.notes}
 						<span class="muted"> Nothing entered...</span>
 					{:else}
-						<Markdown content={steamInputAPIData.notes ?? ''} />
+						<Markdown content={userReportSIAPI.notes ?? ''} />
 					{/if}
 				</div>
 				<button class="edit-info-button" type="button" onclick={() => (notesPreview = false)}>

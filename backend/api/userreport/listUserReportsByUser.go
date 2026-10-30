@@ -25,8 +25,8 @@ func ListUserReportsByUser(a huma.API, dal db.DAL) {
 		Method:  http.MethodGet,
 		Path:    "/v1/userreport/user/{steam_id}",
 		Tags:    []string{"userreport", "user", "controller support"},
-		Summary: "List user reports of a user",
-		Description: `List user reports submitted by a Steam user
+		Summary: "List reports of a user",
+		Description: `List reports submitted by a Steam user
 
 Listing not yet approved reports is restricted to the same logged in user or moderators
 `,

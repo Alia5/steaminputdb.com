@@ -1,5 +1,4 @@
 <script lang="ts">
-import type { ResponseData, ResponseVariantByKey } from '#lib/api/client';
 import type { components } from '#lib/api/openapi.js';
 import { assetUrlBase, storePageBackgroundBase } from '#lib/steamapi/const';
 import { page } from '$app/state';
@@ -17,8 +16,7 @@ import SteamInputAPI from './questionnaire/SteamInputAPI.svelte';
 
 let { data }: PageProps = $props();
 
-let appInfo: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'> | undefined =
-	$derived(data.appInfo);
+let appInfo = $derived(data.appInfo);
 
 const pageBGURL = $derived.by(() => {
 	if (!appInfo?.assets) {
@@ -41,17 +39,21 @@ const pageBGURL = $derived.by(() => {
 	}
 });
 
-let questionnaireData = $state<
-	Exclude<Required<components['schemas']['AppItem']['steaminputdb_info']>, undefined>
->({
+let userReport = $state<components['schemas']['UserReport']>({
+	general: {},
+	rating: {
+		rating: 0
+	},
 	glyphs: {},
-	controller_support_notes: '',
-	controller_support_rating: 0,
-	hw_feature_notes: '',
-	hw_features: [],
+
+	hw_features: {},
+
 	mixed_input: {},
+
+	controller_support_mods: [],
+
 	steaminputapi_support: {}
-}); // TODO: whatever! leave IT!!!!!!
+});
 
 const steps = ['general', 'glyphs', 'mixed-input', 'hw-features', 'steaminputapi', 'review'] as const;
 let currentStep = $state<(typeof steps)[number]>('general');
@@ -61,6 +63,8 @@ onMount(() => {
 		currentStep = page.url.searchParams.get('step') as typeof currentStep;
 	}
 });
+
+$inspect(userReport);
 </script>
 
 <main style={pageBGURL ? `--bg: url('${pageBGURL}')` : ''}>
@@ -74,22 +78,26 @@ onMount(() => {
 		<h2>Submit report</h2>
 		<form>
 			{#if currentStep === 'general'}
-				<General questionnaireData={questionnaireData} />
+				<General appInfo={appInfo} bind:userReportGeneral={userReport.general} />
 			{/if}
 			{#if currentStep === 'glyphs'}
-				<Glyphs questionnaireData={questionnaireData} />
+				<Glyphs appInfo={appInfo} bind:userReportGlyphs={userReport.glyphs!} />
 			{/if}
 			{#if currentStep === 'mixed-input'}
-				<MixedInput questionnaireData={questionnaireData} />
+				<MixedInput
+					appInfo={appInfo}
+					bind:userReportMixedInput={userReport.mixed_input!}
+					bind:controllerSupportMods={userReport.controller_support_mods!}
+				/>
 			{/if}
 			{#if currentStep === 'hw-features'}
-				<HWFeatures questionnaireData={questionnaireData} />
+				<HWFeatures appInfo={appInfo} bind:userReportHWFeatures={userReport.hw_features!} />
 			{/if}
 			{#if currentStep === 'steaminputapi'}
-				<SteamInputAPI questionnaireData={questionnaireData} />
+				<SteamInputAPI appInfo={appInfo} bind:userReportSIAPI={userReport.steaminputapi_support!} />
 			{/if}
 			{#if currentStep === 'review'}
-				<Review questionnaireData={questionnaireData} />
+				<Review questionnaireData={userReport} />
 			{/if}
 			<div class="button-row">
 				{#if currentStep !== 'general'}
