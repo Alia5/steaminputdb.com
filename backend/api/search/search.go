@@ -33,7 +33,6 @@ This endpoint supports no pagination and has pretty strict limits, it's intended
 `,
 			Errors: []int{
 				http.StatusUnprocessableEntity,
-				http.StatusUnprocessableEntity,
 				http.StatusForbidden,
 				http.StatusUnauthorized,
 			},

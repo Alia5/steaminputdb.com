@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"encoding/json"
 	"log/slog"
 	"net/http"
 
@@ -51,12 +52,23 @@ func ForceAuthMiddleware(a huma.API) func(c huma.Context, next func(huma.Context
 		}
 
 		c = huma.WithValue(c, ctx.KeySteamID, steamID)
+
+		claimString, _ := json.Marshal(claims)
+		var playerInfo UserJWTInfo
+		err = json.Unmarshal(claimString, &playerInfo)
+		if err != nil {
+			err := huma.WriteErr(a, c, http.StatusUnauthorized, "invalid token claims")
+			if err != nil {
+				slog.Error("failed to write error response", "error", err)
+			}
+			return
+		}
+		c = huma.WithValue(c, ctx.KeyUserJWTInfo, playerInfo)
 		next(c)
 	}
 }
 
-func ExtractSteamIDMiddleware(c huma.Context, next func(huma.Context)) {
-
+func ExtractSteamInfoMiddleware(c huma.Context, next func(huma.Context)) {
 	cookie, err := huma.ReadCookie(c, "token")
 	if err != nil {
 		next(c)
@@ -84,7 +96,15 @@ func ExtractSteamIDMiddleware(c huma.Context, next func(huma.Context)) {
 		next(c)
 		return
 	}
-
 	c = huma.WithValue(c, ctx.KeySteamID, steamID)
+
+	claimString, _ := json.Marshal(claims)
+	var playerInfo UserJWTInfo
+	err = json.Unmarshal(claimString, &playerInfo)
+	if err != nil {
+		slog.Debug("failed to unmarshal claims")
+	}
+	c = huma.WithValue(c, ctx.KeyUserJWTInfo, playerInfo)
+
 	next(c)
 }

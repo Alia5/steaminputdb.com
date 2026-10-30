@@ -868,8 +868,6 @@ components:
           type: string
         avatar:
           type: string
-        avatarframe:
-          $ref: "#/components/schemas/AvatarFrame"
         avatarfull:
           type: string
         avatarhash:
@@ -884,13 +882,9 @@ components:
           type: string
         loccountrycode:
           type: string
-        mini_profile_background:
-          $ref: "#/components/schemas/MiniProfileBackground"
         personaname:
           type: string
         primaryclanid:
-          type: string
-        profilebackground:
           type: string
         profileurl:
           type: string
@@ -2553,6 +2547,363 @@ components:
         - timecreated
         - loccountrycode
       type: object
+    UserReport:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - http://localhost:8889/schemas/UserReport.json
+          format: uri
+          readOnly: true
+          type: string
+        app_id:
+          format: int32
+          minimum: 0
+          type: integer
+        approved:
+          type: boolean
+        controller_support_mods:
+          items:
+            $ref: "#/components/schemas/UserReportMod"
+          type:
+            - array
+            - "null"
+        created_at:
+          format: date-time
+          type: string
+        general:
+          $ref: "#/components/schemas/UserReportGeneralInfo"
+        general_notes:
+          type: string
+        glyphs:
+          $ref: "#/components/schemas/UserReportGlyphs"
+        hw_features:
+          $ref: "#/components/schemas/UserReportHWFeatures"
+        id:
+          format: uuid
+          type: string
+        mixed_input:
+          $ref: "#/components/schemas/UserReportMixedInput"
+        rating:
+          $ref: "#/components/schemas/UserReportRating"
+        steam_user_id:
+          format: int64
+          minimum: 0
+          type:
+            - integer
+            - "null"
+        steaminputapi_support:
+          $ref: "#/components/schemas/UserReportSIAPISupport"
+      required:
+        - general
+        - rating
+      type: object
+    UserReportGeneralInfo:
+      additionalProperties: false
+      properties:
+        custom_firmware_dongle_name:
+          type: string
+        custom_firmware_dongle_used:
+          type: boolean
+        operating_system:
+          enum:
+            - windows
+            - linux
+          type: string
+        remapper_name:
+          type: string
+        remapper_used:
+          type: boolean
+        unlisted_controller_name:
+          type: string
+        used_controllers:
+          items:
+            description: "Steam controller type: controller_8bitdo=8BitDo, controller_android=Android, controller_generic=Generic, controller_hori_steam=Horipad Steam, controller_legion_go_s=Lenovo Legion Go S, controller_mobile_touch=Mobile Touch, controller_neptune=Steam Deck, controller_ps3=DualShock 3, controller_ps4=DualShock 4, controller_ps5=DualSense, controller_ps5_edge=DualSense Edge, controller_rog_ally=ASUS ROG Ally, controller_steamcontroller_gordon=Steam Controller (2015), controller_steamcontroller_headcrab=Steam Controller (Headcrab), controller_steamframe_pair=Steam Frame Controller Pair, controller_switch2_pro=Nintendo Switch 2 Pro, controller_switch_joycon_left=Nintendo Switch Joy-Con (Left), controller_switch_joycon_pair=Nintendo Switch Joy-Con (Pair), controller_switch_joycon_right=Nintendo Switch Joy-Con (Right), controller_switch_pro=Nintendo Switch Pro, controller_triton=Steam Controller, controller_xbox360=Xbox 360, controller_xboxelite=Xbox Elite, controller_xboxone=Xbox One"
+            enum:
+              - controller_8bitdo
+              - controller_android
+              - controller_generic
+              - controller_hori_steam
+              - controller_legion_go_s
+              - controller_mobile_touch
+              - controller_neptune
+              - controller_ps3
+              - controller_ps4
+              - controller_ps5
+              - controller_ps5_edge
+              - controller_rog_ally
+              - controller_steamcontroller_gordon
+              - controller_steamcontroller_headcrab
+              - controller_steamframe_pair
+              - controller_switch2_pro
+              - controller_switch_joycon_left
+              - controller_switch_joycon_pair
+              - controller_switch_joycon_right
+              - controller_switch_pro
+              - controller_triton
+              - controller_xbox360
+              - controller_xboxelite
+              - controller_xboxone
+            type: string
+          type:
+            - array
+            - "null"
+      type: object
+    UserReportGlyphController:
+      additionalProperties: false
+      properties:
+        controller_type:
+          description: "Steam controller type: controller_8bitdo=8BitDo, controller_android=Android, controller_generic=Generic, controller_hori_steam=Horipad Steam, controller_legion_go_s=Lenovo Legion Go S, controller_mobile_touch=Mobile Touch, controller_neptune=Steam Deck, controller_ps3=DualShock 3, controller_ps4=DualShock 4, controller_ps5=DualSense, controller_ps5_edge=DualSense Edge, controller_rog_ally=ASUS ROG Ally, controller_steamcontroller_gordon=Steam Controller (2015), controller_steamcontroller_headcrab=Steam Controller (Headcrab), controller_steamframe_pair=Steam Frame Controller Pair, controller_switch2_pro=Nintendo Switch 2 Pro, controller_switch_joycon_left=Nintendo Switch Joy-Con (Left), controller_switch_joycon_pair=Nintendo Switch Joy-Con (Pair), controller_switch_joycon_right=Nintendo Switch Joy-Con (Right), controller_switch_pro=Nintendo Switch Pro, controller_triton=Steam Controller, controller_xbox360=Xbox 360, controller_xboxelite=Xbox Elite, controller_xboxone=Xbox One"
+          enum:
+            - controller_8bitdo
+            - controller_android
+            - controller_generic
+            - controller_hori_steam
+            - controller_legion_go_s
+            - controller_mobile_touch
+            - controller_neptune
+            - controller_ps3
+            - controller_ps4
+            - controller_ps5
+            - controller_ps5_edge
+            - controller_rog_ally
+            - controller_steamcontroller_gordon
+            - controller_steamcontroller_headcrab
+            - controller_steamframe_pair
+            - controller_switch2_pro
+            - controller_switch_joycon_left
+            - controller_switch_joycon_pair
+            - controller_switch_joycon_right
+            - controller_switch_pro
+            - controller_triton
+            - controller_xbox360
+            - controller_xboxelite
+            - controller_xboxone
+          type: string
+        notes:
+          type: string
+        selected:
+          type: boolean
+      required:
+        - controller_type
+        - selected
+      type: object
+    UserReportGlyphs:
+      additionalProperties: false
+      properties:
+        autodetect:
+          type: boolean
+        controllers:
+          items:
+            $ref: "#/components/schemas/UserReportGlyphController"
+          type:
+            - array
+            - "null"
+        manual_select:
+          type: boolean
+        notes:
+          type: string
+      type: object
+    UserReportHWFeature:
+      additionalProperties: false
+      properties:
+        controller_family:
+          description: "Controller family: 0=Common, 1=Steam, 2=PlayStation, 3=Xbox, 4=Nintendo"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+          format: int64
+          type: integer
+        feature:
+          description: "Controller hardware feature: 0=Motion inputs, 1=Native gyro camera, 2=Rumble, 3=HD haptics, 4=Lightbar, 5=Adaptive triggers (wired), 6=Impulse triggers, 7=Touchpads, 8=Audio haptics, 9=Adaptive triggers (wireless), 10=Speaker"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+            - 8
+            - 9
+            - 10
+          format: int64
+          type: integer
+        notes:
+          type: string
+        selected:
+          type: boolean
+      required:
+        - feature
+        - controller_family
+        - selected
+      type: object
+    UserReportHWFeatures:
+      additionalProperties: false
+      properties:
+        features:
+          items:
+            $ref: "#/components/schemas/UserReportHWFeature"
+          type:
+            - array
+            - "null"
+        notes:
+          type: string
+      type: object
+    UserReportList:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - http://localhost:8889/schemas/UserReportList.json
+          format: uri
+          readOnly: true
+          type: string
+        items:
+          items:
+            $ref: "#/components/schemas/UserReport"
+          type:
+            - array
+            - "null"
+        total:
+          format: int64
+          type: integer
+      required:
+        - total
+        - items
+      type: object
+    UserReportMixedInput:
+      additionalProperties: false
+      properties:
+        glyph_flicker:
+          type: boolean
+        notes:
+          type: string
+        type:
+          description: "Mixed input (controller + mouse/keyboard simultaneously) support: 0=Unknown, 1=Unsupported, 2=Supported, 3=Supported with mod, 4=Other"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+          format: int64
+          type: integer
+      type: object
+    UserReportMod:
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        url:
+          format: url
+          type: string
+      required:
+        - url
+      type: object
+    UserReportRating:
+      additionalProperties: false
+      properties:
+        rating:
+          description: "SteamInputDB controller support rating: 0=None, 1=Wood, 2=Stone, 3=Bronze, 4=Silver, 5=Gold, 6=Platinum"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+          format: int64
+          type: integer
+      required:
+        - rating
+      type: object
+    UserReportSIAPIGlyph:
+      additionalProperties: false
+      properties:
+        selected:
+          type: boolean
+        type:
+          description: "Where controller glyphs are shown: 0=Unknown, 1=Steam Input API buttons, 2=In-game buttons, 3=Steam Input API texts"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+          format: int64
+          type: integer
+      required:
+        - type
+        - selected
+      type: object
+    UserReportSIAPISupport:
+      additionalProperties: false
+      properties:
+        camera_notes:
+          type: string
+        camera_support_type:
+          description: "Camera control via Steam Input API: 0=Unknown, 1=None, 2=Partial, 3=Full"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+          format: int64
+          type: integer
+        glyphs:
+          items:
+            $ref: "#/components/schemas/UserReportSIAPIGlyph"
+          type:
+            - array
+            - "null"
+        notes:
+          type: string
+        pixels_per_360:
+          type: string
+        tags:
+          items:
+            $ref: "#/components/schemas/UserReportSIAPITag"
+          type:
+            - array
+            - "null"
+        type:
+          description: "Steam Input integration type: 0=Unknown, 1=None, 2=Virtual gamepad, 3=Native API, 4=Required"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+          format: int64
+          type: integer
+      type: object
+    UserReportSIAPITag:
+      additionalProperties: false
+      properties:
+        selected:
+          type: boolean
+        tag:
+          description: "Steam Input API support type: 0=Unknown, 1=None, 2=In-game actions, 3=Action sets, 4=XInput actions, 5=Discontinued"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+          format: int64
+          type: integer
+      required:
+        - tag
+        - selected
+      type: object
   securitySchemes:
     API Key:
       bearerFormat: Bearer <API_KEY>
@@ -3598,7 +3949,7 @@ paths:
   /v1/steam/userinfo:
     get:
       description: |-
-        Retrieve user information from Steam for the provided userId,  
+        Retrieve user information **from Steam** for the provided userId,  
         or attempt for authenticated user if no userId is provided  
         Returns 401 if no id provided and token is invalid and 400 if everything is missing
       parameters:
@@ -3673,7 +4024,290 @@ paths:
           description: Bad Gateway
       summary: Get Steam user info
       tags:
-        - steam user
+        - user
+  /v1/userreport/app/{app_id}:
+    get:
+      description: |
+
+        List user reports submitted for a game
+
+        Listing not yet approved reports is restricted to the same logged in user or moderators
+      parameters:
+        - in: path
+          name: app_id
+          required: true
+          schema:
+            format: int32
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 20
+            format: int32
+            maximum: 50
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: page
+          schema:
+            default: 1
+            format: int32
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: approved
+          schema:
+            default: true
+            type: boolean
+        - explode: false
+          in: query
+          name: user_id
+          schema:
+            default: 0
+            format: int64
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: order_by
+          schema:
+            default: date
+            enum:
+              - date
+              - user_name
+            type: string
+        - explode: false
+          in: query
+          name: desc
+          schema:
+            default: true
+            type: boolean
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserReportList"
+          description: OK
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      summary: List user reports for a game
+      tags:
+        - userreport
+        - games
+        - controller support
+  /v1/userreport/user/{steam_id}:
+    get:
+      description: |
+        List user reports submitted by a Steam user
+
+        Listing not yet approved reports is restricted to the same logged in user or moderators
+      parameters:
+        - in: path
+          name: steam_id
+          required: true
+          schema:
+            format: int64
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: app_id
+          schema:
+            default: 0
+            format: int32
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 20
+            format: int32
+            maximum: 50
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: page
+          schema:
+            default: 1
+            format: int32
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: approved
+          schema:
+            default: true
+            type: boolean
+        - explode: false
+          in: query
+          name: order_by
+          schema:
+            default: date
+            enum:
+              - date
+              - app_name
+            type: string
+        - explode: false
+          in: query
+          name: order_dir
+          schema:
+            default: desc
+            enum:
+              - asc
+              - desc
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserReportList"
+          description: OK
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      summary: List user reports of a user
+      tags:
+        - userreport
+        - user
+        - controller support
+  /v1/userreport/{app_id}:
+    post:
+      description: Submit a detailed user report for a game
+      parameters:
+        - in: path
+          name: app_id
+          required: true
+          schema:
+            format: int32
+            minimum: 0
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserReport"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserReport"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      summary: Submit a user report for controller-, mixed-input- and SIAPI support
+      tags:
+        - userreport
+        - games
+        - controller support
+  /v1/userreport/{id}:
+    get:
+      description: Get a single user report by its ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserReport"
+          description: OK
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      summary: Get a user report
+      tags:
+        - userreport
+        - games
+        - controller support
 servers:
   - description: Local API
     url: http://localhost:8889

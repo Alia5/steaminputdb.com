@@ -5,6 +5,7 @@ import (
 	"github.com/Alia5/steaminputdb.com/api/search"
 	"github.com/Alia5/steaminputdb.com/api/sixdownloads"
 	"github.com/Alia5/steaminputdb.com/api/steam"
+	"github.com/Alia5/steaminputdb.com/api/userreport"
 	"github.com/Alia5/steaminputdb.com/db"
 	"github.com/danielgtaylor/huma/v2"
 )
@@ -14,4 +15,5 @@ func RegisterAPI(a huma.API, dal db.DAL) {
 	steam.RegisterRoutes(a, dal)
 	search.RegisterRoutes(a, dal)
 	sixdownloads.RegisterRoutes(a, dal)
+	userreport.RegisterRoutes(a, dal)
 }

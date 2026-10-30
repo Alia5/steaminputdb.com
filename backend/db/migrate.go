@@ -31,6 +31,7 @@ var tables = []any{
 	&models.AppSIAPITypes{},
 	&models.AppHWFeatures{},
 	&models.SixDownloadStats{},
+	&models.UserReport{},
 }
 
 func migrate(db *gorm.DB) error {

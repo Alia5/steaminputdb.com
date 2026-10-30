@@ -9,4 +9,5 @@ type SteamUser struct {
 	PersonaName string `gorm:"not null"`
 	IsAdmin     bool   `gorm:"not null;default:false"`
 	TrustedMod  bool   `gorm:"not null;default:false"`
+	IsBanned    bool   `gorm:"not null;default:false"`
 }

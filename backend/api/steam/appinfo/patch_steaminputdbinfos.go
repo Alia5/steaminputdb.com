@@ -45,7 +45,7 @@ func registerPatchSteamInputDBInfos(a huma.API, dal db.DAL, sc client.Client, us
 		Summary:     "Update Steam Input DB Controller support info",
 		Description: "Update controller support info for a game\n\nThis endpoint requires admin/moderator privileges",
 		Middlewares: huma.Middlewares{
-			auth.ExtractSteamIDMiddleware,
+			auth.ExtractSteamInfoMiddleware,
 		},
 	}, func(c context.Context, req *PatchSteamInputDBInfosRequest) (*AppInfoResponse, error) {
 		steamID, ok := c.Value(ctx.KeySteamID).(string)

@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Alia5/steaminputdb.com/api/steam/user"
+	"github.com/Alia5/steaminputdb.com/api/steam/auth"
 	"github.com/Alia5/steaminputdb.com/config"
 	"github.com/Alia5/steaminputdb.com/db"
 	"github.com/Alia5/steaminputdb.com/steamapi"
@@ -43,11 +43,11 @@ type OpenIDBody struct {
 
 type JWTClaims struct {
 	jwt.RegisteredClaims
-	user.PlayerInfo
+	auth.UserJWTInfo
 }
 
 type LoginResponse struct {
-	user.PlayerInfo
+	auth.UserJWTInfo
 }
 
 type Response struct {
@@ -184,7 +184,7 @@ func handler(loginURL string) func(ctx context.Context, req *OpenIDRequest) (*Re
 			return nil, huma.Error404NotFound("steam user not found")
 		}
 
-		playerInfo := user.PlayerInfo{
+		playerInfo := auth.UserJWTInfo{
 			CommunityVisibilityState: playerSummaries.Response.Players[0].Communityvisibilitystate,
 			PersonaName:              playerSummaries.Response.Players[0].Personaname,
 			ProfileURL:               playerSummaries.Response.Players[0].Profileurl,
@@ -205,7 +205,7 @@ func handler(loginURL string) func(ctx context.Context, req *OpenIDRequest) (*Re
 				IssuedAt:  jwt.NewNumericDate(time.Now()),
 				ExpiresAt: jwt.NewNumericDate(time.Now().Add(jwtValidity)),
 			},
-			PlayerInfo: playerInfo,
+			UserJWTInfo: playerInfo,
 		}
 
 		token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
@@ -243,7 +243,7 @@ func handler(loginURL string) func(ctx context.Context, req *OpenIDRequest) (*Re
 		return &Response{
 			Status: http.StatusCreated,
 			Body: LoginResponse{
-				PlayerInfo: playerInfo,
+				UserJWTInfo: playerInfo,
 			},
 			TokenCookie: cookie,
 		}, nil

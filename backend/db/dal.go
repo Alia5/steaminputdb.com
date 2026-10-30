@@ -5,6 +5,7 @@ import (
 	"github.com/Alia5/steaminputdb.com/db/dal/modlog"
 	"github.com/Alia5/steaminputdb.com/db/dal/sixdownloadstats"
 	"github.com/Alia5/steaminputdb.com/db/dal/steamuser"
+	"github.com/Alia5/steaminputdb.com/db/dal/userreport"
 	"gorm.io/gorm"
 )
 
@@ -14,6 +15,7 @@ type DAL interface {
 	DB() *gorm.DB
 	SixDownloadStats() sixdownloadstats.DAL
 	ModLog() modlog.DAL
+	UserReport() userreport.DAL
 }
 
 type dal struct {
@@ -22,6 +24,7 @@ type dal struct {
 	steamUser    steamuser.DAL
 	sixDownloads sixdownloadstats.DAL
 	modLog       modlog.DAL
+	userReport   userreport.DAL
 }
 
 func newDAL(db *gorm.DB) DAL {
@@ -31,6 +34,7 @@ func newDAL(db *gorm.DB) DAL {
 		steamUser:    steamuser.New(db),
 		sixDownloads: sixdownloadstats.New(db),
 		modLog:       modlog.New(db),
+		userReport:   userreport.New(db),
 	}
 }
 
@@ -52,4 +56,8 @@ func (d *dal) SixDownloadStats() sixdownloadstats.DAL {
 
 func (d *dal) ModLog() modlog.DAL {
 	return d.modLog
+}
+
+func (d *dal) UserReport() userreport.DAL {
+	return d.userReport
 }

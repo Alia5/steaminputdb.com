@@ -1,0 +1,98 @@
+package userreport
+
+import (
+	"context"
+	"net/http"
+
+	"github.com/Alia5/steaminputdb.com/api/steam/auth"
+	"github.com/Alia5/steaminputdb.com/db"
+	"github.com/Alia5/steaminputdb.com/db/dal/userreport"
+	"github.com/danielgtaylor/huma/v2"
+)
+
+type ListUserReportsByUserRequest struct {
+	SteamID  uint64                    `path:"steam_id" required:"true"`
+	AppID    uint32                    `query:"app_id" default:"0"`
+	Limit    uint32                    `query:"limit" default:"20" maximum:"50" min:"1"`
+	Page     uint32                    `query:"page" default:"1"`
+	Approved bool                      `query:"approved" default:"true"`
+	OrderBy  string                    `query:"order_by" default:"date" enum:"date,app_name"`
+	OrderDir userreport.OrderDirection `query:"order_dir" default:"desc" enum:"asc,desc"`
+}
+
+func ListUserReportsByUser(a huma.API, dal db.DAL) {
+	huma.Register(a, huma.Operation{
+		Method:  http.MethodGet,
+		Path:    "/v1/userreport/user/{steam_id}",
+		Tags:    []string{"userreport", "user", "controller support"},
+		Summary: "List user reports of a user",
+		Description: `List user reports submitted by a Steam user
+
+Listing not yet approved reports is restricted to the same logged in user or moderators
+`,
+		Errors: []int{
+			http.StatusUnprocessableEntity,
+			http.StatusForbidden,
+		},
+		Middlewares: huma.Middlewares{
+			auth.ExtractSteamInfoMiddleware,
+		},
+	}, func(ctx context.Context, req *ListUserReportsByUserRequest) (*UserReportListResponse, error) {
+		// only allow listing unapproved for the same user, or admins/trusted mods
+		if !req.Approved {
+			steamId, err := auth.SteamIdFromContext(ctx)
+			if err != nil {
+				return nil, err
+			}
+			ok := req.SteamID == steamId
+
+			if !ok {
+				steamUser, err := dal.SteamUser().Get(ctx, steamId)
+				if err != nil {
+					return nil, err
+				}
+				ok := steamUser.IsAdmin || steamUser.TrustedMod
+				if !ok {
+					return nil, huma.Error403Forbidden("filtering for not allowed")
+				}
+			}
+		}
+
+		offset := int(req.Limit * (req.Page - 1))
+
+		searchParams := userreport.UserReportSearch{
+			SteamID:  &req.SteamID,
+			Approved: &req.Approved,
+			Limit:    int(req.Limit),
+			Offset:   &offset,
+			Order: &userreport.Order{
+				By:        userreport.OrderBy(req.OrderBy),
+				Direction: req.OrderDir,
+			},
+		}
+		if req.AppID != 0 {
+			searchParams.AppID = &req.AppID
+		}
+
+		result, err := dal.UserReport().Search(ctx, searchParams)
+		if err != nil {
+			return nil, err
+		}
+
+		items := make([]UserReport, 0, len(result.Items))
+		for _, report := range result.Items {
+			item, err := dbToResponse(report)
+			if err != nil {
+				return nil, err
+			}
+			items = append(items, *item)
+		}
+
+		return &UserReportListResponse{
+			Body: UserReportList{
+				Total: result.Total,
+				Items: items,
+			},
+		}, nil
+	})
+}

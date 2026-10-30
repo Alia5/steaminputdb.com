@@ -19,20 +19,10 @@ import (
 )
 
 type PlayerInfo struct {
-	CommunityVisibilityState int                    `json:"communityvisibilitystate"` // TODO:enum
-	PersonaName              string                 `json:"personaname"`
-	ProfileURL               string                 `json:"profileurl"`
-	Avatar                   string                 `json:"avatar"`
-	AvatarMedium             string                 `json:"avatarmedium"`
-	AvatarFull               string                 `json:"avatarfull"`
-	AvatarHash               string                 `json:"avatarhash"`
-	LastLogOff               time.Time              `json:"lastlogoff"`
-	PrimaryClanID            string                 `json:"primaryclanid"`
-	TimeCreated              time.Time              `json:"timecreated"`
-	LocCountryCode           string                 `json:"loccountrycode"`
-	AvatarFrame              *AvatarFrame           `json:"avatarframe,omitempty"`
-	ProfileBackground        *string                `json:"profilebackground,omitempty"`
-	MiniProfileBackground    *MiniProfileBackground `json:"mini_profile_background,omitempty"`
+	auth.UserJWTInfo
+	AvatarFrame           *AvatarFrame           `json:"avatarframe,omitempty"`
+	ProfileBackground     *string                `json:"profilebackground,omitempty"`
+	MiniProfileBackground *MiniProfileBackground `json:"mini_profile_background,omitempty"`
 }
 
 type SteamInputDBInfo struct {
@@ -82,9 +72,9 @@ func RegisterRoutes(a huma.API, dal db.DAL, opts ...bool) {
 		huma.Operation{
 			Method:  http.MethodGet,
 			Path:    "/v1/steam/userinfo",
-			Tags:    []string{"steam user"},
+			Tags:    []string{"user"},
 			Summary: "Get Steam user info",
-			Description: `Retrieve user information from Steam for the provided userId,  
+			Description: `Retrieve user information **from Steam** for the provided userId,  
 or attempt for authenticated user if no userId is provided  
 Returns 401 if no id provided and token is invalid and 400 if everything is missing`,
 			Errors: []int{
@@ -94,7 +84,7 @@ Returns 401 if no id provided and token is invalid and 400 if everything is miss
 				http.StatusBadRequest,
 			},
 			Middlewares: huma.Middlewares{
-				auth.ExtractSteamIDMiddleware,
+				auth.ExtractSteamInfoMiddleware,
 			},
 		},
 		func(c context.Context, req *UserInfoRequest) (*Response, error) {
@@ -139,17 +129,19 @@ Returns 401 if no id provided and token is invalid and 400 if everything is miss
 			infoResp := UserInfoResponse{
 				SteamID: steamID,
 				PlayerInfo: PlayerInfo{
-					CommunityVisibilityState: player.Communityvisibilitystate,
-					PersonaName:              player.Personaname,
-					ProfileURL:               player.Profileurl,
-					Avatar:                   player.Avatar,
-					AvatarMedium:             player.Avatarmedium,
-					AvatarFull:               player.Avatarfull,
-					AvatarHash:               player.Avatarhash,
-					LastLogOff:               time.Unix(int64(player.Lastlogoff), 0).UTC(),
-					PrimaryClanID:            player.Primaryclanid,
-					TimeCreated:              time.Unix(int64(player.Timecreated), 0).UTC(),
-					LocCountryCode:           player.Loccountrycode,
+					UserJWTInfo: auth.UserJWTInfo{
+						CommunityVisibilityState: player.Communityvisibilitystate,
+						PersonaName:              player.Personaname,
+						ProfileURL:               player.Profileurl,
+						Avatar:                   player.Avatar,
+						AvatarMedium:             player.Avatarmedium,
+						AvatarFull:               player.Avatarfull,
+						AvatarHash:               player.Avatarhash,
+						LastLogOff:               time.Unix(int64(player.Lastlogoff), 0).UTC(),
+						PrimaryClanID:            player.Primaryclanid,
+						TimeCreated:              time.Unix(int64(player.Timecreated), 0).UTC(),
+						LocCountryCode:           player.Loccountrycode,
+					},
 				},
 			}
 

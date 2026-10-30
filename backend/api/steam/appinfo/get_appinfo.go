@@ -60,7 +60,7 @@ func registerGetAppInfo(a huma.API, dal db.DAL, sc client.Client, useMemCache bo
 				http.StatusForbidden,
 			},
 			Middlewares: huma.Middlewares{
-				auth.ExtractSteamIDMiddleware,
+				auth.ExtractSteamInfoMiddleware,
 			},
 		},
 		func(c context.Context, req *AppInfoRequest) (*AppInfoResponse, error) {
