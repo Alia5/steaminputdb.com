@@ -394,10 +394,10 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 				>
 					<!-- <legend><span>Type</span></legend> -->
 					<div style="display: flex; gap: 1em; flex-flow: row wrap;">
-						<label for="mixed-input-type-2">
+						<label for="mixed-input-type-supported">
 							<input
 								type="radio"
-								id="mixed-input-type-2"
+								id="mixed-input-type-supported"
 								name="mixed-input-type"
 								value="2"
 								bind:group={values['mixed-input-type'] as string}
@@ -409,10 +409,10 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 							<IconMDIChecked style="width: 1.2em; height: 1.2em; color: green" />
 							<span>Supported</span>
 						</label>
-						<label for="mixed-input-type-3">
+						<label for="mixed-input-type-requires-mod">
 							<input
 								type="radio"
-								id="mixed-input-type-3"
+								id="mixed-input-type-requires-mod"
 								name="mixed-input-type"
 								value="3"
 								bind:group={values['mixed-input-type'] as string}
@@ -421,10 +421,10 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 							<IconMDIChecked style="width: 1.2em; height: 1.2em; color: yellowgreen" />
 							<span>Requires Mod</span>
 						</label>
-						<label for="mixed-input-type-4">
+						<label for="mixed-input-type-partial">
 							<input
 								type="radio"
-								id="mixed-input-type-4"
+								id="mixed-input-type-partial"
 								name="mixed-input-type"
 								value="4"
 								bind:group={values['mixed-input-type'] as string}
@@ -433,10 +433,10 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 							<IcoMdiDash style="width: 1.2em; height: 1.2em; color: orange" />
 							<span>Partial</span>
 						</label>
-						<label for="mixed-input-type-0">
+						<label for="mixed-input-type-unknown">
 							<input
 								type="radio"
-								id="mixed-input-type-0"
+								id="mixed-input-type-unknown"
 								name="mixed-input-type"
 								value="0"
 								bind:group={values['mixed-input-type'] as string}
@@ -448,10 +448,10 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 							<IcoMdiDash style="width: 1.2em; height: 1.2em; color: gray" />
 							<span>Unknown</span>
 						</label>
-						<label for="mixed-input-type-1">
+						<label for="mixed-input-type-unsupported">
 							<input
 								type="radio"
-								id="mixed-input-type-1"
+								id="mixed-input-type-unsupported"
 								name="mixed-input-type"
 								value="1"
 								bind:group={values['mixed-input-type'] as string}

@@ -72,7 +72,7 @@ const fetchLivePreview = (search_term = '') => {
 	showError = false;
 	const fields = new FormData();
 	fields.set('search_term', search_term);
-	fields.set('limit_games', '3');
+	fields.set('limit_games', '4');
 	fields.set('limit_configs', '5');
 	fields.set('limit', '10');
 	fetch('/?/searchPreview', {

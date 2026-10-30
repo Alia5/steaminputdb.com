@@ -24,6 +24,7 @@ import { onMount } from 'svelte';
 import { cubicIn, cubicInOut, cubicOut } from 'svelte/easing';
 import { fade, fly, slide } from 'svelte/transition';
 import IcoPencil from '~icons/mdi/pencil';
+import IcoReport from '~icons/mdi/receipt-text-edit-outline';
 import type { PageProps } from './$types';
 import AppInfoHeader from './AppInfoHeader.svelte';
 import ControllerSupport from './ControllerSupport.svelte';
@@ -265,7 +266,15 @@ onMount(() => {
 				<ControllerSupport appInfo={appInfo} />
 			{/if}
 		{/if}
-		<div class="mod-edit-info-buttons">
+		<div class="edit-info-buttons">
+			<a
+				class="button edit-info-button"
+				href={resolve('/app/[appid]/report', {
+					appid: page.params.appid!
+				})}
+			>
+				<IcoReport style="width: 1.2em; height: 1.2em; " />Submit Report
+			</a>
 			{#if isAllowedEditInfo}
 				{#if !editControllerSupport}
 					<button
@@ -670,7 +679,7 @@ search {
 	z-index: 1;
 }
 
-.mod-edit-info-buttons {
+.edit-info-buttons {
 	display: flex;
 	gap: 0.5em;
 	justify-content: flex-end;

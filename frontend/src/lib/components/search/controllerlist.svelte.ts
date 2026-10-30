@@ -32,14 +32,14 @@ export const CONTROLLER_LIST = [
         niceName: 'Steam Deck'
     },
     {
-        type: 'controller_steamframe_pair',
-        icon: SteamFramePair,
-        niceName: 'Steam Frame Controller Pair'
-    },
-    {
         type: 'controller_steamcontroller_gordon',
         icon: Gordon,
         niceName: 'Steam Controller (2015)'
+    },
+    {
+        type: 'controller_steamframe_pair',
+        icon: SteamFramePair,
+        niceName: 'Steam Frame Controller Pair'
     },
     {
         type: 'controller_steamcontroller_headcrab',

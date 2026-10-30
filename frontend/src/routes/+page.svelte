@@ -1,7 +1,7 @@
 <script lang="ts">
-import { resolve } from '$app/paths';
 import SC2 from '#lib/assets/SC2_Googley.svg.svelte';
 import { createHomeSchemaJsonLd } from '#lib/schema/home.js';
+import { resolve } from '$app/paths';
 import { onMount } from 'svelte';
 import type { PageProps } from './$types';
 import HotTodayBar from './HotTodayBar.svelte';
@@ -102,17 +102,15 @@ onMount(() => {
 			</section>
 			<section>
 				<h1>
-					Community driven database of <span>SteamInput</span>
-					configurations
-					<strong>utilizing Steam API</strong>
+					Community driven database of <strong>every</strong> Steam Input configuration on Steam
+					<span>utilizing Steam API</span>
 				</h1>
 				<p>
 					Providing an easy way to <strong>browse</strong>, <strong>filter</strong>,
-					<strong>share</strong>, and <strong>apply</strong> community-shared SteamInput controller layouts/configurations.
+					<strong>share</strong>, and <strong style="color: var(--color-primary)">apply</strong> community-shared
+					Steam Input controller layouts/configurations.
 				</p>
 				<br />
-				<p>SteamInputDB uses the same APIs as Steam itself</p>
-				<p>That means <strong>every</strong> configuration on Steam is also available here!</p>
 				<p>And yes, it works with <strong>non-Steam</strong> games, too! 😎</p>
 			</section>
 		</div>

@@ -222,6 +222,12 @@ afterNavigate(({ shallow, type }) => {
 
 <main>
 	<search>
+		<!-- <p style="padding: 0 1em; color: var(--text-muted);">
+		<!-- eslint-disable -->
+		<!-- This is a general search for Steam Input layouts across all and not specific to any game If you want to
+		search layouts for a specific game, use the game page search. -->
+		<!-- eslint-disable -->
+		<!-- </p>  -->
 		<ConfigSearchForm
 			bind:form={form}
 			disabled={loading}

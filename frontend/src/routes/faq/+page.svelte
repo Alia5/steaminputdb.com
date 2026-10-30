@@ -16,7 +16,7 @@ let content = $state<HTMLElement>();
 </svelte:head>
 
 <main>
-	<div bind:this={content}>
+	<div bind:this={content} class="mdcontainer">
 		<Content />
 	</div>
 	<aside>

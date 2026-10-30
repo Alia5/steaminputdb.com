@@ -1,5 +1,9 @@
 a {
-	color: color-mix(in srgb, var(--color-primary), var(--text-color) 42%);
+	/* color: color-mix(in srgb, var(--color-primary), rgb(101, 49, 221) 50%); */
+	color: light-dark(
+		color-mix(in srgb, var(--color-primary), rgb(13, 3, 155) 50%),
+		color-mix(in srgb, var(--color-primary), rgb(164, 153, 214) 50%)
+	);
 	text-decoration: none;
 	position: relative;
 

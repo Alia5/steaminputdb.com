@@ -40,12 +40,16 @@ let {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	isAllowedEditInfo,
 	// eslint-disable-next-line no-useless-assignment
-	editControllerSupport = $bindable<boolean>(false)
+	editControllerSupport = $bindable<boolean>(false),
+	showLinks = $bindable<boolean>(true),
+	showRating = $bindable<boolean>(true)
 }: {
 	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
 	fallbackName?: string;
 	isAllowedEditInfo?: boolean;
 	editControllerSupport?: boolean;
+	showLinks?: boolean;
+	showRating?: boolean;
 } = $props();
 </script>
 
@@ -198,151 +202,157 @@ let {
 			</div>
 		</div>
 
-		<div class="rating-container card glass">
-			{#snippet controllerSupportRatingHelp()}
+		{#if showRating}
+			<div class="rating-container card glass">
+				{#snippet controllerSupportRatingHelp()}
+					<div
+						style="display: grid; place-items: center; max-width: 80svw; filter: drop-shadow(0 0 0.3rem rgba(0, 0, 0, 0.5));"
+					>
+						<p
+							style="text-align: center; font-size: 1.2em; font-weight: bold; margin-bottom: 0.5em;"
+						>
+							Controller support rating
+						</p>
+						<p style="text-align: center;">
+							The controller support rating system is a work and progress and to be determined
+						</p>
+						<p style="text-align: center;">
+							Ratings will be based on a set of criteria including native controller support,
+							SteamInputAPI, glyphs, and mixed input support.
+						</p>
+					</div>
+				{/snippet}
 				<div
-					style="display: grid; place-items: center; max-width: 80svw; filter: drop-shadow(0 0 0.3rem rgba(0, 0, 0, 0.5));"
+					class="rating-help"
+					{@attach tooltip({
+						snippet: controllerSupportRatingHelp,
+						snippetInDefaultBackground: true,
+						autoPlacement: true,
+						outDelay: 200,
+						arrow: true,
+						arrowFollowCursor: true
+					})}
 				>
-					<p style="text-align: center; font-size: 1.2em; font-weight: bold; margin-bottom: 0.5em;">
-						Controller support rating
-					</p>
-					<p style="text-align: center;">
-						The controller support rating system is a work and progress and to be determined
-					</p>
-					<p style="text-align: center;">
-						Ratings will be based on a set of criteria including native controller support,
-						SteamInputAPI, glyphs, and mixed input support.
-					</p>
+					<IconHelp style="width: 1.6em; height: 1.6em; color: var(--text-muted);" />
 				</div>
-			{/snippet}
-			<div
-				class="rating-help"
-				{@attach tooltip({
-					snippet: controllerSupportRatingHelp,
-					snippetInDefaultBackground: true,
-					autoPlacement: true,
-					outDelay: 200,
-					arrow: true,
-					arrowFollowCursor: true
-				})}
-			>
-				<IconHelp style="width: 1.6em; height: 1.6em; color: var(--text-muted);" />
-			</div>
-			{#if !appInfo?.store_url_path}
-				<RatingUnknown />
-				<div>
-					<span>Not yet rated</span>
-				</div>
-			{:else}
-				{#if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Platinum}
-					<RatingPlatinum />
-					<div>
-						<span style="color: #afd5e0;">Platinum</span>
-					</div>
-				{:else if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Gold}
-					<RatingGold />
-					<div>
-						<span style="color: #d4a74f;">Gold</span>
-					</div>
-				{:else if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Silver}
-					<RatingSilver />
-					<div>
-						<span style="color: silver;">Silver</span>
-					</div>
-				{:else if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Bronze}
-					<RatingBronze />
-					<div>
-						<span style="color: #b1865b;">Bronze</span>
-					</div>
-				{:else if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Wood}
-					<RatingNoSupport style="color: firebrick;" />
-					<div>
-						<span>No controller support</span>
-					</div>
-				{:else}
+				{#if !appInfo?.store_url_path}
 					<RatingUnknown />
 					<div>
 						<span>Not yet rated</span>
 					</div>
+				{:else}
+					{#if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Platinum}
+						<RatingPlatinum />
+						<div>
+							<span style="color: #afd5e0;">Platinum</span>
+						</div>
+					{:else if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Gold}
+						<RatingGold />
+						<div>
+							<span style="color: #d4a74f;">Gold</span>
+						</div>
+					{:else if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Silver}
+						<RatingSilver />
+						<div>
+							<span style="color: silver;">Silver</span>
+						</div>
+					{:else if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Bronze}
+						<RatingBronze />
+						<div>
+							<span style="color: #b1865b;">Bronze</span>
+						</div>
+					{:else if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Wood}
+						<RatingNoSupport style="color: firebrick;" />
+						<div>
+							<span>No controller support</span>
+						</div>
+					{:else}
+						<RatingUnknown />
+						<div>
+							<span>Not yet rated</span>
+						</div>
+					{/if}
 				{/if}
+			</div>
+		{/if}
+	</div>
+
+	{#if showLinks}
+		<div class="link-container">
+			{#if appInfo?.store_url_path}
+				<a
+					href={steamStoreUrlBase + appInfo?.store_url_path}
+					class="button"
+					target="_blank"
+					rel="external"
+					{@attach tooltip({
+						content: 'View Steam store page',
+						outDelay: 200,
+						arrow: true,
+						placement: 'bottom',
+						autoPlacement: false,
+
+						arrowFollowCursor: true
+					})}
+				>
+					<IcoSteam style="width: 1.4em; height: 1.4em;" />
+					<!-- <Icon icon="mdi:local-grocery-store" width="1.4em" height="1.4em" /> -->
+				</a>
+			{/if}
+			{#if appInfo?.app_id && typeof appInfo?.app_id === 'number'}
+				<a
+					href={`https://steamdb.info/app/${appInfo.app_id}/`}
+					class="button"
+					target="_blank"
+					rel="external"
+					{@attach tooltip({
+						content: 'View on SteamDB',
+						outDelay: 200,
+						arrow: true,
+						placement: 'bottom',
+						autoPlacement: false,
+						arrowFollowCursor: true
+					})}
+				>
+					<IcoSteamDB style="width: 1.4em; height: 1.4em;" />
+				</a>
+				<a
+					href={`https://www.protondb.com/app/${appInfo.app_id}`}
+					class="button"
+					target="_blank"
+					rel="external"
+					{@attach tooltip({
+						content: 'View on ProtonDB',
+						outDelay: 200,
+						arrow: true,
+						placement: 'bottom',
+						autoPlacement: false,
+
+						arrowFollowCursor: true
+					})}
+				>
+					<IcoProtonDB style="width: 1.4em; height: 1.4em;" />
+				</a>
+				<a
+					href={`https://www.pcgamingwiki.com/api/appid.php?appid=${appInfo.app_id}`}
+					class="button"
+					target="_blank"
+					rel="external"
+					{@attach tooltip({
+						content: 'View on PCGaming Wiki',
+						outDelay: 200,
+						arrow: true,
+						placement: 'bottom',
+						autoPlacement: false,
+
+						arrowFollowCursor: true
+					})}
+				>
+					<IcoPCGW style="width: 1.4em; height: 1.4em;" />
+				</a>
 			{/if}
 		</div>
-	</div>
-
-	<div class="link-container">
-		{#if appInfo?.store_url_path}
-			<a
-				href={steamStoreUrlBase + appInfo?.store_url_path}
-				class="button"
-				target="_blank"
-				rel="external"
-				{@attach tooltip({
-					content: 'View Steam store page',
-					outDelay: 200,
-					arrow: true,
-					placement: 'bottom',
-					autoPlacement: false,
-
-					arrowFollowCursor: true
-				})}
-			>
-				<IcoSteam style="width: 1.4em; height: 1.4em;" />
-				<!-- <Icon icon="mdi:local-grocery-store" width="1.4em" height="1.4em" /> -->
-			</a>
-		{/if}
-		{#if appInfo?.app_id && typeof appInfo?.app_id === 'number'}
-			<a
-				href={`https://steamdb.info/app/${appInfo.app_id}/`}
-				class="button"
-				target="_blank"
-				rel="external"
-				{@attach tooltip({
-					content: 'View on SteamDB',
-					outDelay: 200,
-					arrow: true,
-					placement: 'bottom',
-					autoPlacement: false,
-					arrowFollowCursor: true
-				})}
-			>
-				<IcoSteamDB style="width: 1.4em; height: 1.4em;" />
-			</a>
-			<a
-				href={`https://www.protondb.com/app/${appInfo.app_id}`}
-				class="button"
-				target="_blank"
-				rel="external"
-				{@attach tooltip({
-					content: 'View on ProtonDB',
-					outDelay: 200,
-					arrow: true,
-					placement: 'bottom',
-					autoPlacement: false,
-
-					arrowFollowCursor: true
-				})}
-			>
-				<IcoProtonDB style="width: 1.4em; height: 1.4em;" />
-			</a>
-			<a
-				href={`https://www.pcgamingwiki.com/api/appid.php?appid=${appInfo.app_id}`}
-				class="button"
-				target="_blank"
-				rel="external"
-				{@attach tooltip({
-					content: 'View on PCGaming Wiki',
-					outDelay: 200,
-					arrow: true,
-					placement: 'bottom',
-					autoPlacement: false,
-
-					arrowFollowCursor: true
-				})}
-			>
-				<IcoPCGW style="width: 1.4em; height: 1.4em;" />
-			</a>
-		{/if}
-	</div>
+	{/if}
 </section>
 
 <style lang="postcss">
