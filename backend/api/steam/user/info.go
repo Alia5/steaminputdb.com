@@ -85,10 +85,13 @@ func RegisterRoutes(a huma.API, dal db.DAL, opts ...bool) {
 			Tags:    []string{"steam user"},
 			Summary: "Get Steam user info",
 			Description: `Retrieve user information from Steam for the provided userId,  
-or for attempt authenticated user if no userId is provided  
+or attempt for authenticated user if no userId is provided  
 Returns 401 if no id provided and token is invalid and 400 if everything is missing`,
 			Errors: []int{
-				http.StatusBadGateway, http.StatusUnauthorized, http.StatusNotFound, http.StatusBadRequest,
+				http.StatusBadGateway,
+				http.StatusUnauthorized,
+				http.StatusNotFound,
+				http.StatusBadRequest,
 			},
 			Middlewares: huma.Middlewares{
 				auth.ExtractSteamIDMiddleware,

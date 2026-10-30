@@ -21,13 +21,19 @@ func RegisterRoutes(a huma.API, dal db.DAL) {
 	huma.Register(
 		a,
 		huma.Operation{
-			Method:      http.MethodPost,
-			Path:        "/v1/search/games",
-			Tags:        []string{"search", "games", "controller support"},
-			Summary:     "Search Steam games",
-			Description: "Search for games that are available on Steam",
+			Method:  http.MethodPost,
+			Path:    "/v1/search/games",
+			Tags:    []string{"search", "games", "controller support"},
+			Summary: "Search Steam games",
+			Description: `Search for games that are available on Steam  
+Supports filtering by controller support info
+
+Without ` + "`steaminputdb_info`" + `-filters, requests bypass SteamInputDBs own database and pagination is disabled.
+			`,
 			Errors: []int{
 				http.StatusUnprocessableEntity,
+				http.StatusForbidden,
+				http.StatusUnauthorized,
 			},
 		},
 		func(ctx context.Context, req *SearchAppsRequest) (*SearchAppsResponse, error) {

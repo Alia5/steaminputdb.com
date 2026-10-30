@@ -13,7 +13,7 @@ type AppsInclude struct {
 	Assets           bool `json:"assets,omitempty,omitzero" default:"false" doc:"Include app assets in the response"`
 	Info             bool `json:"info,omitempty,omitzero" default:"false" doc:"Include app information in the response"`
 	Links            bool `json:"links,omitempty,omitzero" default:"false" doc:"Include app links in the response"`
-	Ratings          bool `json:"ratings,omitempty,omitzero" default:"false" doc:"Include app ratings in the response"`
+	Ratings          bool `json:"ratings,omitempty,omitzero" default:"false" doc:"Include **Steam** store ratings in the response"`
 	Platforms        bool `json:"platforms,omitempty,omitzero" default:"false" doc:"Include app platform information in the response"`
 	Release          bool `json:"release,omitempty,omitzero" default:"false" doc:"Include app release information in the response"`
 	SteamInputDBInfo bool `json:"steaminputdb_info,omitempty,omitzero" default:"false" doc:"Include Steam Input DB info"`

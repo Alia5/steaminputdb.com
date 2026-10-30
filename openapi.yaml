@@ -99,7 +99,7 @@ components:
           type: boolean
         ratings:
           default: false
-          description: Include app ratings in the response
+          description: Include **Steam** store ratings in the response
           type: boolean
         release:
           default: false
@@ -2558,15 +2558,31 @@ components:
       bearerFormat: Bearer <API_KEY>
       scheme: bearer
       type: http
+    Steam OpenID:
+      flows:
+        implicit:
+          authorizationUrl: https://steamcommunity.com/openid/login?openid.claimed_id=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0%2Fidentifier_select&openid.identity=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0%2Fidentifier_select&openid.mode=checkid_setup&openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0&openid.realm=http%3A%2F%2Flocalhost%3A8889&openid.return_to=http%3A%2F%2Flocalhost%3A8889%2Fv1%2Fsteam%2Flogin
+          scopes: null
+          tokenUrl: http://localhost:8889/v1/steam/login
+      in: query
+      name: Steam Auth
+      openIdConnectUrl: https://steamcommunity.com/openid/.well-known/openid-configuration
+      scheme: OAuth
+      type: oauth2
 info:
   description: |
-    [_SteamInputDB.com_](https://steaminputdb.com) is a community-driven database of Steam Input configurations for various games,
-    **backed by the official Steam Web API**.
+    [_SteamInputDB.com_](https://steaminputdb.com) is a community-driven database of _every_ Steam Input configuration on Steam for various games,
+    **backed by the official Steam Web API**
 
     [_SteamInputDB_](https://steaminputdb.com) allows users to share, discover,
     and download custom controller configurations to enhance their gaming experience on Steam.
 
+    Additionally, SteamInputDB records data and ratings on controller-, mixed-input- and Steam Input API support based on user reports allowing users to make informed purchasing decisions.
+
     This API allows developers and users to access and interact with the database programmatically.  
+
+    An API key is required to access the endpoints.  
+    You can request API-Keys by contacting the site admins and telling them about your project.
   title: SteamInputDB API
   version: dev
 openapi: 3.1.0
@@ -2669,6 +2685,18 @@ paths:
               schema:
                 $ref: "#/components/schemas/SearchResponseBody"
           description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
         "422":
           content:
             application/problem+json:
@@ -2729,6 +2757,18 @@ paths:
                     title: Configs
                     type: object
           description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
         "422":
           content:
             application/problem+json:
@@ -2747,7 +2787,12 @@ paths:
         - configs
   /v1/search/games:
     post:
-      description: Search for games that are available on Steam
+      description: |-
+        Search for games that are available on Steam  
+        Supports filtering by controller support info
+
+        Without `steaminputdb_info`-filters, requests bypass SteamInputDBs own database and pagination is disabled.
+        			
       requestBody:
         content:
           application/json:
@@ -2798,6 +2843,18 @@ paths:
                     title: Raw
                     type: object
           description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
         "422":
           content:
             application/problem+json:
@@ -2969,6 +3026,10 @@ paths:
         - controller support
   /v1/steam/appinfo/{app_id}/steaminputdbinfos:
     patch:
+      description: |-
+        Update controller support info for a game
+
+        This endpoint requires admin/moderator privileges
       parameters:
         - in: path
           name: app_id
@@ -3536,7 +3597,7 @@ paths:
     get:
       description: |-
         Retrieve user information from Steam for the provided userId,  
-        or for attempt authenticated user if no userId is provided  
+        or attempt for authenticated user if no userId is provided  
         Returns 401 if no id provided and token is invalid and 400 if everything is missing
       parameters:
         - explode: false
@@ -3611,5 +3672,5 @@ paths:
 servers:
   - description: Local API
     url: http://localhost:8889
-  - description: SteamInputDB Live API
+  - description: SteamInputDB API
     url: https://api.steaminputdb.com

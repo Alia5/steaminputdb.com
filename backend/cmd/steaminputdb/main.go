@@ -100,12 +100,12 @@ func main() {
 	if cfg.API.PublicAddress != "" {
 		docAPISrvs = append(docAPISrvs, &huma.Server{
 			URL:         cfg.API.PublicAddress,
-			Description: "SteamInputDB Live API",
+			Description: "SteamInputDB API",
 		})
 	} else {
 		docAPISrvs = append(docAPISrvs, &huma.Server{
 			URL:         baseURL,
-			Description: "SteamInputDB Live API",
+			Description: "SteamInputDB API",
 		})
 	}
 
@@ -167,7 +167,7 @@ func main() {
 	if authAddr == "" {
 		authAddr = "http://localhost:8889"
 	}
-	if os.Getenv("DEV") == "2" {
+	if os.Getenv("DEV") == "1" {
 		// makes doc pages work this way...
 		o.Components.SecuritySchemes["Steam OpenID"] = &huma.SecurityScheme{
 			Type:             "oauth2",

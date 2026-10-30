@@ -27,6 +27,8 @@ func RegisterRoutes(a huma.API) {
 			Description: "Search for SteamInput configurations for Steam and non-Steam games",
 			Errors: []int{
 				http.StatusUnprocessableEntity,
+				http.StatusForbidden,
+				http.StatusUnauthorized,
 			},
 		},
 		Handler,

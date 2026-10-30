@@ -39,10 +39,11 @@ type UpdateSteamInputDBInfosBody struct {
 
 func registerPatchSteamInputDBInfos(a huma.API, dal db.DAL, sc client.Client, useMemCache bool, cache *memcache.Cache) {
 	huma.Register(a, huma.Operation{
-		Method:  "PATCH",
-		Path:    "/v1/steam/appinfo/{app_id}/steaminputdbinfos",
-		Tags:    []string{"controller support", "games"},
-		Summary: "Update Steam Input DB Controller support info",
+		Method:      "PATCH",
+		Path:        "/v1/steam/appinfo/{app_id}/steaminputdbinfos",
+		Tags:        []string{"controller support", "games"},
+		Summary:     "Update Steam Input DB Controller support info",
+		Description: "Update controller support info for a game\n\nThis endpoint requires admin/moderator privileges",
 		Middlewares: huma.Middlewares{
 			auth.ExtractSteamIDMiddleware,
 		},
