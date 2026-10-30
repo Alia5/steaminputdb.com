@@ -3600,10 +3600,13 @@ paths:
         or attempt for authenticated user if no userId is provided  
         Returns 401 if no id provided and token is invalid and 400 if everything is missing
       parameters:
-        - explode: false
+        - description: SteamID64 of the user
+          explode: false
           in: query
           name: user_id
           schema:
+            description: SteamID64 of the user
+            maxLength: 20
             type: string
         - explode: false
           in: query

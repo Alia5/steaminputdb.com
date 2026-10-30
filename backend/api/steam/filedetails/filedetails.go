@@ -63,7 +63,8 @@ func RegisterRoute(a huma.API, opts ...bool) {
 Retrieve details for a given controller config file ID.  
 If a non-controller config file ID is provided, this will respond with a 404`,
 			Errors: []int{
-				http.StatusBadGateway, http.StatusNotFound,
+				http.StatusBadGateway,
+				http.StatusNotFound,
 			},
 		},
 		func(c context.Context, req *Request) (*Response, error) {

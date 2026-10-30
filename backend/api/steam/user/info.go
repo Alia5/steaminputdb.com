@@ -63,7 +63,7 @@ type Response struct {
 }
 
 type UserInfoRequest struct {
-	UserID                string `query:"user_id,omitempty,omitzero"` // this is the user_id query parameter, but it's named something else to avoid confusion with the steamID that can be extracted from the context. if this is 0, we'll attempt to use the steamID from the context instead.
+	UserID                string `query:"user_id,omitempty,omitzero" maxLength:"20" doc:"SteamID64 of the user"`
 	AvatarFrame           bool   `query:"include_avatar_frame,omitempty" default:"false"`
 	ProfileBackground     bool   `query:"include_profile_background,omitempty" default:"false"`
 	MiniProfileBackground bool   `query:"include_mini_profile_background,omitempty" default:"false"`

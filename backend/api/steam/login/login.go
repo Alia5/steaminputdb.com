@@ -67,8 +67,6 @@ func RegisterRoutes(a huma.API, dal db.DAL) {
 	registerRoutes(a, steamLoginURL)
 }
 
-// TODO: create private endpoint for docs callback
-
 func registerRoutes(a huma.API, loginURL string) {
 	handler := handler(loginURL)
 	huma.Register(
@@ -80,6 +78,7 @@ func registerRoutes(a huma.API, loginURL string) {
 			Summary: "Log in with Steam",
 			Description: `Authenticate user via Steam OpenID and return JWT token  
 			Wrapper endpoint for SSR frontend`,
+			Hidden: os.Getenv("DEV") != "1",
 			Errors: []int{
 				http.StatusUnauthorized, http.StatusBadGateway,
 			},
@@ -94,6 +93,7 @@ func registerRoutes(a huma.API, loginURL string) {
 			Tags:        []string{"steam auth"},
 			Summary:     "Log in with Steam",
 			Description: `Authenticate user via Steam OpenID and return JWT token in Cookie`,
+			Hidden:      os.Getenv("DEV") != "1",
 			Errors: []int{
 				http.StatusUnauthorized, http.StatusBadGateway,
 			},
