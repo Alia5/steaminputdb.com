@@ -3,6 +3,7 @@ package games
 import (
 	"time"
 
+	"github.com/Alia5/steaminputdb.com/db/dal/appinfo"
 	"github.com/Alia5/steaminputdb.com/db/models"
 	"github.com/Alia5/steaminputdb.com/steamapi"
 )
@@ -114,17 +115,20 @@ func MapStoreItemToModel(item *steamapi.StoreItem) *models.AppInfo {
 	return appInfo
 }
 
-func MapSteamInputDBInfo(appInfo *models.AppInfo) *SIDBControllerSupport {
+func MapSteamInputDBInfo(appInfo *appinfo.AppInfoRecord) *SIDBControllerSupport {
 	siDBInfo := &SIDBControllerSupport{
+		SteamInputDBRatingTotal: appInfo.SteamInputDBRatingTotal,
 		ControllerSupportRating: appInfo.ControllerSupportRating,
 		ControllerSupportNotes:  appInfo.ControllerSupportNotes,
 		HWFeatureNotes:          appInfo.HWFeatureNotes,
+		ApprovedUserReportCount: appInfo.ApprovedUserReportCount,
 	}
 	if appInfo.MixedInputInfo != nil {
 		siDBInfo.MixedInputInfo = &MixedInputInfo{
 			MixedInputType: appInfo.MixedInputInfo.MixedInputSupport,
 			GlyphFlicker:   appInfo.MixedInputInfo.MixedInputGlyphFlicker,
 			Notes:          appInfo.MixedInputInfo.MixedInputNotes,
+			Rating:         appInfo.MixedInputInfo.MixedInputRating,
 		}
 		mixedInputModLen := len(appInfo.MixedInputInfo.MixedInputModLinks)
 		if mixedInputModLen > 0 {
@@ -159,6 +163,7 @@ func MapSteamInputDBInfo(appInfo *models.AppInfo) *SIDBControllerSupport {
 				CameraSupport:  appInfo.SteamInputAPISupport.SIAPICameraSupport,
 				PixelsPer360:   appInfo.SteamInputAPISupport.SIAPIPixelsPer360,
 				SteamInputType: appInfo.SteamInputAPISupport.SIAPIType,
+				Rating:         appInfo.SteamInputAPISupport.SIAPIRating,
 				Notes:          appInfo.SteamInputAPISupport.Notes,
 			}
 			lenSupportTags := len(appInfo.SteamInputAPISupport.SIAPITypes)

@@ -18,7 +18,8 @@ const testAppID uint32 = 250900
 func fullInfo(appID uint32) *models.AppInfo {
 	return &models.AppInfo{
 		AppID:                   appID,
-		ControllerSupportRating: models.ControllerSupportRatingGold,
+		SteamInputDBRatingTotal: models.ControllerSupportRatingGold,
+		ControllerSupportRating: models.ControllerSupportRatingBronze,
 		ControllerSupportNotes:  new("notes"),
 		MixedInputInfo: &models.AppMixedInputInfo{
 			MixedInputSupport:      new(models.MixedInputWithMod),
@@ -112,7 +113,7 @@ func TestUpdateSteamInputDBInfo(t *testing.T) {
 			name:  "RATING_APP_NOT_FOUND",
 			noApp: true,
 			update: func(c context.Context, dal appinfodal.DAL) error {
-				return dal.UpdateControllerSupportRating(c, testAppID, models.ControllerSupportRatingGold, nil)
+				return dal.UpdateSteamInputDBRatingTotal(c, testAppID, models.ControllerSupportRatingGold, nil)
 			},
 			expectedErr: gorm.ErrRecordNotFound,
 		},
@@ -137,7 +138,7 @@ func TestUpdateSteamInputDBInfo(t *testing.T) {
 			update: func(c context.Context, dal appinfodal.DAL) error {
 				return dal.UpdateSteamInputDBInfo(c, &models.AppInfo{
 					AppID:                   testAppID,
-					ControllerSupportRating: models.ControllerSupportRatingSilver,
+					SteamInputDBRatingTotal: models.ControllerSupportRatingSilver,
 					MixedInputInfo: &models.AppMixedInputInfo{
 						MixedInputSupport: new(models.MixedInputUnsupported),
 					},
@@ -147,7 +148,7 @@ func TestUpdateSteamInputDBInfo(t *testing.T) {
 			},
 			expected: func() *models.AppInfo {
 				info := fullInfo(testAppID)
-				info.ControllerSupportRating = models.ControllerSupportRatingSilver
+				info.SteamInputDBRatingTotal = models.ControllerSupportRatingSilver
 				info.MixedInputInfo.MixedInputSupport = new(models.MixedInputUnsupported)
 				info.MixedInputInfo.MixedInputGlyphFlicker = nil
 				info.MixedInputInfo.MixedInputNotes = ""
@@ -177,23 +178,25 @@ func TestUpdateSteamInputDBInfo(t *testing.T) {
 				)
 			},
 			expected: &models.AppInfo{
-				AppID:                  testAppID,
-				ControllerSupportNotes: new(""),
-				MixedInputInfo:         &models.AppMixedInputInfo{},
-				SteamInputAPISupport:   &models.AppSteamInputAPISupport{},
-				Glyphs:                 &models.AppGlyphs{},
-				HWFeatures:             []*models.AppHWFeatures{},
+				AppID:                   testAppID,
+				SteamInputDBRatingTotal: models.ControllerSupportRatingGold,
+				ControllerSupportRating: models.ControllerSupportRatingBronze,
+				ControllerSupportNotes:  new(""),
+				MixedInputInfo:          &models.AppMixedInputInfo{},
+				SteamInputAPISupport:    &models.AppSteamInputAPISupport{},
+				Glyphs:                  &models.AppGlyphs{},
+				HWFeatures:              []*models.AppHWFeatures{},
 			},
 		},
 		{
 			name:    "RATING",
 			initial: fullInfo(testAppID),
 			update: func(c context.Context, dal appinfodal.DAL) error {
-				return dal.UpdateControllerSupportRating(c, testAppID, models.ControllerSupportRatingWood, nil)
+				return dal.UpdateSteamInputDBRatingTotal(c, testAppID, models.ControllerSupportRatingWood, nil)
 			},
 			expected: func() *models.AppInfo {
 				info := fullInfo(testAppID)
-				info.ControllerSupportRating = models.ControllerSupportRatingWood
+				info.SteamInputDBRatingTotal = models.ControllerSupportRatingWood
 				return info
 			}(),
 		},
@@ -408,46 +411,47 @@ func TestUpdateSteamInputDBInfo(t *testing.T) {
 				fullInfo(testAppID + 1),
 			}
 			for _, expected := range expectedInfos {
-				got, err := dal.AppInfo().Get(c, expected.AppID, appinfodal.AppInfoInclude{
+				actual, err := dal.AppInfo().Get(c, expected.AppID, appinfodal.AppInfoInclude{
 					SteamInputDBInfo: true,
 				})
 				require.NoError(t, err)
 
-				got.MixedInputInfo.AppID = 0
-				got.MixedInputInfo.CreatedAt = time.Time{}
-				got.MixedInputInfo.UpdatedAt = time.Time{}
-				for _, link := range got.MixedInputInfo.MixedInputModLinks {
+				actual.MixedInputInfo.AppID = 0
+				actual.MixedInputInfo.CreatedAt = time.Time{}
+				actual.MixedInputInfo.UpdatedAt = time.Time{}
+				for _, link := range actual.MixedInputInfo.MixedInputModLinks {
 					link.AppID = 0
 					link.CreatedAt = time.Time{}
 					link.UpdatedAt = time.Time{}
 				}
-				got.SteamInputAPISupport.AppID = 0
-				got.SteamInputAPISupport.CreatedAt = time.Time{}
-				got.SteamInputAPISupport.UpdatedAt = time.Time{}
-				for _, siapiType := range got.SteamInputAPISupport.SIAPITypes {
+				actual.SteamInputAPISupport.AppID = 0
+				actual.SteamInputAPISupport.CreatedAt = time.Time{}
+				actual.SteamInputAPISupport.UpdatedAt = time.Time{}
+				for _, siapiType := range actual.SteamInputAPISupport.SIAPITypes {
 					siapiType.AppID = 0
 				}
-				got.Glyphs.AppID = 0
-				for _, ctrl := range got.Glyphs.GlyphCtrlSupport {
+				actual.Glyphs.AppID = 0
+				for _, ctrl := range actual.Glyphs.GlyphCtrlSupport {
 					ctrl.AppID = 0
 				}
-				for _, tag := range got.Glyphs.GlyphTags {
+				for _, tag := range actual.Glyphs.GlyphTags {
 					tag.AppID = 0
 				}
-				for _, feature := range got.HWFeatures {
+				for _, feature := range actual.HWFeatures {
 					feature.AppID = 0
 					feature.CreatedAt = time.Time{}
 					feature.UpdatedAt = time.Time{}
 				}
 
 				assert.Equal(t, expected, &models.AppInfo{
-					AppID:                   got.AppID,
-					ControllerSupportRating: got.ControllerSupportRating,
-					ControllerSupportNotes:  got.ControllerSupportNotes,
-					MixedInputInfo:          got.MixedInputInfo,
-					SteamInputAPISupport:    got.SteamInputAPISupport,
-					Glyphs:                  got.Glyphs,
-					HWFeatures:              got.HWFeatures,
+					AppID:                   actual.AppID,
+					SteamInputDBRatingTotal: actual.SteamInputDBRatingTotal,
+					ControllerSupportRating: actual.ControllerSupportRating,
+					ControllerSupportNotes:  actual.ControllerSupportNotes,
+					MixedInputInfo:          actual.MixedInputInfo,
+					SteamInputAPISupport:    actual.SteamInputAPISupport,
+					Glyphs:                  actual.Glyphs,
+					HWFeatures:              actual.HWFeatures,
 				})
 			}
 		})

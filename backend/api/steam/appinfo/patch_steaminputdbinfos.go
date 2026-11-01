@@ -28,6 +28,7 @@ type PatchSteamInputDBInfosRequest struct {
 }
 
 type UpdateSteamInputDBInfosBody struct {
+	SteamInputDBRatingTotal *models.ControllerSupportRating `json:"steaminputdb_rating_total,omitempty,omitzero"`
 	ControllerSupportRating *models.ControllerSupportRating `json:"controller_support_rating,omitempty,omitzero"`
 	ControllerSupportNotes  *string                         `json:"controller_support_notes,omitempty,omitzero"`
 	MixedInputInfo          *games.MixedInputInfo           `json:"mixed_input,omitempty,omitzero"`
@@ -85,7 +86,7 @@ func registerPatchSteamInputDBInfos(a huma.API, dal db.DAL, sc client.Client, us
 			Info:        eventData,
 		}
 
-		update := mapSteamInputDBInfoToAppInfo(req.AppID, &req.Body, dbInfo)
+		update := mapSteamInputDBInfoToAppInfo(req.AppID, &req.Body, &dbInfo.AppInfo)
 		err = dal.AppInfo().UpdateSteamInputDBInfo(c, update, modEvent)
 		if err != nil {
 			slog.Error("db update failed", "error", err)
@@ -107,7 +108,7 @@ func registerPatchSteamInputDBInfos(a huma.API, dal db.DAL, sc client.Client, us
 		if err != nil {
 			slog.Error("steam client fetch failed", "error", err)
 		} else {
-			enrichModelFromPICS(updated, picsInfo)
+			enrichModelFromPICS(&updated.AppInfo, picsInfo)
 		}
 		appInfo := mapModelToResponse(updated)
 		if useMemCache {
@@ -124,9 +125,13 @@ func registerPatchSteamInputDBInfos(a huma.API, dal db.DAL, sc client.Client, us
 func mapSteamInputDBInfoToAppInfo(appID uint32, info *UpdateSteamInputDBInfosBody, dbInfo *models.AppInfo) *models.AppInfo {
 	appInfo := &models.AppInfo{
 		AppID:                   appID,
+		SteamInputDBRatingTotal: dbInfo.SteamInputDBRatingTotal,
 		ControllerSupportRating: dbInfo.ControllerSupportRating,
 		ControllerSupportNotes:  info.ControllerSupportNotes,
 		HWFeatureNotes:          info.HWFeatureNotes,
+	}
+	if info.SteamInputDBRatingTotal != nil {
+		appInfo.SteamInputDBRatingTotal = *info.SteamInputDBRatingTotal
 	}
 	if info.ControllerSupportRating != nil {
 		appInfo.ControllerSupportRating = *info.ControllerSupportRating
@@ -139,6 +144,7 @@ func mapSteamInputDBInfoToAppInfo(appID uint32, info *UpdateSteamInputDBInfosBod
 		createsEmptyMixedInput = createsEmptyMixedInput && mixedInput.GlyphFlicker == nil
 		createsEmptyMixedInput = createsEmptyMixedInput && mixedInput.Notes == ""
 		createsEmptyMixedInput = createsEmptyMixedInput && len(mixedInput.MixedInputModURLs) == 0
+		createsEmptyMixedInput = createsEmptyMixedInput && mixedInput.Rating == models.ControllerSupportRatingNone
 		if createsEmptyMixedInput {
 			mixedInput = nil
 		}
@@ -148,6 +154,7 @@ func mapSteamInputDBInfoToAppInfo(appID uint32, info *UpdateSteamInputDBInfosBod
 			MixedInputSupport:      mixedInput.MixedInputType,
 			MixedInputGlyphFlicker: mixedInput.GlyphFlicker,
 			MixedInputNotes:        mixedInput.Notes,
+			MixedInputRating:       mixedInput.Rating,
 		}
 		if mixedInput.MixedInputModURLs != nil {
 			appInfo.MixedInputInfo.MixedInputModLinks = make(
@@ -229,6 +236,7 @@ func mapSteamInputDBInfoToAppInfo(appID uint32, info *UpdateSteamInputDBInfosBod
 		createsEmptySIAPISupport = createsEmptySIAPISupport && siapi.Notes == ""
 		createsEmptySIAPISupport = createsEmptySIAPISupport && len(siapi.SupportTags) == 0
 		createsEmptySIAPISupport = createsEmptySIAPISupport && len(siapi.Glyphs) == 0
+		createsEmptySIAPISupport = createsEmptySIAPISupport && siapi.Rating == models.ControllerSupportRatingNone
 		if createsEmptySIAPISupport {
 			siapi = nil
 		}
@@ -238,6 +246,7 @@ func mapSteamInputDBInfoToAppInfo(appID uint32, info *UpdateSteamInputDBInfosBod
 			SIAPICameraSupport: siapi.CameraSupport,
 			SIAPIPixelsPer360:  siapi.PixelsPer360,
 			SIAPIType:          siapi.SteamInputType,
+			SIAPIRating:        siapi.Rating,
 			Notes:              siapi.Notes,
 		}
 		if dbInfo.SteamInputAPISupport != nil {

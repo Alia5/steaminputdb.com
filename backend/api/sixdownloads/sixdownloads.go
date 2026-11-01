@@ -99,6 +99,6 @@ func privateMiddleware(a huma.API) func(c huma.Context, next func(huma.Context))
 			next(ctx)
 			return
 		}
-		huma.WriteErr(a, ctx, http.StatusUnauthorized, "nope.")
+		huma.WriteErr(a, ctx, http.StatusUnauthorized, "nope.") // nolint
 	}
 }

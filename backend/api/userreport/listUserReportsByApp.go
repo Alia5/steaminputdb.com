@@ -15,7 +15,7 @@ type ListUserReportsByAppRequest struct {
 	Limit    uint32 `query:"limit" default:"20" maximum:"50" min:"1"`
 	Page     uint32 `query:"page" default:"1"`
 	Approved bool   `query:"approved" default:"true"`
-	UserId   uint64 `query:"user_id" default:"0"`
+	UserId   uint64 `query:"user_id" default:"0"` // nolint
 	OrderBy  string `query:"order_by" default:"date" enum:"date,user_name"`
 	Desc     bool   `query:"desc" default:"true"`
 }
@@ -51,7 +51,7 @@ Listing not yet approved reports is restricted to the same logged in user or mod
 
 		// only allow listung unapproved for the same user, or admins/trusted mods
 		if !req.Approved {
-			steamId, err := auth.SteamIdFromContext(ctx)
+			steamId, err := auth.SteamIdFromContext(ctx) // nolint
 			if err != nil {
 				return nil, err
 			}
@@ -95,10 +95,7 @@ Listing not yet approved reports is restricted to the same logged in user or mod
 
 		items := make([]UserReport, 0, len(result.Items))
 		for _, report := range result.Items {
-			item, err := dbToResponse(report)
-			if err != nil {
-				return nil, err
-			}
+			item := dbToResponse(report)
 			items = append(items, *item)
 		}
 

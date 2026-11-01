@@ -21,7 +21,6 @@ func TestGetUserReport(t *testing.T) {
 	type testCase struct {
 		name           string
 		path           string
-		body           string
 		query          string
 		expectedStatus int
 		expectedBody   string
@@ -57,7 +56,7 @@ func TestGetUserReport(t *testing.T) {
 				"approved": false,
 				"app_id": 999999,
 				"rating": {
-					"rating": 2
+					"steaminputdb_rating_total": 2
 				},
 				"general": {
 					"used_controllers": ["controller_ps5"]
@@ -74,11 +73,11 @@ func TestGetUserReport(t *testing.T) {
 				})
 				require.NoError(t, err)
 				_, err = dal.UserReport().Insert(context.Background(), &models.UserReport{
-					ID:          uuid.MustParse("00000000-0000-0000-0000-000000000001"),
-					CreatedAt:   time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
-					UserSteamID: new(uint64(76561197997352479)),
-					AppID:       999999,
-					Rating:      2,
+					ID:                      uuid.MustParse("00000000-0000-0000-0000-000000000001"),
+					CreatedAt:               time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
+					UserSteamID:             new(uint64(76561197997352479)),
+					AppID:                   999999,
+					SteamInputDBRatingTotal: 2,
 					General: models.UserReportGeneral{
 						UsedControllers: []steamtypes.ControllerType{steamtypes.ControllerTypePS5},
 					},

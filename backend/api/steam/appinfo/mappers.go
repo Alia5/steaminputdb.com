@@ -2,11 +2,12 @@ package appinfo
 
 import (
 	"github.com/Alia5/steaminputdb.com/api/search/games"
+	appinfodal "github.com/Alia5/steaminputdb.com/db/dal/appinfo"
 	"github.com/Alia5/steaminputdb.com/db/models"
 	"github.com/Alia5/steaminputdb.com/steamapi"
 )
 
-func mapModelToResponse(appInfo *models.AppInfo) *AppInfoItem {
+func mapModelToResponse(appInfo *appinfodal.AppInfoRecord) *AppInfoItem {
 	wrapper := &AppInfoItem{
 		AppItem: games.AppItem{
 			AppID:        &appInfo.AppID,

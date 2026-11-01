@@ -23,7 +23,6 @@ func TestListUserReportsByUser(t *testing.T) {
 	type testCase struct {
 		name           string
 		path           string
-		body           string
 		query          string
 		expectedStatus int
 		expectedBody   string
@@ -64,7 +63,7 @@ func TestListUserReportsByUser(t *testing.T) {
 						"approved": true,
 						"app_id": 999999,
 						"rating": {
-							"rating": 2
+							"steaminputdb_rating_total": 2
 						},
 						"general": {
 							"used_controllers": ["controller_ps5"]
@@ -83,12 +82,12 @@ func TestListUserReportsByUser(t *testing.T) {
 				})
 				require.NoError(t, err)
 				_, err = dal.UserReport().Insert(context.Background(), &models.UserReport{
-					ID:          uuid.MustParse("00000000-0000-0000-0000-000000000001"),
-					CreatedAt:   time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
-					UserSteamID: new(uint64(76561197997352479)),
-					AppID:       999999,
-					Approved:    true,
-					Rating:      2,
+					ID:                      uuid.MustParse("00000000-0000-0000-0000-000000000001"),
+					CreatedAt:               time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
+					UserSteamID:             new(uint64(76561197997352479)),
+					AppID:                   999999,
+					Approved:                true,
+					SteamInputDBRatingTotal: 2,
 					General: models.UserReportGeneral{
 						UsedControllers: []steamtypes.ControllerType{
 							steamtypes.ControllerTypePS5,
@@ -97,11 +96,11 @@ func TestListUserReportsByUser(t *testing.T) {
 				})
 				require.NoError(t, err)
 				_, err = dal.UserReport().Insert(context.Background(), &models.UserReport{
-					ID:          uuid.MustParse("00000000-0000-0000-0000-000000000002"),
-					CreatedAt:   time.Date(2026, 1, 3, 3, 4, 5, 0, time.UTC),
-					UserSteamID: new(uint64(76561197997352479)),
-					AppID:       999998,
-					Rating:      3,
+					ID:                      uuid.MustParse("00000000-0000-0000-0000-000000000002"),
+					CreatedAt:               time.Date(2026, 1, 3, 3, 4, 5, 0, time.UTC),
+					UserSteamID:             new(uint64(76561197997352479)),
+					AppID:                   999998,
+					SteamInputDBRatingTotal: 3,
 					General: models.UserReportGeneral{
 						UsedControllers: []steamtypes.ControllerType{
 							steamtypes.ControllerTypeXboxOne,
@@ -127,12 +126,12 @@ func TestListUserReportsByUser(t *testing.T) {
 				})
 				require.NoError(t, err)
 				_, err = dal.UserReport().Insert(context.Background(), &models.UserReport{
-					ID:          uuid.MustParse("00000000-0000-0000-0000-000000000001"),
-					CreatedAt:   time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
-					UserSteamID: new(uint64(76561197997352479)),
-					AppID:       999999,
-					Approved:    true,
-					Rating:      2,
+					ID:                      uuid.MustParse("00000000-0000-0000-0000-000000000001"),
+					CreatedAt:               time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
+					UserSteamID:             new(uint64(76561197997352479)),
+					AppID:                   999999,
+					Approved:                true,
+					SteamInputDBRatingTotal: 2,
 					General: models.UserReportGeneral{
 						UsedControllers: []steamtypes.ControllerType{
 							steamtypes.ControllerTypePS5,
@@ -175,7 +174,7 @@ func TestListUserReportsByUser(t *testing.T) {
 						"approved": false,
 						"app_id": 999999,
 						"rating": {
-							"rating": 3
+							"steaminputdb_rating_total": 3
 						},
 						"general": {
 							"used_controllers": ["controller_xboxone"]
@@ -194,11 +193,11 @@ func TestListUserReportsByUser(t *testing.T) {
 				})
 				require.NoError(t, err)
 				_, err = dal.UserReport().Insert(context.Background(), &models.UserReport{
-					ID:          uuid.MustParse("00000000-0000-0000-0000-000000000002"),
-					CreatedAt:   time.Date(2026, 1, 3, 3, 4, 5, 0, time.UTC),
-					UserSteamID: new(uint64(76561197997352479)),
-					AppID:       999999,
-					Rating:      3,
+					ID:                      uuid.MustParse("00000000-0000-0000-0000-000000000002"),
+					CreatedAt:               time.Date(2026, 1, 3, 3, 4, 5, 0, time.UTC),
+					UserSteamID:             new(uint64(76561197997352479)),
+					AppID:                   999999,
+					SteamInputDBRatingTotal: 3,
 					General: models.UserReportGeneral{
 						UsedControllers: []steamtypes.ControllerType{
 							steamtypes.ControllerTypeXboxOne,
@@ -223,7 +222,7 @@ func TestListUserReportsByUser(t *testing.T) {
 						"approved": false,
 						"app_id": 999999,
 						"rating": {
-							"rating": 3
+							"steaminputdb_rating_total": 3
 						},
 						"general": {
 							"used_controllers": ["controller_xboxone"]
@@ -248,11 +247,11 @@ func TestListUserReportsByUser(t *testing.T) {
 				})
 				require.NoError(t, err)
 				_, err = dal.UserReport().Insert(context.Background(), &models.UserReport{
-					ID:          uuid.MustParse("00000000-0000-0000-0000-000000000002"),
-					CreatedAt:   time.Date(2026, 1, 3, 3, 4, 5, 0, time.UTC),
-					UserSteamID: new(uint64(1)),
-					AppID:       999999,
-					Rating:      3,
+					ID:                      uuid.MustParse("00000000-0000-0000-0000-000000000002"),
+					CreatedAt:               time.Date(2026, 1, 3, 3, 4, 5, 0, time.UTC),
+					UserSteamID:             new(uint64(1)),
+					AppID:                   999999,
+					SteamInputDBRatingTotal: 3,
 					General: models.UserReportGeneral{
 						UsedControllers: []steamtypes.ControllerType{
 							steamtypes.ControllerTypeXboxOne,

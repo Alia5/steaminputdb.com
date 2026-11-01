@@ -94,6 +94,8 @@ type AppSteamInputAPISupport struct {
 	SIAPICameraNotes   string
 	SIAPIType          *SteamInputType
 
+	SIAPIRating ControllerSupportRating
+
 	Notes string
 }
 

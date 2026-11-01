@@ -53,7 +53,7 @@ func registerGetAppInfo(a huma.API, dal db.DAL, sc client.Client, useMemCache bo
 			Path:        "/v1/steam/appinfo/{app_id}",
 			Tags:        []string{"steam", "games", "controller support"},
 			Summary:     "Get Steam app and steaminputdb controller support infos",
-			Description: "Retrieve app information from Steam Store for a given app ID, additonally and optionally include steaminputdb controller support info",
+			Description: "Retrieve app information from Steam Store for a given app ID, additionally and optionally include steaminputdb controller support info",
 			Errors: []int{
 				http.StatusBadGateway,
 				http.StatusNotFound,
@@ -182,6 +182,7 @@ func registerGetAppInfo(a huma.API, dal db.DAL, sc client.Client, useMemCache bo
 					slog.Error("db update failed", "error", err)
 					return nil, err
 				}
+				appInfo.SteamInputDBRatingTotal = dbInfo.SteamInputDBRatingTotal
 				appInfo.ControllerSupportRating = dbInfo.ControllerSupportRating
 				appInfo.ControllerSupportNotes = dbInfo.ControllerSupportNotes
 				appInfo.MixedInputInfo = dbInfo.MixedInputInfo
@@ -191,7 +192,11 @@ func registerGetAppInfo(a huma.API, dal db.DAL, sc client.Client, useMemCache bo
 				appInfo.Glyphs = dbInfo.Glyphs
 			}
 
-			infoItem := mapModelToResponse(appInfo)
+			record := &appinfodal.AppInfoRecord{AppInfo: *appInfo}
+			if dbErr == nil {
+				record.ApprovedUserReportCount = dbInfo.ApprovedUserReportCount
+			}
+			infoItem := mapModelToResponse(record)
 
 			if useMemCache {
 				cache.Store(cacheKey, infoItem)

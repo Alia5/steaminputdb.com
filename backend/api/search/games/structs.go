@@ -26,7 +26,7 @@ type SteamTypeIncludeFilter struct {
 }
 
 type SteamInputDBInfoFilter struct {
-	IsSteamInputDbEnhanced *bool                       `json:"is_steam_input_db_enhanced,omitzero,omitempty" nullable:"true"`
+	IsSteamInputDbEnhanced *bool                       `json:"is_steam_input_db_enhanced,omitzero,omitempty" nullable:"true"` // nolint
 	ControllerSupport      *ControllerSupportFilter    `json:"controller_support,omitzero,omitempty"`
 	MixedInput             *MixedInputFilter           `json:"mixed_input,omitzero,omitempty"`
 	ControllerMod          *ControllerModFilter        `json:"controller_mod,omitzero,omitempty"`
@@ -158,6 +158,7 @@ type SearchAppsResponse struct {
 }
 
 type SIDBControllerSupport struct {
+	SteamInputDBRatingTotal models.ControllerSupportRating `json:"steaminputdb_rating_total"`
 	ControllerSupportRating models.ControllerSupportRating `json:"controller_support_rating"`
 	ControllerSupportNotes  *string                        `json:"controller_support_notes,omitempty"`
 	MixedInputInfo          *MixedInputInfo                `json:"mixed_input,omitempty"`
@@ -165,13 +166,15 @@ type SIDBControllerSupport struct {
 	SteamInputAPISupport    *SteamInputAPISupport          `json:"steaminputapi_support,omitempty"`
 	HWFeatures              []HWFeature                    `json:"hw_features,omitempty"`
 	HWFeatureNotes          *string                        `json:"hw_feature_notes,omitempty"`
+	ApprovedUserReportCount uint                           `json:"approved_user_report_count"`
 }
 
 type MixedInputInfo struct {
-	MixedInputType    *models.MixedInputSupportType `json:"type,omitempty,omitzero" nullable:"true"`
-	GlyphFlicker      *bool                         `json:"glyph_flicker,omitempty,omitzero" nullable:"true"`
-	Notes             string                        `json:"notes,omitzero,omitempty"`
-	MixedInputModURLs []MixedInputMods              `json:"mixed_input_mods,omitempty"`
+	MixedInputType    *models.MixedInputSupportType  `json:"type,omitempty,omitzero" nullable:"true"`
+	GlyphFlicker      *bool                          `json:"glyph_flicker,omitempty,omitzero" nullable:"true"`
+	Notes             string                         `json:"notes,omitzero,omitempty"`
+	MixedInputModURLs []MixedInputMods               `json:"mixed_input_mods,omitempty"`
+	Rating            models.ControllerSupportRating `json:"rating,omitempty,omitzero"`
 }
 
 type MixedInputMods struct {
@@ -198,6 +201,8 @@ type SteamInputAPISupport struct {
 	PixelsPer360   *string                          `json:"pixels_per_360,omitempty,omitzero" nullable:"true"`
 	SupportTags    models.SteamInputAPISupportTypes `json:"support_tags,omitempty"`
 	SteamInputType *models.SteamInputType           `json:"steam_input_type,omitempty,omitzero" nullable:"true"`
+
+	Rating models.ControllerSupportRating `json:"rating,omitempty,omitzero"`
 
 	Notes string `json:"notes,omitempty,omitzero"`
 }

@@ -3,11 +3,10 @@ package appinfo
 import (
 	"context"
 
-	"github.com/Alia5/steaminputdb.com/db/models"
 	"gorm.io/gorm"
 )
 
-func (d *dal) GetList(ctx context.Context, appIDs []uint32, include AppInfoInclude) ([]models.AppInfo, error) {
+func (d *dal) GetList(ctx context.Context, appIDs []uint32, include AppInfoInclude) ([]AppInfoRecord, error) {
 	q := d.db.WithContext(ctx)
 	if include.ControllerSupport {
 		q = q.Joins("ControllerSupport")
@@ -36,10 +35,12 @@ func (d *dal) GetList(ctx context.Context, appIDs []uint32, include AppInfoInclu
 			Preload("Glyphs.GlyphCtrlSupport").
 			Preload("Glyphs.GlyphTags")
 	}
-	appInfos := []models.AppInfo{}
-	err := q.Find(&appInfos, "app_infos.app_id IN ?", appIDs).Error
+	records := []AppInfoRecord{}
+	err := q.Table("app_infos").
+		Select("app_infos.*, (SELECT COUNT(*) FROM user_reports WHERE user_reports.app_id = app_infos.app_id AND user_reports.approved = TRUE) AS approved_user_report_count").
+		Find(&records, "app_infos.app_id IN ?", appIDs).Error
 	if err != nil {
 		return nil, err
 	}
-	return appInfos, nil
+	return records, nil
 }

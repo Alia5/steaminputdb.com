@@ -58,8 +58,10 @@ type AppInfo struct {
 	HWFeatureNotes       *string
 	Glyphs               *AppGlyphs `gorm:"foreignKey:AppID"`
 
+	SteamInputDBRatingTotal ControllerSupportRating
 	ControllerSupportRating ControllerSupportRating
-	ControllerSupportNotes  *string
+
+	ControllerSupportNotes *string
 }
 
 type AppPlatforms struct {

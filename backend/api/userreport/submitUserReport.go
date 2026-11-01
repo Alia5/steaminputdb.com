@@ -24,7 +24,7 @@ type SubmitUserReportRequest struct {
 type UserReport struct {
 	ID                    *uuid.UUID              `json:"id,omitempty,omitzero" readonly:"true" nullable:"false" format:"uuid"`
 	CreatedAt             *time.Time              `json:"created_at,omitempty,omitzero" readonly:"true" nullable:"false" format:"date-time"`
-	SteamUserId           *uint64                 `json:"steam_user_id,omitempty,omitzero" readonly:"true" nullable:"true"`
+	SteamUserId           *uint64                 `json:"steam_user_id,omitempty,omitzero" readonly:"true" nullable:"true"` // nolint
 	Approved              bool                    `json:"approved" required:"false" readonly:"true"`
 	AppID                 uint32                  `json:"app_id" required:"false" readonly:"true" nullable:"false"`
 	General               UserReportGeneralInfo   `json:"general"`
@@ -73,9 +73,10 @@ type UserReportGlyphController struct {
 }
 
 type UserReportMixedInput struct {
-	Type         *models.MixedInputSupportType `json:"type,omitempty,omitzero"`
-	GlyphFlicker *bool                         `json:"glyph_flicker,omitempty,omitzero"`
-	Notes        *string                       `json:"notes,omitempty,omitzero"`
+	Type         *models.MixedInputSupportType  `json:"type,omitempty,omitzero"`
+	GlyphFlicker *bool                          `json:"glyph_flicker,omitempty,omitzero"`
+	Notes        *string                        `json:"notes,omitempty,omitzero"`
+	Rating       models.ControllerSupportRating `json:"rating,omitempty,omitzero"`
 }
 
 type UserReportSIAPISupport struct {
@@ -85,6 +86,7 @@ type UserReportSIAPISupport struct {
 	CameraNotes       *string                         `json:"camera_notes,omitempty,omitzero"`
 	Tags              []UserReportSIAPITag            `json:"tags,omitempty,omitzero"`
 	Glyphs            []UserReportSIAPIGlyph          `json:"glyphs,omitempty,omitzero"`
+	Rating            models.ControllerSupportRating  `json:"rating,omitempty,omitzero"`
 	Notes             *string                         `json:"notes,omitempty,omitzero"`
 }
 
@@ -104,7 +106,8 @@ type UserReportMod struct {
 }
 
 type UserReportRating struct {
-	Rating models.ControllerSupportRating `json:"rating" required:"true"`
+	SteamInputDBRatingTotal models.ControllerSupportRating `json:"steaminputdb_rating_total" required:"true"`
+	ControllerSupportRating models.ControllerSupportRating `json:"controller_support_rating,omitempty,omitzero"`
 }
 
 type SubmitUserReportResponse struct {
@@ -172,10 +175,7 @@ func SubmitUserReport(a huma.API, dal db.DAL) {
 			return nil, err
 		}
 
-		responseReport, err := dbToResponse(report)
-		if err != nil {
-			return nil, err
-		}
+		responseReport := dbToResponse(report)
 
 		return &SubmitUserReportResponse{
 			Body: responseReport,

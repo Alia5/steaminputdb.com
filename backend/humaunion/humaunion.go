@@ -175,7 +175,7 @@ func (f FieldsToAllOf[T]) Schema(r huma.Registry) *huma.Schema {
 	}
 }
 
-func hasRequiredFields(v reflect.Value, data []byte) bool {
+func hasRequiredFields(v reflect.Value, data []byte) bool { // nolint
 	keys := map[string]json.RawMessage{}
 	if err := json.Unmarshal(data, &keys); err != nil {
 		return true
@@ -183,7 +183,7 @@ func hasRequiredFields(v reflect.Value, data []byte) bool {
 	return requiredFieldsPresent(v, keys)
 }
 
-func requiredFieldsPresent(v reflect.Value, keys map[string]json.RawMessage) bool {
+func requiredFieldsPresent(v reflect.Value, keys map[string]json.RawMessage) bool { //nolint
 	for v.Kind() == reflect.Pointer {
 		if v.IsNil() {
 			return true
@@ -219,7 +219,7 @@ func requiredFieldsPresent(v reflect.Value, keys map[string]json.RawMessage) boo
 	return true
 }
 
-func hasMatchingConstOrEnumTags(v reflect.Value) bool {
+func hasMatchingConstOrEnumTags(v reflect.Value) bool { // nolint
 	for v.Kind() == reflect.Pointer {
 		if v.IsNil() {
 			return true

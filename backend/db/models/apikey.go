@@ -2,7 +2,7 @@ package models
 
 import "time"
 
-type ApiKey struct {
+type ApiKey struct { // nolint
 	ID        uint      `gorm:"primaryKey"`
 	Key       string    `gorm:"unique;not null"`
 	Name      string    `gorm:"not null"`

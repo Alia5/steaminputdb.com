@@ -39,10 +39,7 @@ func GetUserReport(a huma.API, dal db.DAL) {
 			return nil, err
 		}
 
-		responseReport, err := dbToResponse(report)
-		if err != nil {
-			return nil, err
-		}
+		responseReport := dbToResponse(report)
 
 		return &GetUserReportResponse{
 			Body: responseReport,

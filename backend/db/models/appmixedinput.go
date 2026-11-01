@@ -38,6 +38,7 @@ type AppMixedInputInfo struct {
 	MixedInputGlyphFlicker *bool
 	MixedInputNotes        string
 	MixedInputModLinks     []*MixedInputModLinks `gorm:"foreignKey:AppID"`
+	MixedInputRating       ControllerSupportRating
 }
 
 type MixedInputModLinks struct {

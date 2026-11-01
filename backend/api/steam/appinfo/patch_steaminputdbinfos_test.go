@@ -15,6 +15,7 @@ import (
 	sidbtest "github.com/Alia5/steaminputdb.com/testing"
 	"github.com/danielgtaylor/huma/v2/humatest"
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -41,12 +42,14 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 	cookieHeader := "Cookie: token=" + tokenString
 
 	fullBody := `{
-		"controller_support_rating": 5,
+		"steaminputdb_rating_total": 5,
+		"controller_support_rating": 3,
 		"controller_support_notes": "notes",
 		"mixed_input": {
 			"type": 3,
 			"glyph_flicker": true,
 			"notes": "mixed notes",
+			"rating": 4,
 			"mixed_input_mods": [
 				{"url": "https://example.com/a", "name": "Mod A"},
 				{"url": "", "name": ""},
@@ -70,6 +73,7 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 			"pixels_per_360": "1234",
 			"steam_input_type": 3,
 			"support_tags": [2, 3],
+			"rating": 4,
 			"notes": "siapi notes"
 		},
 		"hw_features": [
@@ -139,12 +143,15 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 				"store_url_path": "",
 				"type": "",
 				"steaminputdb_info": {
-					"controller_support_rating": 5,
+					"approved_user_report_count": 0,
+					"steaminputdb_rating_total": 5,
+					"controller_support_rating": 3,
 					"controller_support_notes": "notes",
 					"mixed_input": {
 						"type": 3,
 						"glyph_flicker": true,
 						"notes": "mixed notes",
+						"rating": 4,
 						"mixed_input_mods": [
 							{"url": "https://example.com/a", "name": "Mod A"},
 							{"url": "https://example.com/b", "name": "Mod B"}
@@ -165,6 +172,7 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 						"pixels_per_360": "1234",
 						"steam_input_type": 3,
 						"support_tags": [2, 3],
+						"rating": 4,
 						"notes": "siapi notes"
 					},
 					"hw_features": [
@@ -185,7 +193,7 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 		{
 			name:           "SUCCESS_TRUSTED_MOD",
 			path:           path,
-			body:           `{"controller_support_rating": 4}`,
+			body:           `{"steaminputdb_rating_total": 4}`,
 			expectedStatus: http.StatusOK,
 			expectedBody: `{
 				"app_id": 999999,
@@ -193,7 +201,9 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 				"store_url_path": "",
 				"type": "",
 				"steaminputdb_info": {
-					"controller_support_rating": 4
+					"approved_user_report_count": 0,
+					"steaminputdb_rating_total": 4,
+					"controller_support_rating": 0
 				}
 			}`,
 			setup: func(t *testing.T, api humatest.TestAPI, dal db.DAL) {
@@ -208,7 +218,7 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 		{
 			name:           "OMITTED_FIELDS_KEEP_EXISTING_INFOS",
 			path:           path,
-			body:           `{"controller_support_rating": 4}`,
+			body:           `{"steaminputdb_rating_total": 4}`,
 			expectedStatus: http.StatusOK,
 			expectedBody: `{
 				"app_id": 999999,
@@ -216,12 +226,15 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 				"store_url_path": "",
 				"type": "",
 				"steaminputdb_info": {
-					"controller_support_rating": 4,
+					"approved_user_report_count": 0,
+					"steaminputdb_rating_total": 4,
+					"controller_support_rating": 3,
 					"controller_support_notes": "notes",
 					"mixed_input": {
 						"type": 3,
 						"glyph_flicker": true,
 						"notes": "mixed notes",
+						"rating": 4,
 						"mixed_input_mods": [
 							{"url": "https://example.com/a", "name": "Mod A"},
 							{"url": "https://example.com/b", "name": "Mod B"}
@@ -242,6 +255,7 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 						"pixels_per_360": "1234",
 						"steam_input_type": 3,
 						"support_tags": [2, 3],
+						"rating": 4,
 						"notes": "siapi notes"
 					},
 					"hw_features": [
@@ -264,7 +278,7 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 		{
 			name:           "WRITES_MOD_LOG",
 			path:           path,
-			body:           `{"controller_support_rating": 4}`,
+			body:           `{"steaminputdb_rating_total": 4}`,
 			expectedStatus: http.StatusOK,
 			expectedBody: `{
 				"app_id": 999999,
@@ -272,7 +286,9 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 				"store_url_path": "",
 				"type": "",
 				"steaminputdb_info": {
-					"controller_support_rating": 4
+					"approved_user_report_count": 0,
+					"steaminputdb_rating_total": 4,
+					"controller_support_rating": 0
 				}
 			}`,
 			setup: func(t *testing.T, api humatest.TestAPI, dal db.DAL) {
@@ -290,14 +306,14 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 				assert.Equal(t, models.ModEventTypeControllerInfoUpdated, events[0].Event)
 				require.NotNil(t, events[0].UserSteamID)
 				assert.Equal(t, uint64(76561197997352479), *events[0].UserSteamID)
-				assert.JSONEq(t, `{"AppID": 999999, "Body": {"controller_support_rating": 4}}`, string(events[0].Info))
+				assert.JSONEq(t, `{"AppID": 999999, "Body": {"steaminputdb_rating_total": 4}}`, string(events[0].Info))
 			},
 		},
 		{
 			name: "ONLY_STEAM_INPUT_TYPE_CREATES_SECTION",
 			path: path,
 			body: `{
-				"controller_support_rating": 0,
+				"steaminputdb_rating_total": 0,
 				"steaminputapi_support": {"camera_support": 0, "steam_input_type": 3}
 			}`,
 			expectedStatus: http.StatusOK,
@@ -307,6 +323,8 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 				"store_url_path": "",
 				"type": "",
 				"steaminputdb_info": {
+					"approved_user_report_count": 0,
+					"steaminputdb_rating_total": 0,
 					"controller_support_rating": 0,
 					"steaminputapi_support": {
 						"camera_support": 0,
@@ -327,7 +345,7 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 			name: "EMPTY_SECTIONS_DO_NOT_CREATE_SECTIONS",
 			path: path,
 			body: `{
-				"controller_support_rating": 4,
+				"steaminputdb_rating_total": 4,
 				"mixed_input": {"type": null, "glyph_flicker": null, "notes": "", "mixed_input_mods": []},
 				"glyphs": {"autodetect": null, "manual_select": null, "notes": "", "controllers": []},
 				"steaminputapi_support": {"glyphs": [], "camera_support": null, "pixels_per_360": null, "steam_input_type": null, "notes": "", "support_tags": []},
@@ -340,7 +358,9 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 				"store_url_path": "",
 				"type": "",
 				"steaminputdb_info": {
-					"controller_support_rating": 4
+					"approved_user_report_count": 0,
+					"steaminputdb_rating_total": 4,
+					"controller_support_rating": 0
 				}
 			}`,
 			setup: func(t *testing.T, api humatest.TestAPI, dal db.DAL) {
@@ -356,7 +376,7 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 			name: "GLYPH_TAGS_WITHOUT_GLYPHS_KEEP_GLYPH_INFO",
 			path: path,
 			body: `{
-				"controller_support_rating": 5,
+				"steaminputdb_rating_total": 5,
 				"steaminputapi_support": {"glyphs": [3], "camera_support": 0, "pixels_per_360": ""}
 			}`,
 			expectedStatus: http.StatusOK,
@@ -366,12 +386,15 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 				"store_url_path": "",
 				"type": "",
 				"steaminputdb_info": {
-					"controller_support_rating": 5,
+					"approved_user_report_count": 0,
+					"steaminputdb_rating_total": 5,
+					"controller_support_rating": 3,
 					"controller_support_notes": "notes",
 					"mixed_input": {
 						"type": 3,
 						"glyph_flicker": true,
 						"notes": "mixed notes",
+						"rating": 4,
 						"mixed_input_mods": [
 							{"url": "https://example.com/a", "name": "Mod A"},
 							{"url": "https://example.com/b", "name": "Mod B"}
@@ -412,7 +435,7 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 			name: "ZERO_VALUES_AND_EMPTY_ARRAYS_CLEAR_EXISTING_INFOS",
 			path: path,
 			body: `{
-				"controller_support_rating": 0,
+				"steaminputdb_rating_total": 0,
 				"controller_support_notes": "",
 				"mixed_input": {"type": 0, "glyph_flicker": false, "notes": "", "mixed_input_mods": [{"url": "", "name": ""}]},
 				"glyphs": {"autodetect": false, "manual_select": false, "notes": "", "controllers": []},
@@ -426,7 +449,9 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 				"store_url_path": "",
 				"type": "",
 				"steaminputdb_info": {
-					"controller_support_rating": 0,
+					"approved_user_report_count": 0,
+					"steaminputdb_rating_total": 5,
+					"controller_support_rating": 3,
 					"controller_support_notes": "",
 					"mixed_input": {
 						"type": 0,
@@ -450,6 +475,42 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 				require.NoError(t, err)
 				resp := api.Patch(path, cookieHeader, strings.NewReader(fullBody))
 				require.Equal(t, http.StatusOK, resp.Code, "body: %s", resp.Body.String())
+			},
+		},
+		{
+			name:           "APPROVED_USER_REPORT_COUNT",
+			path:           path,
+			body:           `{"steaminputdb_rating_total": 4}`,
+			expectedStatus: http.StatusOK,
+			expectedBody: `{
+				"app_id": 999999,
+				"name": "Test App",
+				"store_url_path": "",
+				"type": "",
+				"steaminputdb_info": {
+					"approved_user_report_count": 2,
+					"steaminputdb_rating_total": 4,
+					"controller_support_rating": 0
+				}
+			}`,
+			setup: func(t *testing.T, api humatest.TestAPI, dal db.DAL) {
+				err := dal.SteamUser().Insert(context.Background(), &models.SteamUser{
+					SteamID:     76561197997352479,
+					PersonaName: "TestUser",
+					TrustedMod:  true,
+				})
+				require.NoError(t, err)
+				reports := []models.UserReport{
+					{AppID: 999999, Approved: true},
+					{AppID: 999999, Approved: true},
+					{AppID: 999999, Approved: false},
+					{AppID: 123, Approved: true},
+				}
+				for _, report := range reports {
+					report.ID = uuid.New()
+					_, err = dal.UserReport().Insert(context.Background(), &report)
+					require.NoError(t, err)
+				}
 			},
 		},
 	}

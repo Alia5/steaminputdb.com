@@ -5,13 +5,14 @@ import (
 	"github.com/Alia5/steaminputdb.com/steam/steamtypes"
 )
 
-func reqToDbReport(steamId uint64, req *SubmitUserReportRequest) *models.UserReport {
+func reqToDbReport(steamId uint64, req *SubmitUserReportRequest) *models.UserReport { // nolint
 	report := &models.UserReport{
 		UserSteamID: &steamId,
 		AppID:       req.AppID,
 		Approved:    false,
 
-		Rating: req.Body.Rating.Rating,
+		SteamInputDBRatingTotal: req.Body.Rating.SteamInputDBRatingTotal,
+		ControllerSupportRating: req.Body.Rating.ControllerSupportRating,
 	}
 
 	report.General = models.UserReportGeneral{
@@ -50,6 +51,7 @@ func reqToDbReport(steamId uint64, req *SubmitUserReportRequest) *models.UserRep
 			MixedInputSupport:      req.Body.MixedInput.Type,
 			MixedInputGlyphFlicker: req.Body.MixedInput.GlyphFlicker,
 			MixedInputNotes:        req.Body.MixedInput.Notes,
+			MixedInputRating:       req.Body.MixedInput.Rating,
 		}
 	}
 	if req.Body.HWFeatures != nil {
@@ -69,6 +71,7 @@ func reqToDbReport(steamId uint64, req *SubmitUserReportRequest) *models.UserRep
 			SIAPICameraNotes:       req.Body.SteamInputAPISupport.CameraNotes,
 			SIAPINotes:             req.Body.SteamInputAPISupport.Notes,
 			SIAPIPixelsPer360:      req.Body.SteamInputAPISupport.PixelsPer360,
+			SIAPIRating:            req.Body.SteamInputAPISupport.Rating,
 		}
 
 		for _, t := range req.Body.SteamInputAPISupport.Tags {
@@ -94,14 +97,17 @@ func reqToDbReport(steamId uint64, req *SubmitUserReportRequest) *models.UserRep
 	return report
 }
 
-func dbToResponse(report *models.UserReport) (*UserReport, error) {
+func dbToResponse(report *models.UserReport) *UserReport {
 	res := &UserReport{
 		ID:          &report.ID,
 		CreatedAt:   &report.CreatedAt,
 		SteamUserId: report.UserSteamID,
 		Approved:    report.Approved,
 		AppID:       report.AppID,
-		Rating:      UserReportRating{Rating: report.Rating},
+		Rating: UserReportRating{
+			SteamInputDBRatingTotal: report.SteamInputDBRatingTotal,
+			ControllerSupportRating: report.ControllerSupportRating,
+		},
 		General: UserReportGeneralInfo{
 			UsedControllers:          report.General.UsedControllers,
 			UnlistedControllerName:   report.General.UnlistedControllerName,
@@ -120,6 +126,7 @@ func dbToResponse(report *models.UserReport) (*UserReport, error) {
 			Type:         report.MixedInput.MixedInputSupport,
 			GlyphFlicker: report.MixedInput.MixedInputGlyphFlicker,
 			Notes:        report.MixedInput.MixedInputNotes,
+			Rating:       report.MixedInput.MixedInputRating,
 		},
 		HWFeatures: &UserReportHWFeatures{},
 		SteamInputAPISupport: &UserReportSIAPISupport{
@@ -127,6 +134,7 @@ func dbToResponse(report *models.UserReport) (*UserReport, error) {
 			CameraSupportType: report.SIAPI.SIAPICameraSupportType,
 			PixelsPer360:      report.SIAPI.SIAPIPixelsPer360,
 			CameraNotes:       report.SIAPI.SIAPICameraNotes,
+			Rating:            report.SIAPI.SIAPIRating,
 			Notes:             report.SIAPI.SIAPINotes,
 		},
 	}
@@ -163,5 +171,5 @@ func dbToResponse(report *models.UserReport) (*UserReport, error) {
 			Name: m.Name,
 		})
 	}
-	return res, nil
+	return res
 }

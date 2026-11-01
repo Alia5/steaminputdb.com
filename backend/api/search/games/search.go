@@ -287,7 +287,7 @@ func searchSteamStoreEnhanced(ctx context.Context, dal db.DAL, req *SearchAppsRe
 		}, nil
 	}
 
-	dbAppInfoMap := map[uint32]models.AppInfo{}
+	dbAppInfoMap := map[uint32]appinfo.AppInfoRecord{}
 	if req.Body.Include.SteamInputDBInfo {
 		appIds := make([]uint32, 0, len(queryResp.StoreItems))
 		for _, storeItem := range queryResp.StoreItems {
@@ -325,8 +325,8 @@ func searchSteamStoreEnhanced(ctx context.Context, dal db.DAL, req *SearchAppsRe
 					)
 				case AppOrderByControllerSupportRating:
 					r = cmp.Compare(
-						dbAppInfoMap[a.GetAppid()].ControllerSupportRating,
-						dbAppInfoMap[b.GetAppid()].ControllerSupportRating,
+						dbAppInfoMap[a.GetAppid()].SteamInputDBRatingTotal,
+						dbAppInfoMap[b.GetAppid()].SteamInputDBRatingTotal,
 					)
 				}
 				if req.Body.Order.Direction == OrderDesc {

@@ -22,7 +22,8 @@ import (
 
 var reqBody = `{
 		"rating": {
-			"rating": 4
+			"steaminputdb_rating_total": 4,
+			"controller_support_rating": 3
 		},
 		"general": {
 			"used_controllers": ["controller_xboxone", "controller_generic"],
@@ -51,7 +52,8 @@ var reqBody = `{
 		"mixed_input": {
 			"type": 2,
 			"glyph_flicker": false,
-			"notes": "mixed notes"
+			"notes": "mixed notes",
+			"rating": 4
 		},
 		"hw_features": {
 			"features": [
@@ -79,6 +81,7 @@ var reqBody = `{
 					"selected": true
 				}
 			],
+			"rating": 4,
 			"notes": "siapi notes"
 		},
 		"controller_support_mods": [
@@ -158,9 +161,9 @@ func TestSubmitUserReport(t *testing.T) {
 				})
 				require.NoError(t, err)
 				_, err = dal.UserReport().Insert(context.Background(), &models.UserReport{
-					UserSteamID: new(uint64(76561197997352479)),
-					AppID:       999999,
-					Rating:      1,
+					UserSteamID:             new(uint64(76561197997352479)),
+					AppID:                   999999,
+					SteamInputDBRatingTotal: 1,
 				})
 				require.NoError(t, err)
 			},
@@ -188,7 +191,8 @@ func TestSubmitUserReport(t *testing.T) {
 				"approved": false,
 				"app_id": 999999,
 				"rating": {
-					"rating": 4
+					"steaminputdb_rating_total": 4,
+					"controller_support_rating": 3
 				},
 				"general": {
 					"used_controllers": ["controller_xboxone", "controller_generic"],
@@ -217,7 +221,8 @@ func TestSubmitUserReport(t *testing.T) {
 				"mixed_input": {
 					"type": 2,
 					"glyph_flicker": false,
-					"notes": "mixed notes"
+					"notes": "mixed notes",
+					"rating": 4
 				},
 				"hw_features": {
 					"features": [
@@ -245,6 +250,7 @@ func TestSubmitUserReport(t *testing.T) {
 							"selected": true
 						}
 					],
+					"rating": 4,
 					"notes": "siapi notes"
 				},
 				"controller_support_mods": [
@@ -260,7 +266,7 @@ func TestSubmitUserReport(t *testing.T) {
 			path: "/v1/userreport/999999",
 			body: `{
 				"rating": {
-					"rating": 2
+					"steaminputdb_rating_total": 2
 				},
 				"general": {
 					"used_controllers": ["controller_ps5"]
@@ -275,7 +281,7 @@ func TestSubmitUserReport(t *testing.T) {
 				"approved": false,
 				"app_id": 999999,
 				"rating": {
-					"rating": 2
+					"steaminputdb_rating_total": 2
 				},
 				"general": {
 					"used_controllers": ["controller_ps5"]

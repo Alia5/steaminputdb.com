@@ -9,13 +9,14 @@ import (
 )
 
 type DAL interface {
-	Get(ctx context.Context, appID uint32, include AppInfoInclude) (*models.AppInfo, error)
-	GetList(ctx context.Context, appIDs []uint32, include AppInfoInclude) ([]models.AppInfo, error)
+	Get(ctx context.Context, appID uint32, include AppInfoInclude) (*AppInfoRecord, error)
+	GetList(ctx context.Context, appIDs []uint32, include AppInfoInclude) ([]AppInfoRecord, error)
 	Find(ctx context.Context, search AppInfoSearch) (*AppInfoSearchResult, error)
 
 	Insert(ctx context.Context, appInfo *models.AppInfo) error
 	UpdateBaseInfo(ctx context.Context, appInfo *models.AppInfo) error
 	UpdateSteamInputDBInfo(ctx context.Context, appInfo *models.AppInfo, modEvent *models.ModEvent) error
+	UpdateSteamInputDBRatingTotal(ctx context.Context, appID uint32, rating models.ControllerSupportRating, tx *gorm.DB) error
 	UpdateControllerSupportRating(ctx context.Context, appID uint32, rating models.ControllerSupportRating, tx *gorm.DB) error
 	UpdateControllerSupportNotes(ctx context.Context, appID uint32, notes *string, tx *gorm.DB) error
 	UpdateMixedInputInfo(ctx context.Context, appID uint32, info *models.AppMixedInputInfo, tx *gorm.DB) error
@@ -42,7 +43,12 @@ type AppInfoInclude struct {
 	SteamInputDBInfo  bool
 }
 
-func (d *dal) Get(ctx context.Context, appID uint32, include AppInfoInclude) (*models.AppInfo, error) {
+type AppInfoRecord struct {
+	models.AppInfo
+	ApprovedUserReportCount uint
+}
+
+func (d *dal) Get(ctx context.Context, appID uint32, include AppInfoInclude) (*AppInfoRecord, error) {
 	q := d.db.WithContext(ctx)
 
 	if include.ControllerSupport {
@@ -73,22 +79,25 @@ func (d *dal) Get(ctx context.Context, appID uint32, include AppInfoInclude) (*m
 			Preload("Glyphs.GlyphTags")
 	}
 
-	appInfo := &models.AppInfo{}
-	res := q.Limit(1).Find(appInfo, "app_infos.app_id = ?", appID)
+	record := &AppInfoRecord{}
+	res := q.Table("app_infos").
+		Select("app_infos.*, (SELECT COUNT(*) FROM user_reports WHERE user_reports.app_id = app_infos.app_id AND user_reports.approved = TRUE) AS approved_user_report_count").
+		Limit(1).
+		Find(record, "app_infos.app_id = ?", appID)
 	if res.Error != nil {
 		return nil, res.Error
 	}
 	if res.RowsAffected == 0 {
 		return nil, gorm.ErrRecordNotFound
 	}
-	return appInfo, nil
+	return record, nil
 }
 
 func (d *dal) Insert(ctx context.Context, appInfo *models.AppInfo) error {
 	return d.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		err := tx.Omit(
 			clause.Associations,
-			"controller_support_rating", "controller_support_notes", "hw_feature_notes",
+			"steam_input_db_rating_total", "controller_support_rating", "controller_support_notes", "hw_feature_notes",
 		).Clauses(clause.OnConflict{
 			Columns: []clause.Column{
 				{
@@ -108,7 +117,7 @@ func (d *dal) UpdateBaseInfo(ctx context.Context, appInfo *models.AppInfo) error
 	return d.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		err := tx.Model(appInfo).Select("*").Omit(
 			clause.Associations,
-			"created_at", "controller_support_rating", "controller_support_notes", "hw_feature_notes",
+			"created_at", "steam_input_db_rating_total", "controller_support_rating", "controller_support_notes", "hw_feature_notes",
 		).Updates(appInfo).Error
 		if err != nil {
 			return err

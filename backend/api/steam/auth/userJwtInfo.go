@@ -23,7 +23,7 @@ type UserJWTInfo struct {
 	LocCountryCode           string    `json:"loccountrycode"`
 }
 
-func SteamIdFromContext(c context.Context) (uint64, error) {
+func SteamIdFromContext(c context.Context) (uint64, error) { // nolint
 	steamID, ok := c.Value(ctx.KeySteamID).(string)
 	if !ok || steamID == "" {
 		return 0, huma.Error401Unauthorized("authentication error")

@@ -10,9 +10,24 @@ import (
 
 func (d *dal) UpdateSteamInputDBInfo(ctx context.Context, appInfo *models.AppInfo, modEvent *models.ModEvent) error {
 	return d.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		err := d.UpdateControllerSupportRating(ctx, appInfo.AppID, appInfo.ControllerSupportRating, tx)
-		if err != nil {
-			return err
+		ratings := map[string]any{}
+		if appInfo.SteamInputDBRatingTotal != models.ControllerSupportRatingNone {
+			ratings["steam_input_db_rating_total"] = appInfo.SteamInputDBRatingTotal
+		}
+		if appInfo.ControllerSupportRating != models.ControllerSupportRatingNone {
+			ratings["controller_support_rating"] = appInfo.ControllerSupportRating
+		}
+		var err error
+		if len(ratings) > 0 {
+			res := tx.Model(&models.AppInfo{}).
+				Where("app_id = ?", appInfo.AppID).
+				UpdateColumns(ratings)
+			if res.Error != nil {
+				return res.Error
+			}
+			if res.RowsAffected == 0 {
+				return gorm.ErrRecordNotFound
+			}
 		}
 		if appInfo.ControllerSupportNotes != nil {
 			err = d.UpdateControllerSupportNotes(ctx, appInfo.AppID, appInfo.ControllerSupportNotes, tx)
@@ -75,6 +90,29 @@ func (d *dal) UpdateControllerSupportRating(
 	res := tx.Model(&models.AppInfo{}).
 		Where("app_id = ?", appID).
 		UpdateColumn("controller_support_rating", rating)
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return nil
+}
+
+func (d *dal) UpdateSteamInputDBRatingTotal(
+	ctx context.Context,
+	appID uint32,
+	rating models.ControllerSupportRating,
+	tx *gorm.DB,
+) error {
+	if tx == nil {
+		tx = d.db
+	}
+	tx = tx.WithContext(ctx)
+
+	res := tx.Model(&models.AppInfo{}).
+		Where("app_id = ?", appID).
+		UpdateColumn("steam_input_db_rating_total", rating)
 	if res.Error != nil {
 		return res.Error
 	}

@@ -40,7 +40,7 @@ Listing not yet approved reports is restricted to the same logged in user or mod
 	}, func(ctx context.Context, req *ListUserReportsByUserRequest) (*UserReportListResponse, error) {
 		// only allow listing unapproved for the same user, or admins/trusted mods
 		if !req.Approved {
-			steamId, err := auth.SteamIdFromContext(ctx)
+			steamId, err := auth.SteamIdFromContext(ctx) // nolint
 			if err != nil {
 				return nil, err
 			}
@@ -81,10 +81,7 @@ Listing not yet approved reports is restricted to the same logged in user or mod
 
 		items := make([]UserReport, 0, len(result.Items))
 		for _, report := range result.Items {
-			item, err := dbToResponse(report)
-			if err != nil {
-				return nil, err
-			}
+			item := dbToResponse(report)
 			items = append(items, *item)
 		}
 

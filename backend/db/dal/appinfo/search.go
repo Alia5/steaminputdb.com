@@ -52,7 +52,7 @@ type AppInfoFilter struct {
 	SteamAppTypes                   []string
 	ControllerSupportRating         *models.ControllerSupportRating
 	ControllerSupportRatingOrBetter bool
-	SteamInputDbEnhanced            *bool
+	SteamInputDbEnhanced            *bool // nolint
 }
 
 type AppMixedInputInfoFilter struct {
@@ -82,7 +82,7 @@ type AppHWFeaturesFilter struct {
 }
 
 type AppInfoSearchResult struct {
-	Items []models.AppInfo
+	Items []AppInfoRecord
 	Total int64
 }
 
@@ -142,13 +142,13 @@ func (d *dal) Find(ctx context.Context, search AppInfoSearch) (*AppInfoSearchRes
 		}
 		if search.AppInfo.ControllerSupportRating != nil {
 			if search.AppInfo.ControllerSupportRatingOrBetter {
-				q = q.Where("COALESCE(app_infos.controller_support_rating, 0) >= ?", *search.AppInfo.ControllerSupportRating)
+				q = q.Where("COALESCE(app_infos.steam_input_db_rating_total, 0) >= ?", *search.AppInfo.ControllerSupportRating)
 			} else {
-				q = q.Where("COALESCE(app_infos.controller_support_rating, 0) = ?", *search.AppInfo.ControllerSupportRating)
+				q = q.Where("COALESCE(app_infos.steam_input_db_rating_total, 0) = ?", *search.AppInfo.ControllerSupportRating)
 			}
 		}
 		if search.AppInfo.SteamInputDbEnhanced != nil {
-			enhanced := d.db.Where("COALESCE(app_infos.controller_support_rating, 0) > 0")
+			enhanced := d.db.Where("COALESCE(app_infos.steam_input_db_rating_total, 0) > 0")
 			enhanced = enhanced.Or("COALESCE(app_infos.controller_support_notes, '') <> ''")
 			enhanced = enhanced.Or("COALESCE(app_infos.hw_feature_notes, '') <> ''")
 			enhanced = enhanced.Or("app_infos.app_id IN (?)", d.db.Model(&models.AppMixedInputInfo{}).Select("app_id"))
@@ -245,7 +245,7 @@ func (d *dal) Find(ctx context.Context, search AppInfoSearch) (*AppInfoSearchRes
 			if search.Order.Direction == OrderDesc {
 				direction = "DESC"
 			}
-			q = q.Order("COALESCE(app_infos.controller_support_rating, 0) " + direction)
+			q = q.Order("COALESCE(app_infos.steam_input_db_rating_total, 0) " + direction)
 		} else {
 			q = q.Order(
 				clause.OrderByColumn{
@@ -281,8 +281,11 @@ func (d *dal) Find(ctx context.Context, search AppInfoSearch) (*AppInfoSearchRes
 		q = q.Offset(*search.Offset)
 	}
 
-	result.Items = []models.AppInfo{}
-	err = q.Limit(search.Limit).Find(&result.Items).Error
+	result.Items = []AppInfoRecord{}
+	err = q.Table("app_infos").
+		Select("app_infos.*, (SELECT COUNT(*) FROM user_reports WHERE user_reports.app_id = app_infos.app_id AND user_reports.approved = TRUE) AS approved_user_report_count").
+		Limit(search.Limit).
+		Find(&result.Items).Error
 	if err != nil {
 		return nil, err
 	}

@@ -16,13 +16,14 @@ type UserReport struct {
 	UpdatedAt   time.Time `gorm:"not null"` // probably not used
 	Approved    bool      `gorm:"not null;index;default:false"`
 
-	Rating                ControllerSupportRating
-	General               UserReportGeneral                `gorm:"embedded"`
-	Glyphs                UserReportGlyphs                 `gorm:"embedded"`
-	MixedInput            UserReportMixedInput             `gorm:"embedded"`
-	HWFeatures            []UserReportHWFeature            `gorm:"serializer:json;type:jsonb"`
-	SIAPI                 UserReportSIAPISupport           `gorm:"embedded"`
-	ControllerSupportMods []UserReportControllerSupportMod `gorm:"serializer:json;type:jsonb"`
+	SteamInputDBRatingTotal ControllerSupportRating
+	ControllerSupportRating ControllerSupportRating
+	General                 UserReportGeneral                `gorm:"embedded"`
+	Glyphs                  UserReportGlyphs                 `gorm:"embedded"`
+	MixedInput              UserReportMixedInput             `gorm:"embedded"`
+	HWFeatures              []UserReportHWFeature            `gorm:"serializer:json;type:jsonb"`
+	SIAPI                   UserReportSIAPISupport           `gorm:"embedded"`
+	ControllerSupportMods   []UserReportControllerSupportMod `gorm:"serializer:json;type:jsonb"`
 
 	//
 
@@ -56,6 +57,7 @@ type UserReportMixedInput struct {
 	MixedInputSupport      *MixedInputSupportType `gorm:"index"`
 	MixedInputGlyphFlicker *bool
 	MixedInputNotes        *string
+	MixedInputRating       ControllerSupportRating
 }
 
 type UserReportHWFeature struct {
@@ -72,6 +74,7 @@ type UserReportSIAPISupport struct {
 	SIAPICameraNotes       *string
 	SIAPITags              []ReportSIAPITag   `gorm:"serializer:json;type:jsonb"`
 	SIAPIGlyphs            []ReportSIAPIGlyph `gorm:"serializer:json;type:jsonb"`
+	SIAPIRating            ControllerSupportRating
 
 	SIAPINotes *string
 }
