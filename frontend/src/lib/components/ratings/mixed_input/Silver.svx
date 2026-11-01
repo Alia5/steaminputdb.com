@@ -1,0 +1,4 @@
+- Playable with Mixed-Input but comes with inconveniences like
+  - Constant glyph-flicker
+  - Always showing keyboard glyphs
+  - Non-Breaking bugs

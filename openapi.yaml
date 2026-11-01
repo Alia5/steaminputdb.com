@@ -961,6 +961,18 @@ components:
             - "null"
         notes:
           type: string
+        rating:
+          description: "SteamInputDB controller support rating: 0=None, 1=Wood, 2=Stone, 3=Bronze, 4=Silver, 5=Gold, 6=Platinum"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+          format: int64
+          type: integer
         type:
           description: "Mixed input (controller + mouse/keyboard simultaneously) support: 0=Unknown, 1=Unsupported, 2=Supported, 3=Supported with mod, 4=Other"
           enum:
@@ -1458,6 +1470,10 @@ components:
     SIDBControllerSupport:
       additionalProperties: false
       properties:
+        approved_user_report_count:
+          format: int64
+          minimum: 0
+          type: integer
         controller_support_notes:
           type: string
         controller_support_rating:
@@ -1486,8 +1502,22 @@ components:
           $ref: "#/components/schemas/MixedInputInfo"
         steaminputapi_support:
           $ref: "#/components/schemas/SteamInputAPISupport"
+        steaminputdb_rating_total:
+          description: "SteamInputDB controller support rating: 0=None, 1=Wood, 2=Stone, 3=Bronze, 4=Silver, 5=Gold, 6=Platinum"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+          format: int64
+          type: integer
       required:
+        - steaminputdb_rating_total
         - controller_support_rating
+        - approved_user_report_count
       type: object
     SearchRequestBody:
       additionalProperties: false
@@ -1580,6 +1610,18 @@ components:
           type:
             - string
             - "null"
+        rating:
+          description: "SteamInputDB controller support rating: 0=None, 1=Wood, 2=Stone, 3=Bronze, 4=Silver, 5=Gold, 6=Platinum"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+          format: int64
+          type: integer
         steam_input_type:
           description: "Steam Input integration type: 0=Unknown, 1=None, 2=Virtual gamepad, 3=Native API, 4=Required"
           enum:
@@ -2487,6 +2529,18 @@ components:
           $ref: "#/components/schemas/MixedInputInfo"
         steaminputapi_support:
           $ref: "#/components/schemas/SteamInputAPISupport"
+        steaminputdb_rating_total:
+          description: "SteamInputDB controller support rating: 0=None, 1=Wood, 2=Stone, 3=Bronze, 4=Silver, 5=Gold, 6=Platinum"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+          format: int64
+          type: integer
       type: object
     UserInfoResponse:
       additionalProperties: false
@@ -2785,6 +2839,18 @@ components:
           type: boolean
         notes:
           type: string
+        rating:
+          description: "SteamInputDB controller support rating: 0=None, 1=Wood, 2=Stone, 3=Bronze, 4=Silver, 5=Gold, 6=Platinum"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+          format: int64
+          type: integer
         type:
           description: "Mixed input (controller + mouse/keyboard simultaneously) support: 0=Unknown, 1=Unsupported, 2=Supported, 3=Supported with mod, 4=Other"
           enum:
@@ -2810,7 +2876,19 @@ components:
     UserReportRating:
       additionalProperties: false
       properties:
-        rating:
+        controller_support_rating:
+          description: "SteamInputDB controller support rating: 0=None, 1=Wood, 2=Stone, 3=Bronze, 4=Silver, 5=Gold, 6=Platinum"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+          format: int64
+          type: integer
+        steaminputdb_rating_total:
           description: "SteamInputDB controller support rating: 0=None, 1=Wood, 2=Stone, 3=Bronze, 4=Silver, 5=Gold, 6=Platinum"
           enum:
             - 0
@@ -2823,7 +2901,7 @@ components:
           format: int64
           type: integer
       required:
-        - rating
+        - steaminputdb_rating_total
       type: object
     UserReportSIAPIGlyph:
       additionalProperties: false
@@ -2867,6 +2945,18 @@ components:
           type: string
         pixels_per_360:
           type: string
+        rating:
+          description: "SteamInputDB controller support rating: 0=None, 1=Wood, 2=Stone, 3=Bronze, 4=Silver, 5=Gold, 6=Platinum"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+          format: int64
+          type: integer
         tags:
           items:
             $ref: "#/components/schemas/UserReportSIAPITag"
@@ -3225,7 +3315,7 @@ paths:
         - controller support
   /v1/steam/appinfo/{app_id}:
     get:
-      description: Retrieve app information from Steam Store for a given app ID, additonally and optionally include steaminputdb controller support info
+      description: Retrieve app information from Steam Store for a given app ID, additionally and optionally include steaminputdb controller support info
       parameters:
         - in: path
           name: app_id

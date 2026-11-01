@@ -13,10 +13,13 @@ import IcoMdiDash from '~icons/mdi/minus-circle-outline';
 let {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	appInfo,
-	userReportGeneral = $bindable()
+	userReportGeneral = $bindable(),
+	// eslint-disable-next-line no-useless-assignment
+	canContinue = $bindable()
 }: {
 	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
 	userReportGeneral: components['schemas']['UserReport']['general'];
+	canContinue: boolean;
 } = $props();
 
 type ReportControllers = {
@@ -31,13 +34,26 @@ type ReportControllers = {
 	controller_generic?: boolean | undefined;
 };
 
-let controllers = $state<ReportControllers>({});
-let currentState = $state('controllers');
+let controllers = $state(
+	Object.fromEntries((userReportGeneral.used_controllers ?? []).map((c) => [c, true])) as ReportControllers
+);
+let currentStep = $state('controllers');
 
 $effect(() => {
-	userReportGeneral.used_controllers = Object.entries(controllers)
+	const used_controllers = Object.entries(controllers)
 		.filter(([, v]) => v)
 		.map(([k]) => k) as (keyof ReportControllers)[];
+	const current = userReportGeneral.used_controllers ?? [];
+	if (used_controllers.length !== current.length || !used_controllers.every((c) => current.includes(c))) {
+		userReportGeneral.used_controllers = used_controllers;
+	}
+});
+
+$effect(() => {
+	canContinue =
+		(userReportGeneral.used_controllers?.length || 0) > 0 &&
+		userReportGeneral.remapper_used !== undefined &&
+		userReportGeneral.custom_firmware_dongle_used !== undefined;
 });
 </script>
 
@@ -46,7 +62,7 @@ $effect(() => {
 		<IconMdiClipboard style="width: 1.6em; height: 1.6em;" /> <span>General</span>
 	</h3>
 	<div class="description">
-		<h4 id="controllers" class={currentState === 'controllers' ? 'active-header' : ''}>
+		<h4 id="controllers" class={currentStep === 'controllers' ? 'active-header' : ''}>
 			Which controller(s) did you play this game with, or try to?
 		</h4>
 		<ul class="muted">
@@ -56,9 +72,9 @@ $effect(() => {
 	</div>
 	<fieldset
 		id="general-controllers"
-		onfocusin={() => (currentState = 'controllers')}
+		onfocusin={() => (currentStep = 'controllers')}
 		onclickcapture={() => {
-			currentState = 'controllers';
+			currentStep = 'controllers';
 		}}
 	>
 		<!-- eslint-disable prettier/prettier -->
@@ -77,17 +93,9 @@ $effect(() => {
 			{@render controllerSelect(controller.type, controller.niceName)}
 		{/each}
 		<!-- eslint-enable prettier/prettier -->
-		{#if controllers.controller_generic}
-			<input
-				transition:slide={{ duration: 196, easing: cubicInOut }}
-				type="text"
-				placeholder="Which controller(s)?"
-				bind:value={userReportGeneral.unlisted_controller_name}
-			/>
-		{/if}
 	</fieldset>
 	<div class="description">
-		<h4 id="os" class={currentState === 'os' ? 'active-header' : ''}>
+		<h4 id="os" class={currentStep === 'os' ? 'active-header' : ''}>
 			Which operating system did you play on?
 		</h4>
 		<ul class="muted">
@@ -97,7 +105,7 @@ $effect(() => {
 	</div>
 	<fieldset
 		id="general-os"
-		onfocusin={() => (currentState = 'os')}
+		onfocusin={() => (currentStep = 'os')}
 		onclickcapture={(e) => {
 			const target = e.target;
 			if (!(target instanceof HTMLInputElement)) {
@@ -109,7 +117,7 @@ $effect(() => {
 			if (userReportGeneral.operating_system === target.value) {
 				userReportGeneral.operating_system = undefined;
 			}
-			currentState = 'os';
+			currentStep = 'os';
 		}}
 		onkeydowncapture={(e) => {
 			const target = e.target;
@@ -153,7 +161,7 @@ $effect(() => {
 		</label>
 	</fieldset>
 	<div class="description">
-		<h4 id="remapper" class={currentState === 'remapper' ? 'active-header' : ''}>
+		<h4 id="remapper" class={currentStep === 'remapper' ? 'active-header' : ''}>
 			Did you use a remapper besides Steam Input?
 		</h4>
 		<ul class="muted">
@@ -163,7 +171,7 @@ $effect(() => {
 	</div>
 	<fieldset
 		id="general-remapper"
-		onfocusin={() => (currentState = 'remapper')}
+		onfocusin={() => (currentStep = 'remapper')}
 		onclickcapture={(e) => {
 			const target = e.target;
 			if (!(target instanceof HTMLInputElement)) {
@@ -179,7 +187,7 @@ $effect(() => {
 			if (deselect || target.value !== 'true') {
 				userReportGeneral.remapper_name = undefined;
 			}
-			currentState = 'remapper';
+			currentStep = 'remapper';
 		}}
 		onkeydowncapture={(e) => {
 			const target = e.target;
@@ -234,7 +242,7 @@ $effect(() => {
 	<div class="description">
 		<h4
 			id="custom-firmware-dongle"
-			class={currentState === 'custom-firmware-dongle' ? 'active-header' : ''}
+			class={currentStep === 'custom-firmware-dongle' ? 'active-header' : ''}
 		>
 			Do you use custom firmware or an alternative dongle for your controller?
 		</h4>
@@ -247,7 +255,7 @@ $effect(() => {
 	</div>
 	<fieldset
 		id="general-custom-firmware-dongle"
-		onfocusin={() => (currentState = 'custom-firmware-dongle')}
+		onfocusin={() => (currentStep = 'custom-firmware-dongle')}
 		onclickcapture={(e) => {
 			const target = e.target;
 			if (!(target instanceof HTMLInputElement)) {
@@ -263,7 +271,7 @@ $effect(() => {
 			if (deselect || target.value !== 'true') {
 				userReportGeneral.custom_firmware_dongle_name = undefined;
 			}
-			currentState = 'custom-firmware-dongle';
+			currentStep = 'custom-firmware-dongle';
 		}}
 		onkeydowncapture={(e) => {
 			const target = e.target;
@@ -321,22 +329,34 @@ $effect(() => {
 	{#each CONTROLLER_LIST.filter((c) => {
 		return c.type === type;
 	}) as controller (controller.type)}
-		<label for={`general-controller-${type}`}>
-			<input
-				type="checkbox"
-				id={`general-controller-${type}`}
-				name={`general-controller-${type}`}
-				bind:checked={controllers[type]}
-			/>
-			<controller.icon style="width: 1.6em; height: 1.6em;" />
-			<span>
-				{#if type.includes('generic')}
-					Generic / Unlisted
-				{:else}
-					{niceName}
-				{/if}
-			</span>
-		</label>
+		<div style="display: grid; gap: 0.5em">
+			<label for={`general-controller-${type}`}>
+				<input
+					type="checkbox"
+					id={`general-controller-${type}`}
+					name={`general-controller-${type}`}
+					bind:checked={controllers[type]}
+				/>
+				<controller.icon style="width: 1.6em; height: 1.6em;" />
+				<span>
+					{#if type.includes('generic')}
+						Generic / Unlisted
+					{:else if type.includes('xbox')}
+						Xbox
+					{:else}
+						{niceName}
+					{/if}
+				</span>
+			</label>
+			{#if type.includes('generic') && controllers[type] === true}
+				<input
+					transition:slide|global={{ duration: 196, easing: cubicInOut }}
+					type="text"
+					placeholder="Which controller(s)?"
+					bind:value={userReportGeneral.unlisted_controller_name}
+				/>
+			{/if}
+		</div>
 	{/each}
 {/snippet}
 
@@ -349,6 +369,10 @@ fieldset {
 	width: 100%;
 
 	transition: all var(--transition-duration);
+}
+
+input {
+	margin-right: 0.5em;
 }
 
 #general-controllers {

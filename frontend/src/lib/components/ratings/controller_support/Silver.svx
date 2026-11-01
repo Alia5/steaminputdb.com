@@ -1,0 +1,3 @@
+- Playable with a controller
+- May have minor issues
+- May need tweaks for uncommon controllers

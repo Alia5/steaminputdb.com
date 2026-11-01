@@ -1,6 +1,6 @@
-import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
 import { clientWithSvelteFetch } from '#lib/api/client.js';
 import { log } from '#lib/log.js';
+import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
 import type { LayoutServerLoad } from './$types';
 
 
@@ -27,6 +27,11 @@ export const load: LayoutServerLoad = async ({ cookies, url, fetch }) => {
     const infoResp = await client.GET('/v1/steam/userinfo', {
         headers: {
             cookie: `token=${token}`
+        },
+        params: {
+            query: {
+                include_avatar_frame: true
+            }
         }
     });
     if (infoResp.error || !infoResp.data) {

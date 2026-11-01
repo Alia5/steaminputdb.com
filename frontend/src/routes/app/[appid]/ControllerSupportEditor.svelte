@@ -245,7 +245,7 @@ let previewAppInfo = $derived({
 		{#if tag === AppGlyphTagType.SteamInputAPIButtons}
 			<IcoSIAPI style="width: 1.4em; height: 1.4em;" /> Steam Input API Glyphs
 		{:else if tag === AppGlyphTagType.InGameButtons}
-			<IconMdiGamepad style="width: 1.2em; height: 1.2em;" /> In-Game Glyphs
+			<IconMdiGamepad style="width: 1.2em; height: 1.2em;" /> Steam Input API In-Game Glyphs
 		{:else if tag === AppGlyphTagType.SteamInputAPITexts}
 			<IcoMdiDash style="width: 1.2em; height: 1.2em;" /> Steam Input API Button Text
 		{/if}

@@ -1,0 +1,3 @@
+- The game takes full advantage of Steam Input API's In-Game Actions
+- Uses Action Sets (for Menu or Vehicle Controls without conflicting with On-Foot Action Set)
+- Allows proper support for Gyro and Trackpad-based Camera Aiming

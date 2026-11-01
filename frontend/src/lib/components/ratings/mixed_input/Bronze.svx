@@ -1,0 +1,1 @@
+- Mostly playable with Mixed input, but can require workarounds in specific cases

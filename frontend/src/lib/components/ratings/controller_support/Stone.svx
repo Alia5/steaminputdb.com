@@ -1,0 +1,3 @@
+- The game technically has controller support, but it's
+  - basically unplayable with a controller
+  - Fails to meet [The 5 Golden Rules of Input](https://www.gamedeveloper.com/design/the-5-golden-rules-of-input)

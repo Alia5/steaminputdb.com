@@ -23,16 +23,27 @@ let {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	appInfo,
 	userReportMixedInput = $bindable(),
-	controllerSupportMods = $bindable()
+	controllerSupportMods = $bindable(),
+	// eslint-disable-next-line no-useless-assignment
+	canContinue = $bindable()
 }: {
 	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
 	userReportMixedInput: NonNullable<components['schemas']['UserReport']['mixed_input']>;
 	controllerSupportMods: NonNullable<components['schemas']['UserReport']['controller_support_mods']>;
+	canContinue: boolean;
 } = $props();
 
 let notesPreview = $state(false);
 
-let currentState = $state('playable');
+let currentStep = $state('playable');
+
+$effect(() => {
+	if (userReportMixedInput.type === MixedInputSupportType.WithMod) {
+		canContinue = controllerSupportMods.length > 0;
+		return;
+	}
+	canContinue = true;
+});
 </script>
 
 <section id="mixed-input" class="card glass" transition:slide|global={{ duration: 196, easing: cubicInOut }}>
@@ -40,7 +51,12 @@ let currentState = $state('playable');
 		<IcoMixedInput style="width: 2em; height: 2em;" /> Mixed Input
 	</h3>
 	<div class="description">
-		<h4 id="playable" class={currentState === 'playable' ? 'active-header' : ''}>
+		<p style="justify-self: center">
+			<!-- eslint-disable -->
+			<strong>Skip this</strong> if Mixed-Input has no benefit for this game
+            <!-- eslint-enable -->
+		</p>
+		<h4 id="playable" class={currentStep === 'playable' ? 'active-header' : ''}>
 			Is the game playable using controller and mouse at the same time?
 		</h4>
 		<ul class="muted">
@@ -108,7 +124,7 @@ let currentState = $state('playable');
 	</div>
 	<fieldset
 		id="mixed-input-type"
-		onfocusin={() => (currentState = 'playable')}
+		onfocusin={() => (currentStep = 'playable')}
 		onclickcapture={(e) => {
 			const target = e.target;
 			if (!(target instanceof HTMLInputElement)) {
@@ -120,7 +136,7 @@ let currentState = $state('playable');
 			if (`${userReportMixedInput.type}` === target.value) {
 				userReportMixedInput.type = undefined;
 			}
-			currentState = 'playable';
+			currentStep = 'playable';
 		}}
 		onkeydowncapture={(e) => {
 			const target = e.target;
@@ -188,8 +204,32 @@ let currentState = $state('playable');
 				</ul>
 				<div class="row">
 					<div>
-						<input type="url" placeholder="https://..." />
-						<input type="text" placeholder="Name (Optional)" />
+						<input
+							type="url"
+							placeholder="https://..."
+							onkeydown={(e) => {
+								if (e.key !== 'Enter') {
+									return;
+								}
+								e.preventDefault();
+								(
+									e.currentTarget.parentElement!.nextElementSibling as HTMLButtonElement
+								).click();
+							}}
+						/>
+						<input
+							type="text"
+							placeholder="Name (Optional)"
+							onkeydown={(e) => {
+								if (e.key !== 'Enter') {
+									return;
+								}
+								e.preventDefault();
+								(
+									e.currentTarget.parentElement!.nextElementSibling as HTMLButtonElement
+								).click();
+							}}
+						/>
 					</div>
 					<button
 						type="button"
@@ -257,7 +297,7 @@ let currentState = $state('playable');
 	</fieldset>
 	{#if userReportMixedInput.type !== undefined && userReportMixedInput.type !== MixedInputSupportType.Unsupported}
 		<div transition:slide={{ duration: 196, easing: cubicInOut }}>
-			<h4 id="glyph-flicker" class={currentState === 'glyph-flicker' ? 'active-header' : ''}>
+			<h4 id="glyph-flicker" class={currentStep === 'glyph-flicker' ? 'active-header' : ''}>
 				Do the glyphs flicker between controller and keyboard / mouse while doing that?
 			</h4>
 			<p class="row muted">
@@ -267,7 +307,7 @@ let currentState = $state('playable');
 			</p>
 			<fieldset
 				id="mixed-input-glyph-flicker"
-				onfocusin={() => (currentState = 'glyph-flicker')}
+				onfocusin={() => (currentStep = 'glyph-flicker')}
 				onclickcapture={(e) => {
 					const target = e.target;
 					if (!(target instanceof HTMLInputElement)) {
@@ -279,7 +319,7 @@ let currentState = $state('playable');
 					if (`${userReportMixedInput.glyph_flicker}` === target.value) {
 						userReportMixedInput.glyph_flicker = undefined;
 					}
-					currentState = 'glyph-flicker';
+					currentStep = 'glyph-flicker';
 				}}
 				onkeydowncapture={(e) => {
 					const target = e.target;
@@ -324,8 +364,8 @@ let currentState = $state('playable');
 			</fieldset>
 		</div>
 	{/if}
-	<div class="notes-container" onfocusin={() => (currentState = 'notes')}>
-		<h4 id="notes" class={currentState === 'notes' ? 'active-header' : ''}>Additional Info</h4>
+	<div class="notes-container" onfocusin={() => (currentStep = 'notes')}>
+		<h4 id="notes" class={currentStep === 'notes' ? 'active-header' : ''}>Additional Info</h4>
 		<span class="muted"
 			>(Optional) Any extra regarding Mixed Input that cannot be expressed with the above</span
 		>
@@ -340,7 +380,7 @@ let currentState = $state('playable');
 				<textarea
 					placeholder="Extra information related to Mixed Input..."
 					style="width: 0; min-width: 100%; resize: vertical;"
-					onfocus={() => (currentState = 'notes')}
+					onfocus={() => (currentStep = 'notes')}
 					bind:value={userReportMixedInput.notes}></textarea>
 				<button
 					class="edit-info-button"

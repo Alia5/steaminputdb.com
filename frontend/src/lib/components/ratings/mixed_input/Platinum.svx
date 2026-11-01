@@ -1,0 +1,1 @@
+- _Perfectly_ playable with Mixed Input, without glyph-flicker (or lockable glyphs) and without any issues

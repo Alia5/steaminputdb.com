@@ -25,17 +25,27 @@ import { tooltip } from '#lib/attachments/tooltip.svelte';
 import Markdown from '#lib/components/markdown/markdown.svelte';
 import { cubicInOut } from 'svelte/easing';
 import { slide } from 'svelte/transition';
+import IcoChevronDown from '~icons/mdi/chevron-down';
+import IcoChevronUp from '~icons/mdi/chevron-up';
 import IcoEye from '~icons/mdi/eye';
 import IcoPencil from '~icons/mdi/pencil';
 
 let {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	appInfo,
-	userReportHWFeatures = $bindable()
+	userReportGeneral,
+	userReportHWFeatures = $bindable(),
+	// eslint-disable-next-line no-useless-assignment
+	canContinue = $bindable()
 }: {
 	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
+	userReportGeneral: components['schemas']['UserReport']['general'];
 	userReportHWFeatures: NonNullable<components['schemas']['UserReport']['hw_features']>;
+	canContinue: boolean;
 } = $props();
+
+// eslint-disable-next-line no-useless-assignment
+canContinue = true;
 
 // TODO: once cross step data is available: show families of the controllers ticked in the General step first,
 // pack all other families into a details/summary block ("show others") with slide transition
@@ -52,10 +62,22 @@ let hwFeatureData = $state<HWFeatureData>({
 	features: { Common: {}, Steam: {}, PlayStation: {}, Xbox: {}, Nintendo: {} },
 	feature_notes: { Common: {}, Steam: {}, PlayStation: {}, Xbox: {}, Nintendo: {} }
 });
+(userReportHWFeatures.features ?? []).forEach((f) => {
+	const family = (Object.keys(HWFeatureControllerType) as HWFamily[]).find(
+		(k) => HWFeatureControllerType[k] === f.controller_family
+	);
+	const feature = (Object.keys(HWFeature) as HWFeatureName[]).find((k) => HWFeature[k] === f.feature);
+	if (!family || !feature) {
+		return;
+	}
+	hwFeatureData.features[family][feature] = f.selected;
+	hwFeatureData.feature_notes[family][feature] = f.notes;
+});
 
 let notesPreview = $state(false);
+let showOtherFamilies = $state(false);
 
-let currentState = $state<HWFamily | 'notes'>('Common');
+let currentStep = $state<HWFamily | 'notes'>('Common');
 
 $effect(() => {
 	userReportHWFeatures.features = (Object.keys(hwFeatureData.features) as HWFamily[]).flatMap((family) => {
@@ -121,9 +143,9 @@ $effect(() => {
 			</li>
 		</ul>
 	</div>
-	{#each Object.keys(HWFeatureControllerType) as HWFamily[] as family (family)}
+	{#snippet featureFamiliy(family: HWFamily)}
 		<div class="feature-family">
-			<h4 id={`hw-family-${family}`} class={currentState === family ? 'active-header' : ''}>
+			<h4 id={`hw-family-${family}`} class={currentStep === family ? 'active-header' : ''}>
 				{#if HWFeatureControllerType[family] === HWFeatureControllerType.Common}
 					<IcoCtrlGeneric style="width: 1.4em;" /> Common
 				{:else if HWFeatureControllerType[family] === HWFeatureControllerType.Steam}
@@ -150,9 +172,76 @@ $effect(() => {
 				{/each}
 			</div>
 		</div>
-	{/each}
-	<div class="notes-container" onfocusin={() => (currentState = 'notes')}>
-		<h4 id="notes" class={currentState === 'notes' ? 'active-header' : ''}>Additional Info</h4>
+	{/snippet}
+	<svelte:boundary>
+		{@const filteredFamilies = Object.keys(HWFeatureControllerType).filter((f) => {
+			if (HWFeatureControllerType[f as HWFamily] === HWFeatureControllerType.Common) {
+				return true;
+			}
+			const used = userReportGeneral.used_controllers ?? [];
+			switch (HWFeatureControllerType[f as HWFamily]) {
+				case HWFeatureControllerType.Steam:
+					return used.some((c) =>
+						[
+							'controller_steamcontroller_gordon',
+							'controller_steamcontroller_headcrab',
+							'controller_neptune',
+							'controller_triton',
+							'controller_steamframe_pair'
+						].includes(c)
+					);
+				case HWFeatureControllerType.PlayStation:
+					return used.some((c) =>
+						[
+							'controller_ps3',
+							'controller_ps4',
+							'controller_ps5',
+							'controller_ps5_edge'
+						].includes(c)
+					);
+				case HWFeatureControllerType.Xbox:
+					return used.some((c) =>
+						['controller_xbox360', 'controller_xboxone', 'controller_xboxelite'].includes(c)
+					);
+				case HWFeatureControllerType.Nintendo:
+					return used.some((c) =>
+						[
+							'controller_switch_pro',
+							'controller_switch2_pro',
+							'controller_switch_joycon_left',
+							'controller_switch_joycon_right',
+							'controller_switch_joycon_pair'
+						].includes(c)
+					);
+			}
+			return false;
+		})}
+
+		{#each filteredFamilies as HWFamily[] as family (family)}
+			{@render featureFamiliy(family)}
+		{/each}
+		<details bind:open={showOtherFamilies}>
+			<summary class="button">
+				Show all
+				{#if showOtherFamilies}
+					<IcoChevronUp style="width: 1.6em; height: 1.6em;" />
+				{:else}
+					<IcoChevronDown style="width: 1.6em; height: 1.6em;" />
+				{/if}
+			</summary>
+			{#if showOtherFamilies}
+				<div transition:slide={{ duration: 196, easing: cubicInOut }}>
+					{#each Object.keys(HWFeatureControllerType).filter((f) => {
+						return !filteredFamilies.includes(f);
+					}) as HWFamily[] as family (family)}
+						{@render featureFamiliy(family)}
+					{/each}
+				</div>
+			{/if}
+		</details>
+	</svelte:boundary>
+	<div class="notes-container" onfocusin={() => (currentStep = 'notes')}>
+		<h4 id="notes" class={currentStep === 'notes' ? 'active-header' : ''}>Additional Info</h4>
 		<span class="muted"
 			>(Optional) Any extra regarding Hardware Features that cannot be expressed with the above</span
 		>
@@ -167,7 +256,7 @@ $effect(() => {
 				<textarea
 					placeholder="Extra information related to Hardware Features..."
 					style="width: 0; min-width: 100%; resize: vertical;"
-					onfocus={() => (currentState = 'notes')}
+					onfocus={() => (currentStep = 'notes')}
 					bind:value={userReportHWFeatures.notes}></textarea>
 				<button
 					class="edit-info-button"
@@ -203,7 +292,7 @@ $effect(() => {
 {#snippet hwFeatureSelect(feature: HWFeatureName, family: HWFamily)}
 	<fieldset
 		id={`hw-feature-${family}-${feature}`}
-		onfocusin={() => (currentState = family)}
+		onfocusin={() => (currentStep = family)}
 		onclickcapture={(e) => {
 			const target = e.target;
 			if (!(target instanceof HTMLInputElement)) {
@@ -219,7 +308,7 @@ $effect(() => {
 			if (deselect || target.value !== 'true') {
 				hwFeatureData.feature_notes[family][feature] = undefined;
 			}
-			currentState = family;
+			currentStep = family;
 		}}
 		onkeydowncapture={(e) => {
 			const target = e.target;
@@ -396,6 +485,19 @@ fieldset {
 		display: flex;
 		gap: 1em;
 		align-items: center;
+	}
+}
+
+details {
+	width: 100%;
+	display: grid;
+	gap: 1em;
+	justify-items: start;
+
+	& > div {
+		display: grid;
+		gap: 1em;
+		width: 100%;
 	}
 }
 

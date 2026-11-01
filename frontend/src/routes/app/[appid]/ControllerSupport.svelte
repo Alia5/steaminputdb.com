@@ -106,7 +106,7 @@ const controllerListOrder = (type?: string) => {
 		</span>
 	{:else if tag === AppGlyphTagType.InGameButtons}
 		<span class="feature" style="background-color: #12ff12;">
-			<IconMdiGamepad style="width: 1.2em; height: 1.2em;" /> In-Game Glyphs
+			<IconMdiGamepad style="width: 1.2em; height: 1.2em;" /> Steam Input API In-Game Glyphs
 		</span>
 	{:else if tag === AppGlyphTagType.SteamInputAPITexts}
 		<span class="feature" style="background-color: red;">
@@ -224,7 +224,7 @@ A feature where any logged in User will be able to to propose changes will follo
 		{#if steaminputdbInfo?.glyphs}
 			<section id="mixed-input" class="info-group">
 				<h3><IcoMixedInput style="width: 2em; height: 2em;" />Mixed Input</h3>
-				{#if steaminputdbInfo?.mixed_input}
+				{#if steaminputdbInfo?.mixed_input && Object.values(steaminputdbInfo.mixed_input).filter((v) => v !== undefined && v !== null).length}
 					{@const mixedinputInfo = steaminputdbInfo?.mixed_input}
 					{@const mixedInputType = mixedinputInfo?.type}
 					<div>
@@ -318,7 +318,7 @@ A feature where any logged in User will be able to to propose changes will follo
 				{/if}
 			</section>
 		{/if}
-		{#if steaminputdbInfo?.steaminputapi_support || (steaminputdbInfo?.hw_features || []).length}
+		{#if (steaminputdbInfo?.steaminputapi_support && Object.values(steaminputdbInfo.steaminputapi_support).filter((v) => v !== undefined && v !== null).length) || (steaminputdbInfo?.hw_features || []).length}
 			<!-- eslint-disable prettier-prettier -->
 			{#if (steaminputdbInfo?.steaminputapi_support?.support_tags || []).length || steaminputdbInfo?.steaminputapi_support?.steam_input_type || steaminputdbInfo?.steaminputapi_support?.camera_support || steaminputdbInfo?.steaminputapi_support?.notes}
 				<!-- eslint-enable prettier-prettier -->

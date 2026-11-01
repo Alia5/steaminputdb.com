@@ -241,27 +241,27 @@ let {
 						<span>Not yet rated</span>
 					</div>
 				{:else}
-					{#if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Platinum}
+					{#if appInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Platinum}
 						<RatingPlatinum />
 						<div>
 							<span style="color: #afd5e0;">Platinum</span>
 						</div>
-					{:else if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Gold}
+					{:else if appInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Gold}
 						<RatingGold />
 						<div>
 							<span style="color: #d4a74f;">Gold</span>
 						</div>
-					{:else if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Silver}
+					{:else if appInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Silver}
 						<RatingSilver />
 						<div>
 							<span style="color: silver;">Silver</span>
 						</div>
-					{:else if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Bronze}
+					{:else if appInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Bronze}
 						<RatingBronze />
 						<div>
 							<span style="color: #b1865b;">Bronze</span>
 						</div>
-					{:else if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Wood}
+					{:else if appInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Wood}
 						<RatingNoSupport style="color: firebrick;" />
 						<div>
 							<span>No controller support</span>
@@ -517,6 +517,7 @@ section.app-header {
 			);
 		}
 		& .button {
+			padding: 1em;
 			&:hover,
 			&:focus-visible {
 				color: var(--text-color-dark);

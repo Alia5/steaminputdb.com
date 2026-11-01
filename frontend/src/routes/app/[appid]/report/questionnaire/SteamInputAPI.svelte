@@ -24,11 +24,17 @@ import IcoPencil from '~icons/mdi/pencil';
 let {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	appInfo,
-	userReportSIAPI = $bindable()
+	userReportSIAPI = $bindable(),
+	// eslint-disable-next-line no-useless-assignment
+	canContinue = $bindable()
 }: {
 	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
 	userReportSIAPI: NonNullable<components['schemas']['UserReport']['steaminputapi_support']>;
+	canContinue: boolean;
 } = $props();
+
+// eslint-disable-next-line no-useless-assignment
+canContinue = true;
 
 type SteamInputAPIData = {
 	game_actions?: boolean | undefined;
@@ -40,12 +46,35 @@ type SteamInputAPIData = {
 };
 
 let steamInputAPIData = $state<SteamInputAPIData>({
-	glyphs: {}
+	game_actions:
+		userReportSIAPI.type === undefined
+			? undefined
+			: userReportSIAPI.type === SteamInputType.NativeAPI ||
+				userReportSIAPI.type === SteamInputType.Required,
+	requires_steam_input: userReportSIAPI.type === SteamInputType.Required ? true : undefined,
+	set_by_developer:
+		userReportSIAPI.type === SteamInputType.VirtualGamepad
+			? true
+			: userReportSIAPI.type === SteamInputType.None
+				? false
+				: undefined,
+	xinput_style_actions: userReportSIAPI.tags?.find((t) => t.tag === SteamInputAPISupportType.XInputActions)
+		?.selected,
+	action_sets: userReportSIAPI.tags?.find((t) => t.tag === SteamInputAPISupportType.ActionSets)?.selected,
+	glyphs: {
+		SteamInputAPIButtons: userReportSIAPI.glyphs?.find(
+			(g) => g.type === AppGlyphTagType.SteamInputAPIButtons
+		)?.selected,
+		InGameButtons: userReportSIAPI.glyphs?.find((g) => g.type === AppGlyphTagType.InGameButtons)
+			?.selected,
+		SteamInputAPITexts: userReportSIAPI.glyphs?.find((g) => g.type === AppGlyphTagType.SteamInputAPITexts)
+			?.selected
+	}
 });
 
 let notesPreview = $state(false);
 
-let currentState = $state('game-actions');
+let currentStep = $state('game-actions');
 
 $effect(() => {
 	userReportSIAPI.type = undefined;
@@ -62,59 +91,61 @@ $effect(() => {
 		userReportSIAPI.type = SteamInputType.None;
 	}
 
-	userReportSIAPI.tags = [];
+	const tags: NonNullable<typeof userReportSIAPI.tags> = [];
 	if (steamInputAPIData.game_actions && steamInputAPIData.xinput_style_actions === true) {
-		userReportSIAPI.tags.push({
+		tags.push({
 			tag: SteamInputAPISupportType.XInputActions,
 			selected: true
 		});
-		userReportSIAPI.tags.push({
+		tags.push({
 			tag: SteamInputAPISupportType.InGameActions,
 			selected: false
 		});
 	}
 	if (steamInputAPIData.game_actions && steamInputAPIData.xinput_style_actions === false) {
-		userReportSIAPI.tags.push({
+		tags.push({
 			tag: SteamInputAPISupportType.XInputActions,
 			selected: false
 		});
-		userReportSIAPI.tags.push({
+		tags.push({
 			tag: SteamInputAPISupportType.InGameActions,
 			selected: true
 		});
 	}
 	if (steamInputAPIData.game_actions && steamInputAPIData.action_sets === true) {
-		userReportSIAPI.tags.push({
+		tags.push({
 			tag: SteamInputAPISupportType.ActionSets,
 			selected: true
 		});
 	}
 	if (steamInputAPIData.game_actions && steamInputAPIData.action_sets === false) {
-		userReportSIAPI.tags.push({
+		tags.push({
 			tag: SteamInputAPISupportType.ActionSets,
 			selected: false
 		});
 	}
+	userReportSIAPI.tags = tags;
 
-	userReportSIAPI.glyphs = [];
+	const glyphs: NonNullable<typeof userReportSIAPI.glyphs> = [];
 	if (steamInputAPIData.glyphs.SteamInputAPIButtons !== undefined) {
-		userReportSIAPI.glyphs.push({
+		glyphs.push({
 			type: AppGlyphTagType.SteamInputAPIButtons,
 			selected: steamInputAPIData.glyphs.SteamInputAPIButtons
 		});
 	}
 	if (steamInputAPIData.glyphs.InGameButtons !== undefined) {
-		userReportSIAPI.glyphs.push({
+		glyphs.push({
 			type: AppGlyphTagType.InGameButtons,
 			selected: steamInputAPIData.glyphs.InGameButtons
 		});
 	}
 	if (steamInputAPIData.glyphs.SteamInputAPITexts !== undefined) {
-		userReportSIAPI.glyphs.push({
+		glyphs.push({
 			type: AppGlyphTagType.SteamInputAPITexts,
 			selected: steamInputAPIData.glyphs.SteamInputAPITexts
 		});
 	}
+	userReportSIAPI.glyphs = glyphs;
 });
 </script>
 
@@ -127,7 +158,7 @@ $effect(() => {
 		<IcoSIAPI style="width: 2em; height: 2em;" /> Steam Input API Support
 	</h3>
 	<div class="description">
-		<h4 id="game-actions" class={currentState === 'game-actions' ? 'active-header' : ''}>
+		<h4 id="game-actions" class={currentStep === 'game-actions' ? 'active-header' : ''}>
 			In the games controller layout in Steam, when binding buttons, is there a "Game Actions" Tab?
 		</h4>
 		<ul class="muted">
@@ -186,7 +217,7 @@ $effect(() => {
 	</div>
 	<fieldset
 		id="siapi-game-actions"
-		onfocusin={() => (currentState = 'game-actions')}
+		onfocusin={() => (currentStep = 'game-actions')}
 		onclickcapture={(e) => {
 			const target = e.target;
 			if (!(target instanceof HTMLInputElement)) {
@@ -198,7 +229,7 @@ $effect(() => {
 			if (`${steamInputAPIData.game_actions}` === target.value) {
 				steamInputAPIData.game_actions = undefined;
 			}
-			currentState = 'game-actions';
+			currentStep = 'game-actions';
 		}}
 		onkeydowncapture={(e) => {
 			const target = e.target;
@@ -245,7 +276,7 @@ $effect(() => {
 		<div transition:slide={{ duration: 196, easing: cubicInOut }}>
 			<h4
 				id="xinput-style-actions"
-				class={currentState === 'xinput-style-actions' ? 'active-header' : ''}
+				class={currentStep === 'xinput-style-actions' ? 'active-header' : ''}
 			>
 				Are the actions named after gamepad buttons instead of what they do in game?
 			</h4>
@@ -261,7 +292,7 @@ $effect(() => {
 			</ul>
 			<fieldset
 				id="siapi-xinput-style-actions"
-				onfocusin={() => (currentState = 'xinput-style-actions')}
+				onfocusin={() => (currentStep = 'xinput-style-actions')}
 				onclickcapture={(e) => {
 					const target = e.target;
 					if (!(target instanceof HTMLInputElement)) {
@@ -273,7 +304,7 @@ $effect(() => {
 					if (`${steamInputAPIData.xinput_style_actions}` === target.value) {
 						steamInputAPIData.xinput_style_actions = undefined;
 					}
-					currentState = 'xinput-style-actions';
+					currentStep = 'xinput-style-actions';
 				}}
 				onkeydowncapture={(e) => {
 					const target = e.target;
@@ -322,7 +353,7 @@ $effect(() => {
 		<div transition:slide={{ duration: 196, easing: cubicInOut }}>
 			<h4
 				id="requires-steam-input"
-				class={currentState === 'requires-steam-input' ? 'active-header' : ''}
+				class={currentStep === 'requires-steam-input' ? 'active-header' : ''}
 			>
 				If you know: does the game require Steam Input? (Steam version only)
 			</h4>
@@ -335,7 +366,7 @@ $effect(() => {
 			</ul>
 			<fieldset
 				id="siapi-requires-steam-input"
-				onfocusin={() => (currentState = 'requires-steam-input')}
+				onfocusin={() => (currentStep = 'requires-steam-input')}
 				onclickcapture={(e) => {
 					const target = e.target;
 					if (!(target instanceof HTMLInputElement)) {
@@ -347,7 +378,7 @@ $effect(() => {
 					if (`${steamInputAPIData.requires_steam_input}` === target.value) {
 						steamInputAPIData.requires_steam_input = undefined;
 					}
-					currentState = 'requires-steam-input';
+					currentStep = 'requires-steam-input';
 				}}
 				onkeydowncapture={(e) => {
 					const target = e.target;
@@ -394,7 +425,7 @@ $effect(() => {
 	{/if}
 	{#if steamInputAPIData.game_actions === false}
 		<div transition:slide={{ duration: 196, easing: cubicInOut }}>
-			<h4 id="set-by-developer" class={currentState === 'set-by-developer' ? 'active-header' : ''}>
+			<h4 id="set-by-developer" class={currentStep === 'set-by-developer' ? 'active-header' : ''}>
 				In the games properties in Steam, Controller tab: is "Set by developer" shown for <em>any</em>
 				controller type?
 			</h4>
@@ -424,7 +455,7 @@ $effect(() => {
 			</ul>
 			<fieldset
 				id="siapi-set-by-developer"
-				onfocusin={() => (currentState = 'set-by-developer')}
+				onfocusin={() => (currentStep = 'set-by-developer')}
 				onclickcapture={(e) => {
 					const target = e.target;
 					if (!(target instanceof HTMLInputElement)) {
@@ -436,7 +467,7 @@ $effect(() => {
 					if (`${steamInputAPIData.set_by_developer}` === target.value) {
 						steamInputAPIData.set_by_developer = undefined;
 					}
-					currentState = 'set-by-developer';
+					currentStep = 'set-by-developer';
 				}}
 				onkeydowncapture={(e) => {
 					const target = e.target;
@@ -483,7 +514,7 @@ $effect(() => {
 	{/if}
 	{#if steamInputAPIData.game_actions}
 		<div transition:slide={{ duration: 196, easing: cubicInOut }}>
-			<h4 id="action-sets" class={currentState === 'action-sets' ? 'active-header' : ''}>
+			<h4 id="action-sets" class={currentStep === 'action-sets' ? 'active-header' : ''}>
 				Does the game come with more than one action set?
 			</h4>
 			<ul class="muted">
@@ -498,7 +529,7 @@ $effect(() => {
 			</ul>
 			<fieldset
 				id="siapi-action-sets"
-				onfocusin={() => (currentState = 'action-sets')}
+				onfocusin={() => (currentStep = 'action-sets')}
 				onclickcapture={(e) => {
 					const target = e.target;
 					if (!(target instanceof HTMLInputElement)) {
@@ -510,7 +541,7 @@ $effect(() => {
 					if (`${steamInputAPIData.action_sets}` === target.value) {
 						steamInputAPIData.action_sets = undefined;
 					}
-					currentState = 'action-sets';
+					currentStep = 'action-sets';
 				}}
 				onkeydowncapture={(e) => {
 					const target = e.target;
@@ -555,7 +586,7 @@ $effect(() => {
 			</fieldset>
 		</div>
 		<div transition:slide={{ duration: 196, easing: cubicInOut }}>
-			<h4 id="camera-support" class={currentState === 'camera-support' ? 'active-header' : ''}>
+			<h4 id="camera-support" class={currentStep === 'camera-support' ? 'active-header' : ''}>
 				Bind gyro or a trackpad to the games camera action. How does the camera move?
 			</h4>
 			<ul class="muted">
@@ -567,7 +598,7 @@ $effect(() => {
 			</ul>
 			<fieldset
 				id="siapi-camera-support"
-				onfocusin={() => (currentState = 'camera-support')}
+				onfocusin={() => (currentStep = 'camera-support')}
 				onclickcapture={(e) => {
 					const target = e.target;
 					if (!(target instanceof HTMLInputElement)) {
@@ -579,7 +610,7 @@ $effect(() => {
 					if (`${userReportSIAPI.camera_support_type}` === target.value) {
 						userReportSIAPI.camera_support_type = undefined;
 					}
-					currentState = 'camera-support';
+					currentStep = 'camera-support';
 				}}
 				onkeydowncapture={(e) => {
 					const target = e.target;
@@ -637,7 +668,7 @@ $effect(() => {
 			</fieldset>
 			{#if userReportSIAPI.camera_support_type === SteamInputCameraSupport.Full || userReportSIAPI.camera_support_type === SteamInputCameraSupport.Partial}
 				<div transition:slide={{ duration: 196, easing: cubicInOut }}>
-					<h4 id="pixels-per-360" class={currentState === 'pixels-per-360' ? 'active-header' : ''}>
+					<h4 id="pixels-per-360" class={currentStep === 'pixels-per-360' ? 'active-header' : ''}>
 						Pixels per 360
 					</h4>
 					<ul class="muted">
@@ -652,7 +683,7 @@ $effect(() => {
 						<input
 							type="text"
 							placeholder="Enter &quot;Native&quot; or value..."
-							onfocus={() => (currentState = 'pixels-per-360')}
+							onfocus={() => (currentStep = 'pixels-per-360')}
 							bind:value={userReportSIAPI.pixels_per_360}
 						/>
 					</fieldset>
@@ -662,7 +693,7 @@ $effect(() => {
 	{/if}
 	{#if steamInputAPIData.game_actions || (steamInputAPIData.game_actions === false && steamInputAPIData.set_by_developer)}
 		<div transition:slide={{ duration: 196, easing: cubicInOut }}>
-			<h4 id="glyphs" class={currentState === 'glyphs' ? 'active-header' : ''}>
+			<h4 id="glyphs" class={currentStep === 'glyphs' ? 'active-header' : ''}>
 				Rebind an action in Steam, for example swap A and B. What do the button prompts in the game
 				do?
 			</h4>
@@ -734,9 +765,9 @@ $effect(() => {
 			</ul>
 			<fieldset
 				id="siapi-glyphs"
-				onfocusin={() => (currentState = 'glyphs')}
+				onfocusin={() => (currentStep = 'glyphs')}
 				onclickcapture={() => {
-					currentState = 'glyphs';
+					currentStep = 'glyphs';
 				}}
 			>
 				<label for="siapi-glyphs-steaminputapibuttons">
@@ -772,8 +803,8 @@ $effect(() => {
 			</fieldset>
 		</div>
 	{/if}
-	<div class="notes-container" onfocusin={() => (currentState = 'notes')}>
-		<h4 id="notes" class={currentState === 'notes' ? 'active-header' : ''}>Additional Info</h4>
+	<div class="notes-container" onfocusin={() => (currentStep = 'notes')}>
+		<h4 id="notes" class={currentStep === 'notes' ? 'active-header' : ''}>Additional Info</h4>
 		<span class="muted"
 			>(Optional) Any extra regarding Steam Input Support that cannot be expressed with the above</span
 		>
@@ -788,7 +819,7 @@ $effect(() => {
 				<textarea
 					placeholder="Extra information related to Steam Input Support..."
 					style="width: 0; min-width: 100%; resize: vertical;"
-					onfocus={() => (currentState = 'notes')}
+					onfocus={() => (currentStep = 'notes')}
 					bind:value={userReportSIAPI.notes}></textarea>
 				<button
 					class="edit-info-button"

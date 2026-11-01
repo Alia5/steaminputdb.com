@@ -385,7 +385,7 @@ afterNavigate(({ shallow, type }) => {
 											{/if}
 										</div>
 									{/if}
-									{#if item.steaminputdb_info?.steaminputapi_support}
+									{#if item.steaminputdb_info?.steaminputapi_support && Object.values(item.steaminputdb_info.steaminputapi_support).filter((v) => v !== undefined && v !== null).length}
 										{@const siapi = item.steaminputdb_info.steaminputapi_support}
 										{#if siapi.steam_input_type || siapi.support_tags?.length || siapi.glyphs?.length || siapi.camera_support}
 											<div>
@@ -459,7 +459,7 @@ afterNavigate(({ shallow, type }) => {
 															style="background-color: #12ff12;"
 															><IconMdiGamepad
 																style="width: 1.2em; height: 1.2em;"
-															/> In-Game Glyphs</span
+															/> Steam Input API In-Game Glyphs</span
 														>
 													{:else if tag === AppGlyphTagType.SteamInputAPITexts}
 														<span class="feature" style="background-color: red;"
@@ -523,19 +523,19 @@ afterNavigate(({ shallow, type }) => {
 										arrowFollowCursor: true
 									})}
 								>
-									{#if item.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Platinum}
+									{#if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Platinum}
 										<RatingPlatinum />
 										<span style="color: #afd5e0;">Platinum</span>
-									{:else if item.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Gold}
+									{:else if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Gold}
 										<RatingGold />
 										<span style="color: #d4a74f;">Gold</span>
-									{:else if item.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Silver}
+									{:else if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Silver}
 										<RatingSilver />
 										<span style="color: silver;">Silver</span>
-									{:else if item.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Bronze}
+									{:else if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Bronze}
 										<RatingBronze />
 										<span style="color: #b1865b;">Bronze</span>
-									{:else if item.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Wood}
+									{:else if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Wood}
 										<RatingNoSupport style="color: firebrick;" />
 										<span>No controller support</span>
 									{:else}

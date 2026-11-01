@@ -19,10 +19,16 @@ import IcoGenericGlpyh from '~icons/mynaui/one-circle';
 let {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	appInfo,
-	userReportGlyphs = $bindable()
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	userReportGeneral,
+	userReportGlyphs = $bindable(),
+	// eslint-disable-next-line no-useless-assignment
+	canContinue = $bindable()
 }: {
 	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
+	userReportGeneral: components['schemas']['UserReport']['general'];
 	userReportGlyphs: NonNullable<components['schemas']['UserReport']['glyphs']>;
+	canContinue: boolean;
 } = $props();
 
 type GlyphData = {
@@ -54,10 +60,16 @@ type GlyphNotes = {
 };
 
 let glyphData = $state<GlyphData>({
-	controllers: {}
+	controllers: Object.fromEntries(
+		(userReportGlyphs.controllers ?? []).flatMap((c) => [
+			[c.controller_type, c.selected],
+			[`${c.controller_type}_notes`, c.notes]
+		])
+	)
 });
 
 let notesPreview = $state(false);
+// let showOtherControllers = $state(false);
 
 let anySpecificGlyphSelected = $derived(
 	Object.entries(glyphData.controllers).filter(([k, v]) => {
@@ -68,7 +80,7 @@ let anySpecificGlyphSelected = $derived(
 	}).length > 0
 );
 
-let currentState = $state('what-controllers');
+let currentStep = $state('what-controllers');
 
 $effect(() => {
 	userReportGlyphs.controllers = Object.entries(glyphData.controllers)
@@ -79,6 +91,8 @@ $effect(() => {
 			notes: glyphData.controllers[`${k}_notes` as keyof GlyphNotes]
 		}));
 });
+// eslint-disable-next-line no-useless-assignment
+canContinue = true;
 </script>
 
 <section id="glyphs" class="card glass" transition:slide|global={{ duration: 196, easing: cubicInOut }}>
@@ -90,7 +104,7 @@ $effect(() => {
 		<pre><code>Press <IcoButtonA style="width: 1.2em; height: 1.2em;" /></code></pre>
 	</div>
 	<div class="description">
-		<h4 id="what-controllers" class={currentState === 'what-controllers' ? 'active-header' : ''}>
+		<h4 id="what-controllers" class={currentStep === 'what-controllers' ? 'active-header' : ''}>
 			For what controllers does the game have dedicated glyphs?
 		</h4>
 		<ul class="muted">
@@ -119,31 +133,91 @@ $effect(() => {
 		</ul>
 	</div>
 	<div id="glyph-controllers">
-		<!-- eslint-disable prettier/prettier -->
-					{#each CONTROLLER_LIST.filter((c) => {
-                        return c.type === 'controller_xboxone'
-                            || c.type === 'controller_triton'
-                            || c.type === 'controller_steamcontroller_gordon'
-                            || c.type === 'controller_neptune'
-                            || c.type === 'controller_steamframe_pair'
-                            || c.type === 'controller_ps5'
-                            || c.type === 'controller_ps4'
-                            || c.type === 'controller_switch_pro'
-                            || c.type === 'controller_generic'
-                            ;
-					}) as controller (controller.type)}
-						{@render controllerGlyphSelect(controller.type, controller.niceName)}
-					{/each}
-                    <!-- eslint-enable prettier/prettier -->
+		<svelte:boundary>
+			{@const glyphControllers = CONTROLLER_LIST.filter((c) =>
+				[
+					'controller_xboxone',
+					'controller_triton',
+					'controller_steamcontroller_gordon',
+					'controller_neptune',
+					'controller_steamframe_pair',
+					'controller_ps5',
+					'controller_ps4',
+					'controller_switch_pro',
+					'controller_generic'
+				].includes(c.type)
+			)}
+			<!-- {@const filteredControllers = glyphControllers.filter((c) => {
+				const used = userReportGeneral.used_controllers ?? [];
+				switch (c.type) {
+					case 'controller_generic':
+						return true;
+					case 'controller_xboxone':
+						return used.some((u) =>
+							['controller_xbox360', 'controller_xboxone', 'controller_xboxelite'].includes(u)
+						);
+					case 'controller_triton':
+						return used.some((u) =>
+							['controller_triton', 'controller_steamcontroller_headcrab'].includes(u)
+						);
+					case 'controller_ps5':
+						return used.some((u) => ['controller_ps5', 'controller_ps5_edge'].includes(u));
+					case 'controller_switch_pro':
+						return used.some((u) =>
+							[
+								'controller_switch_pro',
+								'controller_switch2_pro',
+								'controller_switch_joycon_left',
+								'controller_switch_joycon_right',
+								'controller_switch_joycon_pair'
+							].includes(u)
+						);
+				}
+				return used.includes(c.type);
+			})} -->
+
+			{#each glyphControllers as controller (controller.type)}
+				{@render controllerGlyphSelect(
+					controller.type as keyof GlyphSupportControllers,
+					controller.niceName
+				)}
+			{/each}
+			<!-- {#each filteredControllers as controller (controller.type)}
+				{@render controllerGlyphSelect(
+					controller.type as keyof GlyphSupportControllers,
+					controller.niceName
+				)}
+			{/each} -->
+			<!-- <details bind:open={showOtherControllers}>
+				<summary class="button">
+					Show all
+					{#if showOtherControllers}
+						<IcoChevronUp style="width: 1.6em; height: 1.6em;" />
+					{:else}
+						<IcoChevronDown style="width: 1.6em; height: 1.6em;" />
+					{/if}
+				</summary>
+				{#if showOtherControllers}
+					<div transition:slide={{ duration: 196, easing: cubicInOut }}>
+						{#each glyphControllers.filter((c) => !filteredControllers.includes(c)) as controller (controller.type)}
+							{@render controllerGlyphSelect(
+								controller.type as keyof GlyphSupportControllers,
+								controller.niceName
+							)}
+						{/each}
+					</div>
+				{/if}
+			</details> -->
+		</svelte:boundary>
 	</div>
 	{#if anySpecificGlyphSelected}
 		<div transition:slide={{ duration: 196, easing: cubicInOut }}>
-			<h4 id="autodetect" class={currentState === 'autodetect' ? 'active-header' : ''}>
+			<h4 id="autodetect" class={currentStep === 'autodetect' ? 'active-header' : ''}>
 				Does the game switch to those glyphs by itself?
 			</h4>
 			<fieldset
 				id="glyph-autodetect"
-				onfocusin={() => (currentState = 'autodetect')}
+				onfocusin={() => (currentStep = 'autodetect')}
 				onclickcapture={(e) => {
 					const target = e.target;
 					if (!(target instanceof HTMLInputElement)) {
@@ -155,7 +229,7 @@ $effect(() => {
 					if (`${userReportGlyphs.autodetect}` === target.value) {
 						userReportGlyphs.autodetect = undefined;
 					}
-					currentState = 'autodetect';
+					currentStep = 'autodetect';
 				}}
 				onkeydowncapture={(e) => {
 					const target = e.target;
@@ -202,13 +276,13 @@ $effect(() => {
 	{/if}
 	{#if anySpecificGlyphSelected}
 		<div transition:slide={{ duration: 196, easing: cubicInOut }}>
-			<h4 id="manualselect" class={currentState === 'manualselect' ? 'active-header' : ''}>
+			<h4 id="manualselect" class={currentStep === 'manualselect' ? 'active-header' : ''}>
 				Can you manually choose the glyphs in the game's settings, regardless of what controller is
 				used?
 			</h4>
 			<fieldset
 				id="glyph-manualselect"
-				onfocusin={() => (currentState = 'manualselect')}
+				onfocusin={() => (currentStep = 'manualselect')}
 				onclickcapture={(e) => {
 					const target = e.target;
 					if (!(target instanceof HTMLInputElement)) {
@@ -220,7 +294,7 @@ $effect(() => {
 					if (`${userReportGlyphs.manual_select}` === target.value) {
 						userReportGlyphs.manual_select = undefined;
 					}
-					currentState = 'manualselect';
+					currentStep = 'manualselect';
 				}}
 				onkeydowncapture={(e) => {
 					const target = e.target;
@@ -265,8 +339,8 @@ $effect(() => {
 			</fieldset>
 		</div>
 	{/if}
-	<div class="notes-container" onfocusin={() => (currentState = 'notes')}>
-		<h4 id="notes" class={currentState === 'notes' ? 'active-header' : ''}>Additional Info</h4>
+	<div class="notes-container" onfocusin={() => (currentStep = 'notes')}>
+		<h4 id="notes" class={currentStep === 'notes' ? 'active-header' : ''}>Additional Info</h4>
 		<span class="muted"
 			>(Optional) Any extra regarding Glyphs that cannot be expressed with the above</span
 		>
@@ -281,7 +355,7 @@ $effect(() => {
 				<textarea
 					placeholder="Extra information related to Glyphs..."
 					style="width: 0; min-width: 100%; resize: vertical;"
-					onfocus={() => (currentState = 'notes')}
+					onfocus={() => (currentStep = 'notes')}
 					bind:value={userReportGlyphs.notes}></textarea>
 				<button
 					type="button"
@@ -313,7 +387,7 @@ $effect(() => {
 	}) as controller (controller.type)}
 		<fieldset
 			id={`glyph-controller-${type}`}
-			onfocusin={() => (currentState = 'what-controllers')}
+			onfocusin={() => (currentStep = 'what-controllers')}
 			onclickcapture={(e) => {
 				const target = e.target;
 				if (!(target instanceof HTMLInputElement)) {
@@ -329,7 +403,7 @@ $effect(() => {
 				if (deselect || target.value !== 'true') {
 					glyphData.controllers[`${type}_notes`] = undefined;
 				}
-				currentState = 'what-controllers';
+				currentStep = 'what-controllers';
 			}}
 			onkeydowncapture={(e) => {
 				const target = e.target;
@@ -456,6 +530,19 @@ fieldset {
 		gap: 1em;
 		align-items: center;
 		/* justify-content: center; */
+	}
+}
+
+details {
+	width: 100%;
+	display: grid;
+	gap: 1em;
+	justify-items: start;
+
+	& > div {
+		display: grid;
+		gap: 1em;
+		width: 100%;
 	}
 }
 

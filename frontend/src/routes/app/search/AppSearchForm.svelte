@@ -957,7 +957,7 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 							onchange={changeSubmitHandler}
 						/>
 						<IconMdiGamepad style="width: 1.2em; height: 1.2em;" />
-						<span>In-Game Glyphs</span>
+						<span>Steam Input API In-Game Glyphs</span>
 					</label>
 					<label for="siapi-glyph-steaminputapitexts">
 						<input

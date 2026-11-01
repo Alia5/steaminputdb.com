@@ -1,0 +1,3 @@
+- Playing with a controller generally works
+- May have some issues
+- Possibly only supports XInput controllers

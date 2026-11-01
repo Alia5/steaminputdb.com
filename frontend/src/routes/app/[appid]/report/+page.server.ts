@@ -1,8 +1,8 @@
 import { clientWithSvelteFetch, type Response, type ResponseData, type ResponseVariantByKey } from '#lib/api/client.js';
 import { log } from '#lib/log.js';
 import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
-import { error } from '@sveltejs/kit';
-import type { PageServerLoad } from './$types';
+import { error, fail } from '@sveltejs/kit';
+import type { Actions, PageServerLoad } from './$types';
 
 
 export const load: PageServerLoad = async ({ params, fetch }) => {
@@ -72,4 +72,36 @@ export const load: PageServerLoad = async ({ params, fetch }) => {
     ]);
     return loadRes;
 };
+
+export const actions = {
+    submitUserReport: async ({ request, params, cookies, fetch }) => {
+        const app_id = parseInt(params.appid, 10);
+        const info = (await request.formData()).get('info');
+        if (typeof info !== 'string') {
+            return fail(400, { message: 'No info in request' });
+        }
+
+        const r = await clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL).POST(
+            '/v1/userreport/{app_id}',
+            {
+                params: {
+                    path: {
+                        app_id
+                    }
+                },
+                headers: {
+                    cookie: `token=${cookies.get('token')}`
+                },
+                body: JSON.parse(info)
+            }
+        );
+        if (r.error) {
+            log.error('Failed to submit user report', 'app_id', app_id, 'error', r.error);
+            return fail(r.error.status || 502, {
+                message: r.error.detail || 'Failed to submit user report'
+            });
+        }
+        return { success: true };
+    }
+} satisfies Actions;
 

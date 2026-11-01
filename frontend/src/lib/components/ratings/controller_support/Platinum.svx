@@ -1,0 +1,3 @@
+- Supports every controller showing generic or unique glyphs
+- Provides well-implemented controller-specific hardware features
+- Playability is equally good or even better than with keyboard/mouse

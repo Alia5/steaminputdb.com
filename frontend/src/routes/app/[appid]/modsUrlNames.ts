@@ -17,17 +17,21 @@ export const getModUrlName = (url: string) => {
     if (url.toLowerCase().includes('codeberg')) {
         return 'Codeberg';
     }
-    return url.replaceAll(/http(s)?:\/\/(www\.)?/g, '');
+    try {
+        const parsed = new URL(url);
+        return (parsed.hostname + parsed.pathname + parsed.search).replace(/^www\./, '');
+    } catch {
+        return url.replaceAll(/http(s)?:\/\/(www\.)?/g, '');
+    }
 };
 
 
 export const getModHostNameNice = (url: string) => {
-    let name = getModUrlName(url);
-    name = name.split('/')?.[0] || name;
+    const name = getModUrlName(url);
     try {
-        const host = new URL(name).hostname;
-        return host.replaceAll(/http(s)?:\/\/(www\.)?/g, '');
+        const host = new URL(url).hostname.replace(/^www\./, '');
+        return name.startsWith(host) ? host : name;
     } catch {
-        return name;
+        return name.split('/')[0];
     }
 };
