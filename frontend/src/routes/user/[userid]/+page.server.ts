@@ -8,7 +8,7 @@ import { error, fail, isHttpError, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
 
-export const load: PageServerLoad = async ({ params, fetch, url, parent }) => {
+export const load: PageServerLoad = async ({ params, fetch, url }) => {
 
     const userid = params.userid;
 
@@ -25,8 +25,6 @@ export const load: PageServerLoad = async ({ params, fetch, url, parent }) => {
         searchParams.delete('page');
         redirect(307, `${url.pathname}?${searchParams}`);
     }
-
-    const parentData = await parent();
 
     const loadRes: {
         playerInfo?: components['schemas']['UserInfoResponse'];

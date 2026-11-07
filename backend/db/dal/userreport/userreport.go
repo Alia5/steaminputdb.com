@@ -30,9 +30,13 @@ type UserReportSearchResult struct {
 type OrderBy string
 
 const (
-	OrderByDate     OrderBy = "date"
-	OrderByAppName  OrderBy = "app_name"
-	OrderByUserName OrderBy = "user_name"
+	OrderByDate                    OrderBy = "date"
+	OrderByAppName                 OrderBy = "app_name"
+	OrderByUserName                OrderBy = "user_name"
+	OrderByRating                  OrderBy = "rating"
+	OrderByControllerSupportRating OrderBy = "controller_support_rating"
+	OrderByMixedInputRating        OrderBy = "mixed_input_rating"
+	OrderBySIAPIRating             OrderBy = "siapi_rating"
 )
 
 type OrderDirection string
@@ -129,6 +133,14 @@ func (d *dal) Search(ctx context.Context, search UserReportSearch) (*UserReportS
 	case search.Order != nil && search.Order.By == OrderByUserName:
 		q = q.Joins("LEFT JOIN steam_users ON steam_users.steam_id = user_reports.steam_id").
 			Order("steam_users.persona_name " + direction)
+	case search.Order != nil && search.Order.By == OrderByRating:
+		q = q.Order("user_reports.steam_input_db_rating_total " + direction).Order("user_reports.created_at DESC")
+	case search.Order != nil && search.Order.By == OrderByControllerSupportRating:
+		q = q.Order("user_reports.controller_support_rating " + direction).Order("user_reports.created_at DESC")
+	case search.Order != nil && search.Order.By == OrderByMixedInputRating:
+		q = q.Order("user_reports.mixed_input_rating " + direction).Order("user_reports.created_at DESC")
+	case search.Order != nil && search.Order.By == OrderBySIAPIRating:
+		q = q.Order("user_reports.si_api_rating " + direction).Order("user_reports.created_at DESC")
 	default:
 		q = q.Order("user_reports.created_at " + direction)
 	}

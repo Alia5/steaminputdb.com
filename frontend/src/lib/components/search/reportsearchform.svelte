@@ -90,6 +90,12 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 					{/if}
 					<BPMOption value="date" {...rest}>Date</BPMOption>
 					<BPMOption value="app_name" {...rest}>Game</BPMOption>
+					<BPMOption value="rating" {...rest}>Rating</BPMOption>
+					<BPMOption value="controller_support_rating" {...rest}
+						>Controller support rating</BPMOption
+					>
+					<BPMOption value="mixed_input_rating" {...rest}>Mixed input rating</BPMOption>
+					<BPMOption value="siapi_rating" {...rest}>Steam Input API rating</BPMOption>
 					<IcoDropdown />
 				{/snippet}
 			</BPMSelect>
@@ -105,6 +111,10 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			>
 				<option value="date">Date</option>
 				<option value="app_name">Game</option>
+				<option value="rating">Rating</option>
+				<option value="controller_support_rating">Controller support rating</option>
+				<option value="mixed_input_rating">Mixed input rating</option>
+				<option value="siapi_rating">Steam Input API rating</option>
 			</select>
 
 			<IcoDropdown />

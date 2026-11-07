@@ -19,7 +19,7 @@ type ListUserReportsByUserRequest struct {
 	Limit    uint32                    `query:"limit" default:"20" maximum:"50" min:"1"`
 	Page     uint32                    `query:"page" default:"1"`
 	State    ListUserReportsState      `query:"state" default:"approved" enum:"all,unrejected,pending,approved,denied"`
-	OrderBy  string                    `query:"order_by" default:"date" enum:"date,app_name"`
+	OrderBy  string                    `query:"order_by" default:"date" enum:"date,app_name,rating,controller_support_rating,mixed_input_rating,siapi_rating"`
 	OrderDir userreport.OrderDirection `query:"order_dir" default:"desc" enum:"asc,desc"`
 }
 

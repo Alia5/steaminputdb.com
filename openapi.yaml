@@ -4174,6 +4174,10 @@ paths:
             enum:
               - date
               - user_name
+              - rating
+              - controller_support_rating
+              - mixed_input_rating
+              - siapi_rating
             type: string
         - explode: false
           in: query
@@ -4273,6 +4277,10 @@ paths:
             enum:
               - date
               - app_name
+              - rating
+              - controller_support_rating
+              - mixed_input_rating
+              - siapi_rating
             type: string
         - explode: false
           in: query
