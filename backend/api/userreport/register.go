@@ -8,6 +8,9 @@ import (
 func RegisterRoutes(a huma.API, dal db.DAL) {
 	SubmitUserReport(a, dal)
 	GetUserReport(a, dal)
+	ApproveUserReport(a, dal)
+	DenyUserReport(a, dal)
+	DeleteUserReport(a, dal)
 	ListUserReportsByUser(a, dal)
 	ListUserReportsByApp(a, dal)
 }

@@ -283,7 +283,7 @@ func (d *dal) Find(ctx context.Context, search AppInfoSearch) (*AppInfoSearchRes
 
 	result.Items = []AppInfoRecord{}
 	err = q.Table("app_infos").
-		Select("app_infos.*, (SELECT COUNT(*) FROM user_reports WHERE user_reports.app_id = app_infos.app_id AND user_reports.approved = TRUE) AS approved_user_report_count").
+		Select("app_infos.*, (SELECT COUNT(*) FROM user_reports WHERE user_reports.app_id = app_infos.app_id AND user_reports.state = 'approved') AS approved_user_report_count").
 		Limit(search.Limit).
 		Find(&result.Items).Error
 	if err != nil {

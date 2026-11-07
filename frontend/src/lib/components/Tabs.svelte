@@ -1,10 +1,11 @@
 <script lang="ts">
-import type { Snippet } from 'svelte';
-import { onMount } from 'svelte';
+import { goto } from '$app/navigation';
+import { page } from '$app/state';
+import { onMount, type Snippet } from 'svelte';
 
 let {
 	tabs,
-	activeTab = $bindable(0)
+	activeTab = $bindable(-1)
 }: {
 	tabs: { title: string | Snippet; content: Snippet }[];
 	activeTab?: number;
@@ -12,22 +13,37 @@ let {
 
 const uid = $props.id();
 let tabContainer = $state<HTMLElement>()!;
-let panelHeights = $state<number[]>([]);
+
+if (activeTab <= 0) {
+	activeTab = Math.max(
+		0,
+		// eslint-disable-next-line svelte/no-unused-svelte-ignore
+		// svelte-ignore state_referenced_locally
+		tabs.findIndex(
+			(tab, idx) =>
+				(typeof tab.title === 'string' ? tab.title.toLowerCase().replaceAll(' ', '-') : `${idx}`) ===
+				page.url.searchParams.get('tab')
+		)
+	);
+}
+
+const initialTab = activeTab;
 
 const scrollToTabIdx = (idx: number, behavior: 'smooth' | 'instant' = 'smooth') => {
-	tabContainer.scrollTo({
-		left: idx * tabContainer.clientWidth,
+	activeTab = idx;
+	tabContainer?.scrollTo({
+		left: idx * (tabContainer.clientWidth + parseFloat(getComputedStyle(tabContainer).columnGap)),
 		behavior
 	});
 };
 
 onMount(() => {
-	scrollToTabIdx(activeTab, 'instant');
+	tabContainer.style.removeProperty('--initial-tab');
 });
 </script>
 
 <div class="tabs-root">
-	<div class="tabs" role="tablist">
+	<div class="tabs" role="tablist" style:--active-tab={activeTab} style:--tab-count={tabs.length}>
 		{#each tabs as tab, idx (idx)}
 			<button
 				type="button"
@@ -35,7 +51,7 @@ onMount(() => {
 				id={`${uid}-tab-${idx}`}
 				aria-selected={activeTab === idx}
 				aria-controls={`${uid}-tabpanel-${idx}`}
-				class:is-active={activeTab === idx}
+				class:active={activeTab === idx}
 				onclick={() => scrollToTabIdx(idx)}
 			>
 				{#if typeof tab.title === 'string'}
@@ -49,17 +65,42 @@ onMount(() => {
 	<div
 		class="tab-content"
 		bind:this={tabContainer}
-		style:height={panelHeights[activeTab] ? `${panelHeights[activeTab]}px` : undefined}
-		onscroll={() => (activeTab = Math.round(tabContainer.scrollLeft / tabContainer.clientWidth))}
+		style:--initial-tab={initialTab}
+		onscrollend={() => {
+			const idx = Math.round(
+				tabContainer.scrollLeft /
+					(tabContainer.clientWidth + parseFloat(getComputedStyle(tabContainer).columnGap))
+			);
+			if (idx !== activeTab) {
+				activeTab = idx;
+			}
+			const url = new URL(page.url.href);
+			url.searchParams.set(
+				'tab',
+				typeof tabs[activeTab]!.title === 'string'
+					? (tabs[activeTab]!.title as string).toLowerCase().replaceAll(' ', '-')
+					: `${activeTab}`
+			);
+			// eslint-disable-next-line svelte/no-navigation-without-resolve
+			goto(url, {
+				replace: true,
+				reset: false,
+				shallow: true
+			});
+		}}
 	>
 		{#each tabs as tab, idx (idx)}
 			<div
 				role="tabpanel"
+				style:height={idx === activeTab
+					? 'auto'
+					: tabContainer
+						? `${window.innerHeight - document.documentElement.scrollHeight + tabContainer.clientHeight}px`
+						: 'auto'}
 				id={`${uid}-tabpanel-${idx}`}
 				aria-labelledby={`${uid}-tab-${idx}`}
 				aria-hidden={activeTab !== idx}
 				inert={activeTab !== idx}
-				bind:clientHeight={panelHeights[idx]}
 			>
 				{@render tab.content()}
 			</div>
@@ -78,9 +119,6 @@ button {
 	font-weight: bold;
 	padding: 0.5em 1em;
 	width: 100%;
-	&.is-active {
-		anchor-name: --active-tab;
-	}
 }
 
 .tabs {
@@ -93,11 +131,10 @@ button {
 	&::after {
 		content: '';
 		position: absolute;
-		position-anchor: --active-tab;
-		top: anchor(top);
-		left: anchor(left);
-		width: anchor-size(width);
-		height: anchor-size(height);
+		top: 0;
+		height: 100%;
+		width: calc((100% - (var(--tab-count) - 1) * 1em) / var(--tab-count));
+		left: calc(var(--active-tab) * (100% + 1em) / var(--tab-count));
 		background: var(--color-primary);
 		opacity: 0.5;
 		border-radius: 100svw;
@@ -114,6 +151,8 @@ button {
 	grid-auto-columns: 100%;
 	align-items: start;
 	width: 100%;
+	column-gap: 1em;
+
 	overflow-x: scroll;
 	overflow-y: hidden;
 	scroll-snap-type: x mandatory;
@@ -127,6 +166,7 @@ button {
 		min-width: 0;
 		scroll-snap-align: start;
 		scroll-snap-stop: always;
+		translate: calc(-1 * var(--initial-tab, 0) * (100% + 1em));
 	}
 }
 </style>

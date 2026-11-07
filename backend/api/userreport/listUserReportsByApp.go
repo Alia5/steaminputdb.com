@@ -3,21 +3,33 @@ package userreport
 import (
 	"context"
 	"net/http"
+	"strconv"
 
 	"github.com/Alia5/steaminputdb.com/api/steam/auth"
 	"github.com/Alia5/steaminputdb.com/db"
 	"github.com/Alia5/steaminputdb.com/db/dal/userreport"
+	"github.com/Alia5/steaminputdb.com/db/models"
 	"github.com/danielgtaylor/huma/v2"
 )
 
+type ListUserReportsState string
+
+const (
+	ListUserReportsStateAll        ListUserReportsState = "all"
+	ListUserReportsStateUnrejected ListUserReportsState = "unrejected"
+	ListUserReportsStatePending    ListUserReportsState = "pending"
+	ListUserReportsStateApproved   ListUserReportsState = "approved"
+	ListUserReportsStateDenied     ListUserReportsState = "denied"
+)
+
 type ListUserReportsByAppRequest struct {
-	AppID    uint32 `path:"app_id" required:"true"`
-	Limit    uint32 `query:"limit" default:"20" maximum:"50" min:"1"`
-	Page     uint32 `query:"page" default:"1"`
-	Approved bool   `query:"approved" default:"true"`
-	UserId   uint64 `query:"user_id" default:"0"` // nolint
-	OrderBy  string `query:"order_by" default:"date" enum:"date,user_name"`
-	Desc     bool   `query:"desc" default:"true"`
+	AppID   uint32               `path:"app_id" required:"true"`
+	Limit   uint32               `query:"limit" default:"20" maximum:"50" min:"1"`
+	Page    uint32               `query:"page" default:"1"`
+	State   ListUserReportsState `query:"state" default:"approved" enum:"all,unrejected,pending,approved,denied"`
+	UserId  string               `query:"user_id"` // nolint
+	OrderBy string               `query:"order_by" default:"date" enum:"date,user_name"`
+	Desc    bool                 `query:"desc" default:"true"`
 }
 
 type UserReportListResponse struct {
@@ -49,13 +61,22 @@ Listing not yet approved reports is restricted to the same logged in user or mod
 		},
 	}, func(ctx context.Context, req *ListUserReportsByAppRequest) (*UserReportListResponse, error) {
 
-		// only allow listung unapproved for the same user, or admins/trusted mods
-		if !req.Approved {
+		var userID64 uint64
+		if req.UserId != "" {
+			var err error
+			userID64, err = strconv.ParseUint(req.UserId, 10, 64)
+			if err != nil {
+				return nil, huma.Error422UnprocessableEntity("invalid user_id", err)
+			}
+		}
+
+		// only allow listing not approved for the same user, or admins/trusted mods
+		if req.State != ListUserReportsStateApproved {
 			steamId, err := auth.SteamIdFromContext(ctx) // nolint
 			if err != nil {
 				return nil, err
 			}
-			ok := req.UserId == steamId
+			ok := userID64 == steamId
 
 			if !ok {
 				steamUser, err := dal.SteamUser().Get(ctx, steamId)
@@ -76,17 +97,28 @@ Listing not yet approved reports is restricted to the same logged in user or mod
 		}
 
 		searchParams := userreport.UserReportSearch{
-			AppID:    &req.AppID,
-			Approved: &req.Approved,
-			Limit:    int(req.Limit),
-			Offset:   &offset,
+			AppID:  &req.AppID,
+			Limit:  int(req.Limit),
+			Offset: &offset,
 			Order: &userreport.Order{
 				By:        userreport.OrderBy(req.OrderBy),
 				Direction: direction,
 			},
 		}
-		if req.UserId != 0 {
-			searchParams.SteamID = &req.UserId
+		if userID64 != 0 {
+			searchParams.SteamID = &userID64
+		}
+		switch req.State {
+		case ListUserReportsStateAll:
+			searchParams.States = nil
+		case ListUserReportsStateUnrejected:
+			searchParams.States = []models.UserReportState{models.UserReportStatePending, models.UserReportStateApproved}
+		case ListUserReportsStatePending:
+			searchParams.States = []models.UserReportState{models.UserReportStatePending}
+		case ListUserReportsStateApproved:
+			searchParams.States = []models.UserReportState{models.UserReportStateApproved}
+		case ListUserReportsStateDenied:
+			searchParams.States = []models.UserReportState{models.UserReportStateDenied}
 		}
 		result, err := dal.UserReport().Search(ctx, searchParams)
 		if err != nil {

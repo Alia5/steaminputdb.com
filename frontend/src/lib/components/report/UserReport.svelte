@@ -36,8 +36,13 @@ import IcoDotsPer360 from '#lib/components/layout_preview/glyphs/cmnd_dots_per_3
 import IcoTrigger from '#lib/components/layout_preview/glyphs/shared_trigger.svg?component';
 import MarkdownSSR from '#lib/components/markdown/markdownSSR.svelte';
 
-import { cubicInOut } from 'svelte/easing';
-import { slide } from 'svelte/transition';
+import { log } from '#lib/log.ts';
+import { assetUrlBase } from '#lib/steamapi/const.ts';
+import { toast } from '#lib/toaster/toaster.svelte';
+import { deserialize } from '$app/forms';
+import { refreshAll } from '$app/navigation';
+import { cubicInOut, cubicOut } from 'svelte/easing';
+import { fade, slide } from 'svelte/transition';
 import IcoTouchpads from '~icons/fluent/cursor-hover-16-filled';
 import IcoRumble from '~icons/fluent/haptic-strong-16-filled';
 import IcoGyro from '~icons/game-icons/gyroscope';
@@ -53,23 +58,63 @@ import IconMdiGamepad from '~icons/mdi/controller';
 import IconMdiGamepadCircle from '~icons/mdi/gamepad-circle';
 import IcoHelp from '~icons/mdi/help-circle-outline';
 import IcoLightbar from '~icons/mdi/lightbulb-on';
+import IcoLink from '~icons/mdi/link-variant';
 import IcoLinux from '~icons/mdi/linux';
 import IcoMdiDash from '~icons/mdi/minus-circle-outline';
 import IcoMdiSetRight from '~icons/mdi/set-right';
 import IcoSteam from '~icons/mdi/steam';
+import IcoDelete from '~icons/mdi/trash-can-outline';
 import IcoSpeaker from '~icons/mdi/volume';
 import IcoAudioHaptics from '~icons/mdi/volume-vibrate';
 import IcoWindows from '~icons/mdi/windows';
 
 let {
 	userReport,
-	showApprovedStatus = false
+	displayState = false,
+	displayGame = false,
+	infoAppIdMap = {},
+	displayDeleteButton = false,
+	showDetailsInitial = false,
+	forceDetails = false
 }: {
 	userReport: components['schemas']['UserReport'];
-	showApprovedStatus?: boolean;
+	displayState?: boolean;
+	displayGame?: boolean;
+	infoAppIdMap?: Record<number, components['schemas']['AppItem']>;
+	displayDeleteButton?: boolean;
+	showDetailsInitial?: boolean;
+	forceDetails?: boolean;
 } = $props();
 
-let showDetails = $state(false);
+// svelte-ignore state_referenced_locally
+let showDetails = $state(showDetailsInitial || forceDetails);
+
+const deleteReport = async (id: string) => {
+	const formData = new FormData();
+	formData.set('id', id);
+	try {
+		const response = await fetch('?/deleteReport', {
+			method: 'POST',
+			body: formData
+		});
+		const res = deserialize(await response.text());
+		if (res.type !== 'success') {
+			throw res;
+		}
+		refreshAll();
+	} catch (e) {
+		log.error('Failed to delete report', e);
+		toast({
+			message: `Failed to delete report${
+				// eslint-disable-next-line prettier/prettier
+				(e as Record<string, string>).message
+                    ? '\n\n' + (e as Record<string, string>).message
+                    : ''
+			}`,
+			color: 'firebrick'
+		});
+	}
+};
 </script>
 
 {#snippet ratingIcon(rating: ControllerSupportRatingValue)}
@@ -163,29 +208,53 @@ let showDetails = $state(false);
 {/snippet}
 
 <div id="report">
-	{#if showApprovedStatus}
-		{#if !userReport.approved}
-			<span
-				><IcoCross
-					style="width: 1.2em; height: 1.2em; color: red; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
-				/>Not yet Approved</span
-			>
-		{/if}
-	{/if}
 	<section id="general">
 		<div>
-			<div
-				id="ratings"
-				{@attach tooltip({
-					snippet: ratingHelp,
-					snippetInDefaultBackground: true,
-					autoPlacement: true,
-					outDelay: 200,
-					arrow: true,
-					arrowFollowCursor: false
-				})}
-			>
-				<div style="width: 6em; display: grid; place-items: center;">
+			{#if displayGame}
+				<div class="thumb">
+					{#if infoAppIdMap?.[userReport.app_id || 0]}
+						{@const assets = infoAppIdMap[userReport.app_id || 0]!.assets!}
+						{@const srcChosen = assets?.asset_url_format
+							? `${assetUrlBase}${assets?.asset_url_format?.replace(
+									'${FILENAME}',
+									assets.small_capsule ??
+										assets.main_capsule ??
+										assets.header ??
+										assets.hero_capsule ??
+										assets.library_hero ??
+										assets.library_capsule ??
+										assets.page_background ??
+										'undefined'
+								)}`
+							: undefined}
+						{#if srcChosen}
+							<picture transition:fade={{ duration: 196, easing: cubicOut }}>
+								<enhanced:img src={srcChosen} alt="Thumbnail" height="100%"></enhanced:img>
+							</picture>
+						{/if}
+					{/if}
+					<i>
+						{#if userReport.app_id}
+							<IcoSteam style="width: 1.2em;" />
+						{:else}
+							<IcoLink style="width: 1.2em;" />
+						{/if}
+						{infoAppIdMap?.[userReport.app_id || 0]?.name ??
+							infoAppIdMap?.[userReport.app_id || 0]?.app_id}
+					</i>
+				</div>
+			{/if}
+			<div id="ratings">
+				<div
+					{@attach tooltip({
+						snippet: ratingHelp,
+						snippetInDefaultBackground: true,
+						autoPlacement: true,
+						outDelay: 200,
+						arrow: true,
+						arrowFollowCursor: false
+					})}
+				>
 					{@render ratingIcon(userReport.rating.steaminputdb_rating_total)}
 					{#if userReport.rating.steaminputdb_rating_total > 0}
 						<div>{@render ratingText(userReport.rating.steaminputdb_rating_total || 0)}</div>
@@ -196,7 +265,7 @@ let showDetails = $state(false);
 				</div>
 				<div class="sub-rating-container">
 					<div>
-						<span>General controller support:</span>
+						<span>General:</span>
 						{@render ratingIcon(userReport.rating.controller_support_rating || 0)}
 					</div>
 					{#if userReport.mixed_input && Object.values(userReport.mixed_input).filter((v) => v !== undefined).length}
@@ -227,50 +296,101 @@ let showDetails = $state(false);
 				</div>
 			</div>
 			<div>
-				{#if userReport.general.operating_system}
-					<span>
-						{#if userReport.general.operating_system == 'linux'}
-							<IcoLinux
-								style="width: 1.2em; height: 1.2em; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
-							/>
-							Linux
+				{#if displayState}
+					{#if userReport.state === 'denied'}
+						<span
+							><IcoCross
+								style="width: 1.4em; height: 1.4em; color: red; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
+							/>Denied</span
+						>
+					{:else if userReport.state !== 'approved'}
+						<span
+							><IcoCross
+								style="width: 1.4em; height: 1.4em; color: orangered; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
+							/>Not yet Approved</span
+						>
+					{/if}
+				{/if}
+
+				<div>
+					{#if userReport.general.operating_system}
+						<span>
+							{#if userReport.general.operating_system == 'linux'}
+								<IcoLinux
+									style="width: 1.2em; height: 1.2em; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
+								/>
+								Linux
+							{:else}
+								<IcoWindows
+									style="width: 1.2em; height: 1.2em; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
+								/>
+								Windows
+							{/if}
+						</span>
+					{/if}
+					{#if userReport.general.remapper_used}
+						<span
+							><IcoAlert
+								style="width: 1.2em; height: 1.2em; color: orange; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
+							/>Remapper used {#if userReport.general.remapper_name}
+								({userReport.general.remapper_name})
+							{/if}</span
+						>
+					{/if}
+					{#if userReport.general.custom_firmware_dongle_used}
+						<span
+							><IcoAlert
+								style="width: 1.2em; height: 1.2em; color: orange; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
+							/>Custom hardware used {#if userReport.general.custom_firmware_dongle_name}
+								({userReport.general.custom_firmware_dongle_name})
+							{/if}</span
+						>
+					{/if}
+				</div>
+				{#if !forceDetails}
+					<button
+						style="justify-self: end; margin-top: auto;
+                    margin-left: auto; align-self: end;"
+						type="button"
+						onclick={() => (showDetails = !showDetails)}
+						>{!showDetails ? 'Show' : 'Hide'} Details {#if showDetails}
+							<IcoChevronUp style="width: 1.6em; height: 1.6em;" />
 						{:else}
-							<IcoWindows
-								style="width: 1.2em; height: 1.2em; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
-							/>
-							Windows
-						{/if}
-					</span>
-				{/if}
-				{#if userReport.general.remapper_used}
-					<span
-						><IcoAlert
-							style="width: 1.2em; height: 1.2em; color: orange; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
-						/>Remapper used {#if userReport.general.remapper_name}
-							({userReport.general.remapper_name})
-						{/if}</span
-					>
-				{/if}
-				{#if userReport.general.custom_firmware_dongle_used}
-					<span
-						><IcoAlert
-							style="width: 1.2em; height: 1.2em; color: orange; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
-						/>Custom hardware used {#if userReport.general.custom_firmware_dongle_name}
-							({userReport.general.custom_firmware_dongle_name})
-						{/if}</span
+							<IcoChevronDown style="width: 1.6em; height: 1.6em;" />
+						{/if}</button
 					>
 				{/if}
 			</div>
 		</div>
+		{#if displayDeleteButton}
+			<button
+				class="plain delete-button"
+				popovertarget={`delete-${userReport.id}`}
+				style={`--anchor-name: delete-${userReport.id}`}
+			>
+				<IcoDelete style="width: 1.5em; height: 1.5em;" type="button" />
+			</button>
+			<dialog id={`delete-${userReport.id}`} popover="auto" role="menu">
+				<div class="card class">
+					<span>Are you sure you want to permanently delete this report?</span>
+					<button
+						class="danger"
+						role="menuitem"
+						popovertarget={`delete-${userReport.id}`}
+						onclick={() => {
+							deleteReport(userReport.id);
+						}}>Yes</button
+					>
+					<button
+						role="menuitem"
+						popovertarget={`delete-${userReport.id}`}
+						popovertargetaction="hide">Cancel</button
+					>
+				</div>
+			</dialog>
+		{/if}
 	</section>
 
-	<button style="justify-self: center;" type="button" onclick={() => (showDetails = !showDetails)}
-		>{!showDetails ? 'Show' : 'Hide'} Details {#if showDetails}
-			<IcoChevronUp style="width: 1.6em; height: 1.6em;" />
-		{:else}
-			<IcoChevronDown style="width: 1.6em; height: 1.6em;" />
-		{/if}</button
-	>
 	{#if showDetails}
 		<div id="controller-support" transition:slide={{ duration: 196, easing: cubicInOut }}>
 			<div>
@@ -790,43 +910,132 @@ let showDetails = $state(false);
 	}
 
 	#general {
-		padding: 0 !important;
 		& > :first-child {
 			display: flex;
 			flex-flow: row wrap;
 			gap: 1em;
 			width: 100%;
 			align-items: center;
-			justify-content: space-evenly;
+			justify-content: space-between;
 
 			& > div {
-				display: grid;
-				gap: 0.5em;
-				height: fit-content;
+				display: flex;
+				flex-direction: column;
+				gap: 1em;
+				align-items: start;
+				flex: 1 1 auto;
+				min-width: 0;
+
+				&:is(:last-child) {
+					align-self: end;
+
+					& > div {
+						display: grid;
+						flex: 1 0 auto;
+						gap: 0.5em;
+						align-items: center;
+						margin: auto 0;
+						padding-right: 0.5em;
+					}
+				}
 			}
+
 			.row {
 				display: flex;
 				flex-flow: row wrap;
 				gap: 1em;
 				align-items: center;
 			}
-		}
-	}
-}
 
-#ratings {
-	display: flex !important;
-	flex-flow: row nowrap;
-	align-items: center;
-	gap: 1.5em !important;
-	position: relative;
-	& > :first-child {
-		width: 10em !important;
-		display: grid;
-		place-items: center;
-		& span {
-			font-size: 1.6em;
-			font-weight: bold;
+			.thumb {
+				height: auto;
+				flex: 2 0 auto;
+				max-width: 24em;
+				margin: 0 auto;
+
+				border-radius: 0.5em;
+				box-shadow: var(--card-shadow);
+
+				color: var(--text-color-dark);
+				isolation: isolate;
+				overflow: hidden;
+
+				align-self: center;
+
+				& picture,
+				& :global(img) {
+					object-fit: cover;
+					object-position: center;
+					width: 100%;
+					height: 100%;
+					overflow: hidden;
+					z-index: -1;
+				}
+
+				& picture {
+					isolation: isolate;
+					position: relative;
+					&::before {
+						content: '';
+						position: absolute;
+						inset: 0px;
+						mask: linear-gradient(
+							170deg,
+							rgb(255 255 255 / 0.9) 0%,
+							rgb(255 255 255 / 0.7) 25%,
+							transparent 50%
+						);
+						mask-type: alpha;
+						backdrop-filter: saturate(0.1) brightness(0.3);
+						z-index: 1;
+					}
+				}
+
+				display: grid;
+				background: linear-gradient(rgb(90 90 90 / 1), rgb(150 150 150 / 0.9));
+				& > * {
+					grid-row: 1;
+					grid-column: 1;
+				}
+
+				& i {
+					font-size: 1.25em;
+					padding: 0.5em;
+					filter: drop-shadow(1px 1px 1px black) drop-shadow(0px 0px 4px rgb(0 0 0 / 0.25))
+						drop-shadow(0px 0px 2px black);
+					display: grid;
+					grid-auto-flow: column;
+					align-items: center;
+					justify-content: start;
+					height: fit-content;
+					gap: 0.25em;
+					font-weight: bold;
+				}
+			}
+		}
+
+		#ratings {
+			display: flex !important;
+			flex-flow: row nowrap;
+			align-items: center;
+			gap: 1em;
+			position: relative;
+			justify-self: left;
+			max-width: 100%;
+			& > :first-child {
+				& :global(svg) {
+					width: 6em;
+					filter: drop-shadow(1px 2px 2px rgb(0 0 0 / 0.5));
+				}
+				display: grid;
+				place-items: center;
+				width: 8em;
+				& span {
+					font-size: 1.6em;
+					font-weight: bold;
+					filter: drop-shadow(2px 2px 2px black);
+				}
+			}
 		}
 	}
 }
@@ -834,18 +1043,25 @@ let showDetails = $state(false);
 .sub-rating-container {
 	display: grid;
 	gap: 0.5em;
-	width: 100%;
 	overflow: hidden;
 	align-items: center;
 	& div {
 		display: flex;
 		align-items: center;
-		gap: 0.5em;
+		gap: 1em;
 		justify-content: space-between;
 		font-weight: bold;
+		min-width: 0;
+	}
+	& span {
+		text-overflow: ellipsis;
+		overflow: hidden;
+		white-space: nowrap;
+		display: block;
 	}
 	& :global(svg) {
-		width: 1.6em;
+		width: 2em;
+		flex-shrink: 0;
 	}
 }
 
@@ -1099,6 +1315,88 @@ span {
 		}
 		& > :global(:first-child) {
 			margin-right: 0.5ch;
+		}
+	}
+}
+
+.delete-button {
+	aspect-ratio: 1;
+	padding: 0.5em;
+	align-self: end;
+	justify-self: end;
+	color: rgb(235, 23, 10);
+	filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.7));
+	background-color: var(--text-color-dark);
+	position: absolute;
+	top: 1em;
+	right: 1em;
+
+	&:hover,
+	&:focus-visible {
+		color: var(--text-color-dark);
+		filter: none;
+		box-shadow: 0 1px 4px 0 rgb(0 0 0 / 0.25);
+		background-color: firebrick;
+	}
+}
+
+dialog {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	padding: 0;
+
+	outline: 1px solid transparent;
+	border: none;
+	background: transparent;
+	isolation: isolate;
+	overflow: visible;
+
+	opacity: 0;
+	transition: opacity var(--transition-duration) var(--default-ease) allow-discrete;
+	animation: fade-in var(--transition-duration) var(--default-ease) forwards;
+
+	&:popover-open {
+		opacity: 1;
+	}
+
+	&::backdrop {
+		opacity: 0;
+		transition: opacity var(--transition-duration) var(--default-ease) allow-discrete;
+		animation: fade-in var(--transition-duration) var(--default-ease) forwards;
+		background: var(
+			--background,
+			linear-gradient(
+				color-mix(in srgb, transparent, rgb(32, 25, 47) var(--background-opacity, 40%)),
+				color-mix(in srgb, transparent, rgb(7, 4, 11) var(--background-opacity, 55%))
+			)
+		);
+	}
+
+	& > :first-child {
+		display: grid;
+		grid-template-columns: auto min-content min-content;
+		column-gap: 0.5em;
+		gap: 1em;
+		padding: 1em 2em;
+		& :first-child {
+			grid-column: 1 / -1;
+		}
+		& button:first-of-type {
+			grid-column: 2 / span 1;
+		}
+		& button:last-of-type {
+			grid-column: 3 / span 1;
+		}
+	}
+
+	& .danger {
+		background-color: firebrick;
+
+		&:hover,
+		&:focus-visible {
+			background-color: firebrick;
 		}
 	}
 }

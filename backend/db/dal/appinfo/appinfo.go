@@ -81,7 +81,7 @@ func (d *dal) Get(ctx context.Context, appID uint32, include AppInfoInclude) (*A
 
 	record := &AppInfoRecord{}
 	res := q.Table("app_infos").
-		Select("app_infos.*, (SELECT COUNT(*) FROM user_reports WHERE user_reports.app_id = app_infos.app_id AND user_reports.approved = TRUE) AS approved_user_report_count").
+		Select("app_infos.*, (SELECT COUNT(*) FROM user_reports WHERE user_reports.app_id = app_infos.app_id AND user_reports.state = 'approved') AS approved_user_report_count").
 		Limit(1).
 		Find(record, "app_infos.app_id = ?", appID)
 	if res.Error != nil {

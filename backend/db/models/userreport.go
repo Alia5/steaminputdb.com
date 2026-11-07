@@ -8,13 +8,21 @@ import (
 	"gorm.io/gorm"
 )
 
+type UserReportState string
+
+const (
+	UserReportStatePending  UserReportState = "pending"
+	UserReportStateApproved UserReportState = "approved"
+	UserReportStateDenied   UserReportState = "denied"
+)
+
 type UserReport struct {
-	ID          uuid.UUID `gorm:"primaryKey"`
-	UserSteamID *uint64   `gorm:"column:steam_id;index"`
-	AppID       uint32    `gorm:"not null;index"`
-	CreatedAt   time.Time `gorm:"not null"`
-	UpdatedAt   time.Time `gorm:"not null"` // probably not used
-	Approved    bool      `gorm:"not null;index;default:false"`
+	ID          uuid.UUID       `gorm:"primaryKey"`
+	UserSteamID *uint64         `gorm:"column:steam_id;index"`
+	AppID       uint32          `gorm:"not null;index"`
+	CreatedAt   time.Time       `gorm:"not null"`
+	UpdatedAt   time.Time       `gorm:"not null"` // probably not used
+	State       UserReportState `gorm:"not null;index;default:'pending'"`
 
 	SteamInputDBRatingTotal ControllerSupportRating
 	ControllerSupportRating ControllerSupportRating

@@ -24,8 +24,8 @@ type SubmitUserReportRequest struct {
 type UserReport struct {
 	ID                    *uuid.UUID              `json:"id,omitempty,omitzero" readonly:"true" nullable:"false" format:"uuid"`
 	CreatedAt             *time.Time              `json:"created_at,omitempty,omitzero" readonly:"true" nullable:"false" format:"date-time"`
-	SteamUserId           *uint64                 `json:"steam_user_id,omitempty,omitzero" readonly:"true" nullable:"true"` // nolint
-	Approved              bool                    `json:"approved" required:"false" readonly:"true"`
+	SteamUserId           *string                 `json:"steam_user_id,omitempty,omitzero" readonly:"true" nullable:"true"` // nolint
+	State                 models.UserReportState  `json:"state" required:"false" readonly:"true" enum:"pending,approved,denied"`
 	AppID                 uint32                  `json:"app_id" required:"false" readonly:"true" nullable:"false"`
 	General               UserReportGeneralInfo   `json:"general"`
 	Glyphs                *UserReportGlyphs       `json:"glyphs,omitempty,omitzero"`
@@ -159,13 +159,13 @@ func SubmitUserReport(a huma.API, dal db.DAL) {
 			return nil, huma.Error404NotFound("app not found")
 		}
 
-		unApprovedReports, _ := dal.UserReport().Search(ctx, userreport.UserReportSearch{
-			SteamID:  &steamID,
-			AppID:    &req.AppID,
-			Approved: new(false),
-			Limit:    1,
+		pendingReports, _ := dal.UserReport().Search(ctx, userreport.UserReportSearch{
+			SteamID: &steamID,
+			AppID:   &req.AppID,
+			States:  []models.UserReportState{models.UserReportStatePending},
+			Limit:   1,
 		})
-		if unApprovedReports != nil && len(unApprovedReports.Items) > 0 {
+		if pendingReports != nil && len(pendingReports.Items) > 0 {
 			return nil, huma.Error403Forbidden("report already exists")
 		}
 

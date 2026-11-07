@@ -18,7 +18,7 @@ import { defineConfig } from 'vitest/config';
 const chromiumPath = (() =>existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined
 )();
 
-let svgoPrefixIdsCount = 0;
+const svgoPrefixIndexByPath = new Map<string, number>();
 export default defineConfig({
     server: {
         allowedHosts: ['host.docker.internal','steaminputdb.local','dev.local', '*'],
@@ -65,7 +65,16 @@ export default defineConfig({
                     'preset-default',
                     {
                         name: 'prefixIds',
-                        params: { delim: '', prefix: () => `s${svgoPrefixIdsCount++}` }
+                        params: {
+                            delim: '',
+                            prefix: (_, info) => {
+                                const path = info.path ?? '';
+                                if (!svgoPrefixIndexByPath.has(path)) {
+                                    svgoPrefixIndexByPath.set(path, svgoPrefixIndexByPath.size);
+                                }
+                                return `s${svgoPrefixIndexByPath.get(path)}`;
+                            }
+                        }
                     } as // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     any
                 ]

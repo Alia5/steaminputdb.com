@@ -1,19 +1,28 @@
 <script lang="ts">
-import { enhance } from '$app/forms';
 import Searchbar from '#lib/components/search/searchbar.svelte';
-import Icon from '@iconify/svelte';
-import { tick } from 'svelte';
+import { enhance } from '$app/forms';
+import { onMount, tick } from 'svelte';
 import { cubicInOut } from 'svelte/easing';
 import type { HTMLFormAttributes } from 'svelte/elements';
 import { fade, slide } from 'svelte/transition';
 
-import { browser } from '$app/env';
-import { goto } from '$app/navigation';
-import { page } from '$app/state';
 import { BuddyState } from '#lib/buddy-app/buddyState.svelte.js';
 import BPMSelect from '#lib/components/BPM_Select/BPM_Select.svelte';
 import BPMOption from '#lib/components/BPM_Select/BPM_option.svelte';
-import IcoDropdown from '~icons/mdi/chevron-down';
+import { browser } from '$app/env';
+import { goto } from '$app/navigation';
+import { page } from '$app/state';
+import IcoCursorHover from '~icons/fluent/cursor-hover-16-filled';
+import IcoGyroscope from '~icons/game-icons/gyroscope';
+import IcoJoystick from '~icons/material-symbols/joystick';
+import IcoLayers from '~icons/material-symbols/layers-rounded';
+import IcoChevronDown from '~icons/mdi/chevron-down';
+import IcoChevronUp from '~icons/mdi/chevron-up';
+import IcoMdiController from '~icons/mdi/controller';
+import IcoMdiGestureTouch from '~icons/mdi/gesture-touch';
+import IcoMdiKeyboard from '~icons/mdi/keyboard';
+import IcoMdiMouse from '~icons/mdi/mouse';
+import IcoMdiSetRight from '~icons/mdi/set-right';
 import { CONTROLLER_LIST } from './controllerlist.svelte';
 
 let {
@@ -81,6 +90,11 @@ $effect(() => {
 });
 let showMoreControllers = $state(false);
 let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam Gamepad') : false);
+
+let animDuration = $state(0);
+onMount(() => {
+	animDuration = 196;
+});
 </script>
 
 {#if method === 'POST' || method === 'post'}
@@ -138,7 +152,7 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 					>
 					<BPMOption value="playtime_sessions_trend" {...rest}>Sessions trend (30 days)</BPMOption>
 					<BPMOption value="lifetime_playtime_sessions" {...rest}>Lifetime sessions</BPMOption>
-					<IcoDropdown />
+					<IcoChevronDown />
 				{/snippet}
 			</BPMSelect>
 		{/if}
@@ -165,7 +179,7 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 				<option value="lifetime_playtime_sessions">Lifetime sessions</option>
 			</select>
 
-			<IcoDropdown />
+			<IcoChevronDown />
 		</label>
 	</div>
 	{#if typeof showTotalCount === 'number'}
@@ -181,9 +195,9 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			showAdvancedFilters = !showAdvancedFilters;
 		}}
 		>Advanced Filters {#if showAdvancedFilters}
-			<Icon icon="mdi:chevron-up" height="1.8em" />
+			<IcoChevronUp style="width: 1.8em; height: 1.8em;" />
 		{:else}
-			<Icon icon="mdi:chevron-down" height="1.8em" />
+			<IcoChevronDown style="width: 1.8em; height: 1.8em;" />
 		{/if}</button
 	>
 	{#if showAdvancedFilters}
@@ -256,9 +270,9 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 				<button type="button" onclick={() => (showMoreControllers = !showMoreControllers)}>
 					<span class="show-more-text">{showMoreControllers ? 'Show Less' : 'Show More'}</span>
 					{#if showMoreControllers}
-						<Icon icon="mdi:chevron-up" height="1.6em" />
+						<IcoChevronUp style="width: 1.6em; height: 1.6em;" />
 					{:else}
-						<Icon icon="mdi:chevron-down" height="1.6em" />
+						<IcoChevronDown style="width: 1.6em; height: 1.6em;" />
 					{/if}
 				</button>
 			</div>
@@ -315,9 +329,9 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 					}}
 					>Must have features
 					{#if showFeatureFilter}
-						<Icon icon="mdi:chevron-up" height="1.6em" />
+						<IcoChevronUp style="width: 1.6em; height: 1.6em;" />
 					{:else}
-						<Icon icon="mdi:chevron-down" height="1.6em" />
+						<IcoChevronDown style="width: 1.6em; height: 1.6em;" />
 					{/if}
 				</button></legend
 			>
@@ -341,9 +355,9 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 					}}
 					>Must <strong>not</strong> have features
 					{#if showExcludedFeatureFilter}
-						<Icon icon="mdi:chevron-up" height="1.6em" />
+						<IcoChevronUp style="width: 1.6em; height: 1.6em;" />
 					{:else}
-						<Icon icon="mdi:chevron-down" height="1.6em" />
+						<IcoChevronDown style="width: 1.6em; height: 1.6em;" />
 					{/if}
 				</button></legend
 			>
@@ -364,7 +378,7 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 	{#each CONTROLLER_LIST.filter((c) => {
 		return type === 'include' ? filter.includes(c.type) : !filter.includes(c.type);
 	}) as controller (controller.type)}
-		<label for={controller.type} transition:slide|global={{ duration: 196, easing: cubicInOut }}>
+		<label for={controller.type} transition:slide|global={{ duration: animDuration, easing: cubicInOut }}>
 			<input
 				type="radio"
 				id={controller.type}
@@ -388,7 +402,7 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			bind:checked={bindMap[`${prefix}feature_gamepad`] as boolean}
 			onchange={changeSubmitHandler}
 		/>
-		<Icon icon="mdi:controller" width="1.2em" />
+		<IcoMdiController style="width: 1.2em; height: 1.2em;" />
 		<span>Gamepad Inputs</span>
 	</label>
 	<label for={`${prefix}feature_keyboard`} transition:slide|global={{ duration: 196, easing: cubicInOut }}>
@@ -400,7 +414,7 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			bind:checked={bindMap[`${prefix}feature_keboard`] as boolean}
 			onchange={changeSubmitHandler}
 		/>
-		<Icon icon="mdi:keyboard" width="1.2em" />
+		<IcoMdiKeyboard style="width: 1.2em; height: 1.2em;" />
 		<span>Keyboard Inputs</span>
 	</label>
 	<label for={`${prefix}feature_mouse`} transition:slide|global={{ duration: 196, easing: cubicInOut }}>
@@ -411,7 +425,7 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			bind:checked={bindMap[`${prefix}feature_mouse`] as boolean}
 			onchange={changeSubmitHandler}
 		/>
-		<Icon icon="mdi:mouse" width="1.2em" />
+		<IcoMdiMouse style="width: 1.2em; height: 1.2em;" />
 		<span>Mouse Inputs</span>
 	</label>
 	<label for={`${prefix}feature_gyro`} transition:slide|global={{ duration: 196, easing: cubicInOut }}>
@@ -422,7 +436,7 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			bind:checked={bindMap[`${prefix}feature_gyro`] as boolean}
 			onchange={changeSubmitHandler}
 		/>
-		<Icon icon="game-icons:gyroscope" width="1.2em" />
+		<IcoGyroscope style="width: 1.2em; height: 1.2em;" />
 		<span>Gyro Inputs</span>
 	</label>
 	<label for={`${prefix}feature_touchmenu`} transition:slide|global={{ duration: 196, easing: cubicInOut }}>
@@ -433,7 +447,7 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			bind:checked={bindMap[`${prefix}feature_touchmenu`] as boolean}
 			onchange={changeSubmitHandler}
 		/>
-		<Icon icon="mdi:gesture-touch" width="1.2em" />
+		<IcoMdiGestureTouch style="width: 1.2em; height: 1.2em;" />
 		<span>Touch Menus</span>
 	</label>
 	<label
@@ -447,7 +461,7 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			bind:checked={bindMap[`${prefix}feature_radialmenu`] as boolean}
 			onchange={changeSubmitHandler}
 		/>
-		<Icon icon="material-symbols:joystick" width="1.2em" />
+		<IcoJoystick style="width: 1.2em; height: 1.2em;" />
 		<span>Radial Menus</span>
 	</label>
 	<label for={`${prefix}feature_modeshift`} transition:slide|global={{ duration: 196, easing: cubicInOut }}>
@@ -458,7 +472,7 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			bind:checked={bindMap[`${prefix}feature_modeshift`] as boolean}
 			onchange={changeSubmitHandler}
 		/>
-		<Icon icon="mdi:set-right" width="1.2em" />
+		<IcoMdiSetRight style="width: 1.2em; height: 1.2em;" />
 		<span>Mode Shifts</span>
 	</label>
 	<label
@@ -472,7 +486,7 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			bind:checked={bindMap[`${prefix}feature_mouseregion`] as boolean}
 			onchange={changeSubmitHandler}
 		/>
-		<Icon icon="fluent:cursor-hover-16-filled" width="1.2em" />
+		<IcoCursorHover style="width: 1.2em; height: 1.2em;" />
 		<span>Mouse Regions</span>
 	</label>
 	<label for={`${prefix}feature_actionset`} transition:slide|global={{ duration: 196, easing: cubicInOut }}>
@@ -483,7 +497,7 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			bind:checked={bindMap[`${prefix}feature_actionset`] as boolean}
 			onchange={changeSubmitHandler}
 		/>
-		<Icon icon="material-symbols:layers-rounded" width="1.2em" />
+		<IcoLayers style="width: 1.2em; height: 1.2em;" />
 		<span>Action Sets</span>
 	</label>
 {/snippet}

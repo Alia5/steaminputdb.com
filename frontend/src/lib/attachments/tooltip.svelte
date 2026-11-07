@@ -514,12 +514,12 @@ let {
 		&.def {
 			&::after {
 				background: var(--card-glass);
-				background-color: var(--bg, color(from var(--card-color) srgb r g b / 0.5));
+				background-color: var(--bg, color(from var(--inverse-text-color) srgb r g b / 0.75));
 			}
 
 			& > [data-tooltip-arrow] {
 				background: var(--card-glass);
-				background-color: var(--bg, color(from var(--card-color) srgb r g b / 0.5));
+				background-color: var(--bg, color(from var(--inverse-text-color) srgb r g b / 0.75));
 				&::before {
 					content: '';
 					position: absolute;

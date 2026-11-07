@@ -1,6 +1,8 @@
 package userreport
 
 import (
+	"strconv"
+
 	"github.com/Alia5/steaminputdb.com/db/models"
 	"github.com/Alia5/steaminputdb.com/steam/steamtypes"
 )
@@ -9,7 +11,7 @@ func reqToDbReport(steamId uint64, req *SubmitUserReportRequest) *models.UserRep
 	report := &models.UserReport{
 		UserSteamID: &steamId,
 		AppID:       req.AppID,
-		Approved:    false,
+		State:       models.UserReportStatePending,
 
 		SteamInputDBRatingTotal: req.Body.Rating.SteamInputDBRatingTotal,
 		ControllerSupportRating: req.Body.Rating.ControllerSupportRating,
@@ -20,10 +22,10 @@ func reqToDbReport(steamId uint64, req *SubmitUserReportRequest) *models.UserRep
 		RemapperUsed:             req.Body.General.RemapperUsed,
 		CustomFirmwareDongleUsed: req.Body.General.CustomFirmwareDongleUsed,
 	}
-	if report.General.RemapperUsed != nil && *report.General.RemapperUsed == true {
+	if report.General.RemapperUsed != nil && *report.General.RemapperUsed {
 		report.General.RemapperName = req.Body.General.RemapperName
 	}
-	if report.General.CustomFirmwareDongleUsed != nil && *report.General.CustomFirmwareDongleUsed == true {
+	if report.General.CustomFirmwareDongleUsed != nil && *report.General.CustomFirmwareDongleUsed {
 		report.General.CustomFirmwareDongleName = req.Body.General.CustomFirmwareDongleName
 	}
 	for _, c := range req.Body.General.UsedControllers {
@@ -99,11 +101,10 @@ func reqToDbReport(steamId uint64, req *SubmitUserReportRequest) *models.UserRep
 
 func dbToResponse(report *models.UserReport) *UserReport {
 	res := &UserReport{
-		ID:          &report.ID,
-		CreatedAt:   &report.CreatedAt,
-		SteamUserId: report.UserSteamID,
-		Approved:    report.Approved,
-		AppID:       report.AppID,
+		ID:        &report.ID,
+		CreatedAt: &report.CreatedAt,
+		State:     report.State,
+		AppID:     report.AppID,
 		Rating: UserReportRating{
 			SteamInputDBRatingTotal: report.SteamInputDBRatingTotal,
 			ControllerSupportRating: report.ControllerSupportRating,
@@ -137,6 +138,9 @@ func dbToResponse(report *models.UserReport) *UserReport {
 			Rating:            report.SIAPI.SIAPIRating,
 			Notes:             report.SIAPI.SIAPINotes,
 		},
+	}
+	if report.UserSteamID != nil {
+		res.SteamUserId = new(strconv.FormatUint(*report.UserSteamID, 10))
 	}
 	for _, c := range report.Glyphs.Controllers {
 		res.Glyphs.Controllers = append(res.Glyphs.Controllers, UserReportGlyphController{

@@ -59,8 +59,8 @@ func TestListUserReportsByUser(t *testing.T) {
 					{
 						"id": "00000000-0000-0000-0000-000000000001",
 						"created_at": "2026-01-02T03:04:05Z",
-						"steam_user_id": 76561197997352479,
-						"approved": true,
+						"steam_user_id": "76561197997352479",
+						"state": "approved",
 						"app_id": 999999,
 						"rating": {
 							"steaminputdb_rating_total": 2
@@ -86,7 +86,7 @@ func TestListUserReportsByUser(t *testing.T) {
 					CreatedAt:               time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
 					UserSteamID:             new(uint64(76561197997352479)),
 					AppID:                   999999,
-					Approved:                true,
+					State:                   models.UserReportStateApproved,
 					SteamInputDBRatingTotal: 2,
 					General: models.UserReportGeneral{
 						UsedControllers: []steamtypes.ControllerType{
@@ -130,7 +130,7 @@ func TestListUserReportsByUser(t *testing.T) {
 					CreatedAt:               time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
 					UserSteamID:             new(uint64(76561197997352479)),
 					AppID:                   999999,
-					Approved:                true,
+					State:                   models.UserReportStateApproved,
 					SteamInputDBRatingTotal: 2,
 					General: models.UserReportGeneral{
 						UsedControllers: []steamtypes.ControllerType{
@@ -142,9 +142,82 @@ func TestListUserReportsByUser(t *testing.T) {
 			},
 		},
 		{
+			name:           "APP_NAME_FILTER",
+			path:           "/v1/userreport/user/76561197997352479",
+			query:          "?app_name=other",
+			expectedStatus: http.StatusOK,
+			expectedBody: `{
+				"total": 1,
+				"items": [
+					{
+						"id": "00000000-0000-0000-0000-000000000002",
+						"created_at": "2026-01-03T03:04:05Z",
+						"steam_user_id": "76561197997352479",
+						"state": "approved",
+						"app_id": 999998,
+						"rating": {
+							"steaminputdb_rating_total": 3
+						},
+						"general": {
+							"used_controllers": ["controller_xboxone"]
+						},
+						"glyphs": {},
+						"mixed_input": {},
+						"hw_features": {},
+						"steaminputapi_support": {}
+					}
+				]
+			}`,
+			setup: func(t *testing.T) {
+				err := dal.SteamUser().Insert(context.Background(), &models.SteamUser{
+					SteamID:     76561197997352479,
+					PersonaName: "TestUser",
+				})
+				require.NoError(t, err)
+				err = dal.AppInfo().Insert(context.Background(), &models.AppInfo{
+					AppID: 999999,
+					Name:  "Test App",
+				})
+				require.NoError(t, err)
+				err = dal.AppInfo().Insert(context.Background(), &models.AppInfo{
+					AppID: 999998,
+					Name:  "Some Other Game",
+				})
+				require.NoError(t, err)
+				_, err = dal.UserReport().Insert(context.Background(), &models.UserReport{
+					ID:                      uuid.MustParse("00000000-0000-0000-0000-000000000001"),
+					CreatedAt:               time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
+					UserSteamID:             new(uint64(76561197997352479)),
+					AppID:                   999999,
+					State:                   models.UserReportStateApproved,
+					SteamInputDBRatingTotal: 2,
+					General: models.UserReportGeneral{
+						UsedControllers: []steamtypes.ControllerType{
+							steamtypes.ControllerTypePS5,
+						},
+					},
+				})
+				require.NoError(t, err)
+				_, err = dal.UserReport().Insert(context.Background(), &models.UserReport{
+					ID:                      uuid.MustParse("00000000-0000-0000-0000-000000000002"),
+					CreatedAt:               time.Date(2026, 1, 3, 3, 4, 5, 0, time.UTC),
+					UserSteamID:             new(uint64(76561197997352479)),
+					AppID:                   999998,
+					State:                   models.UserReportStateApproved,
+					SteamInputDBRatingTotal: 3,
+					General: models.UserReportGeneral{
+						UsedControllers: []steamtypes.ControllerType{
+							steamtypes.ControllerTypeXboxOne,
+						},
+					},
+				})
+				require.NoError(t, err)
+			},
+		},
+		{
 			name:           "UNAPPROVED_OTHER_USER_FORBIDDEN",
 			path:           "/v1/userreport/user/1",
-			query:          "?approved=false",
+			query:          "?state=pending",
 			expectedStatus: http.StatusForbidden,
 			expectedBody: `{
 				"title": "Forbidden",
@@ -162,7 +235,7 @@ func TestListUserReportsByUser(t *testing.T) {
 		{
 			name:           "SUCCESS_UNAPPROVED_OWN",
 			path:           "/v1/userreport/user/76561197997352479",
-			query:          "?approved=false",
+			query:          "?state=pending",
 			expectedStatus: http.StatusOK,
 			expectedBody: `{
 				"total": 1,
@@ -170,8 +243,8 @@ func TestListUserReportsByUser(t *testing.T) {
 					{
 						"id": "00000000-0000-0000-0000-000000000002",
 						"created_at": "2026-01-03T03:04:05Z",
-						"steam_user_id": 76561197997352479,
-						"approved": false,
+						"steam_user_id": "76561197997352479",
+						"state": "pending",
 						"app_id": 999999,
 						"rating": {
 							"steaminputdb_rating_total": 3
@@ -208,9 +281,102 @@ func TestListUserReportsByUser(t *testing.T) {
 			},
 		},
 		{
+			name:           "SUCCESS_UNREJECTED_OWN",
+			path:           "/v1/userreport/user/76561197997352479",
+			query:          "?state=unrejected",
+			expectedStatus: http.StatusOK,
+			expectedBody: `{
+				"total": 2,
+				"items": [
+					{
+						"id": "00000000-0000-0000-0000-000000000002",
+						"created_at": "2026-01-03T03:04:05Z",
+						"steam_user_id": "76561197997352479",
+						"state": "pending",
+						"app_id": 999999,
+						"rating": {
+							"steaminputdb_rating_total": 3
+						},
+						"general": {
+							"used_controllers": ["controller_xboxone"]
+						},
+						"glyphs": {},
+						"mixed_input": {},
+						"hw_features": {},
+						"steaminputapi_support": {}
+					},
+					{
+						"id": "00000000-0000-0000-0000-000000000001",
+						"created_at": "2026-01-02T03:04:05Z",
+						"steam_user_id": "76561197997352479",
+						"state": "approved",
+						"app_id": 999999,
+						"rating": {
+							"steaminputdb_rating_total": 2
+						},
+						"general": {
+							"used_controllers": ["controller_ps5"]
+						},
+						"glyphs": {},
+						"mixed_input": {},
+						"hw_features": {},
+						"steaminputapi_support": {}
+					}
+				]
+			}`,
+			setup: func(t *testing.T) {
+				err := dal.SteamUser().Insert(context.Background(), &models.SteamUser{
+					SteamID:     76561197997352479,
+					PersonaName: "TestUser",
+				})
+				require.NoError(t, err)
+				_, err = dal.UserReport().Insert(context.Background(), &models.UserReport{
+					ID:                      uuid.MustParse("00000000-0000-0000-0000-000000000001"),
+					CreatedAt:               time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
+					UserSteamID:             new(uint64(76561197997352479)),
+					AppID:                   999999,
+					State:                   models.UserReportStateApproved,
+					SteamInputDBRatingTotal: 2,
+					General: models.UserReportGeneral{
+						UsedControllers: []steamtypes.ControllerType{
+							steamtypes.ControllerTypePS5,
+						},
+					},
+				})
+				require.NoError(t, err)
+				_, err = dal.UserReport().Insert(context.Background(), &models.UserReport{
+					ID:                      uuid.MustParse("00000000-0000-0000-0000-000000000002"),
+					CreatedAt:               time.Date(2026, 1, 3, 3, 4, 5, 0, time.UTC),
+					UserSteamID:             new(uint64(76561197997352479)),
+					AppID:                   999999,
+					SteamInputDBRatingTotal: 3,
+					General: models.UserReportGeneral{
+						UsedControllers: []steamtypes.ControllerType{
+							steamtypes.ControllerTypeXboxOne,
+						},
+					},
+				})
+				require.NoError(t, err)
+				_, err = dal.UserReport().Insert(context.Background(), &models.UserReport{
+					ID:                      uuid.MustParse("00000000-0000-0000-0000-000000000003"),
+					CreatedAt:               time.Date(2026, 1, 4, 3, 4, 5, 0, time.UTC),
+					UserSteamID:             new(uint64(76561197997352479)),
+					AppID:                   999999,
+					State:                   models.UserReportStateDenied,
+					SteamInputDBRatingTotal: 1,
+					General: models.UserReportGeneral{
+						UsedControllers: []steamtypes.ControllerType{
+							steamtypes.ControllerTypeXboxOne,
+						},
+					},
+				})
+				require.NoError(t, err)
+			},
+		},
+		{
 			name:           "SUCCESS_UNAPPROVED_ADMIN",
 			path:           "/v1/userreport/user/1",
-			query:          "?approved=false",
+			query:          "?state=pending",
 			expectedStatus: http.StatusOK,
 			expectedBody: `{
 				"total": 1,
@@ -218,8 +384,8 @@ func TestListUserReportsByUser(t *testing.T) {
 					{
 						"id": "00000000-0000-0000-0000-000000000002",
 						"created_at": "2026-01-03T03:04:05Z",
-						"steam_user_id": 1,
-						"approved": false,
+						"steam_user_id": "1",
+						"state": "pending",
 						"app_id": 999999,
 						"rating": {
 							"steaminputdb_rating_total": 3

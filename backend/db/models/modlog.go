@@ -12,6 +12,9 @@ type ModEventType string
 
 const (
 	ModEventTypeControllerInfoUpdated ModEventType = "controller_info_updated"
+	ModEventTypeUserReportApproved    ModEventType = "user_report_approved"
+	ModEventTypeUserReportDenied      ModEventType = "user_report_denied"
+	ModEventTypeUserReportDeleted     ModEventType = "user_report_deleted"
 )
 
 type ModEvent struct {

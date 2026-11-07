@@ -1,6 +1,12 @@
 <script>
 
 import Logo from '#lib/assets/logo.svg?component';
+import RatingBronze from '#lib/assets/ratings/RatingBronze.svg?component';
+import RatingCoal from '#lib/assets/ratings/RatingCoal.svg?component';
+import RatingGold from '#lib/assets/ratings/RatingGold.svg?component';
+import RatingPlatinum from '#lib/assets/ratings/RatingPlatinum.svg?component';
+import RatingSilver from '#lib/assets/ratings/RatingSilver.svg?component';
+import Tabs from '#lib/components/Tabs.svelte';
 </script>
 
 # FAQ
@@ -94,6 +100,123 @@ Steam should open a preview-window for the config, where you can click "Apply" a
 4. Paste the downloaded config or replace the contents of the one that's already there.
 5. Start Steam
 
+## Ratings
+
+A report rates a game in up to three categories.
+The total rating is a weighted average of them.
+
+- The requirements for the tiers are **not hard**, but chosen as general guidance
+- Final ratings (shown on a game page) are based on the requirements combined with general user ratings
+- A team of curating moderators can knock a game up or down a tier if required  
+  This will **not** affect individual reports, only the rating on an individual game page
+
+The individual sub categories:
+
+{#snippet controllerSupportTitle()}
+
+### General controller support
+
+{/snippet}
+{#snippet controllerSupport()}
+
+- <RatingPlatinum style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Platinum</strong>   
+
+  - Supports every controller showing generic or unique glyphs
+  - Provides well-implemented controller-specific hardware features
+  - Playability is equally good or even better than with keyboard/mouse
+- <RatingGold style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Gold</strong>  
+
+  - Works with most controllers
+  - Perfectly playable with controller without any major issue
+- <RatingSilver style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Silver</strong> 
+
+  - Playable with a controller
+  - May have minor issues
+  - May need tweaks for uncommon controllers
+- <RatingBronze style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Bronze</strong>
+
+  - Playing with a controller generally works
+  - May have some issues
+  - Possibly only supports XInput controllers
+- <RatingCoal style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Coal</strong>
+
+  - The game technically has controller support, but it's basically unplayable with a controller
+  - Fails to meet [The 5 Golden Rules of Input](https://www.gamedeveloper.com/design/the-5-golden-rules-of-input)
+
+
+{/snippet}
+{#snippet mixedInputTitle()}
+
+### Mixed Input
+
+{/snippet}
+{#snippet mixedInput()}
+
+- <RatingPlatinum style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Platinum</strong>
+
+  - _Perfectly_ playable with Mixed Input, without glyph-flicker (or lockable glyphs) and without any issues
+- <RatingGold style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Gold</strong>
+
+  - _Perfectly_ playable with Mixed Input, but might cause minor issues like _intermittent_ glyph-flicker
+- <RatingSilver style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Silver</strong>
+
+  - Playable with Mixed Input but comes with inconveniences like
+    - Constant glyph-flicker
+    - Always showing keyboard glyphs
+    - Non-breaking bugs
+- <RatingBronze style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Bronze</strong>
+
+  - Mostly playable with Mixed Input, but can require workarounds in specific cases
+- <RatingCoal style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Coal</strong>
+
+  - Mixed Input generally works, but causes bigger issues
+
+
+{/snippet}
+{#snippet steamInputApiTitle()}
+
+### Steam Input API
+
+{/snippet}
+{#snippet steamInputApi()}
+
+- <RatingPlatinum style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Platinum</strong>
+
+  - The game takes full advantage of Steam Input API's In-Game Actions
+  - Uses Action Sets (for Menu or Vehicle Controls without conflicting with On-Foot Action Set)
+  - Allows proper support for Gyro and Trackpad-based Camera Aiming
+- <RatingGold style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Gold</strong>
+
+  - The game takes advantage of Steam Input API, such as
+    - In-Game Actions
+    - Uses Action Sets (for Menu or Vehicle Controls without conflicting with On-Foot Action Set)
+  - _But_ may **not** support (or doesn't play nicely with) Gyro/Trackpad-based Camera.
+    Workarounds may be needed. _Examples:_
+    - Using Mixed Input
+    - Relying on Mouse-like Camera game action or using Mode Shift
+- <RatingSilver style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Silver</strong>
+
+  - The game **partially** takes advantage of Steam Input API and follows most of the Best Practices, but some areas can fall short
+- <RatingBronze style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Bronze</strong>
+
+  - The game uses Steam Input API in a limited fashion and follows some of the Best Practices, but not all areas are covered
+- <RatingCoal style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Coal</strong>
+
+  - The game technically uses Steam Input API but the implementation is broken
+
+{/snippet}
+
+<div class="rating-tabs">
+<Tabs
+	tabs={[
+		{ title: controllerSupportTitle, content: controllerSupport },
+		{ title: mixedInputTitle, content: mixedInput },
+		{ title: steamInputApiTitle, content: steamInputApi }
+	]}
+/>
+</div>
+
+
 ## I don't want my configs to be shown on this site
 
 SteamInputDB can not influence visibility of items provided by a third party Service (Steam).  
@@ -144,6 +267,47 @@ There is nothing SteamInputDB can do about this.
 .box.warning {
     --box-color: goldenrod;
     --heading-color: color(from goldenrod srgb r g b / 0.33);
+}
+
+.rating-tabs {
+	width: 100%;
+
+    & :global(.tabs) {
+        gap: 0;
+        margin-bottom: 1.5em;
+        & :global(button) {
+            background: none;
+            opacity: 0.55;
+            border-radius: 0;
+            outline: none;
+            box-shadow: none;
+        }
+        & :global(button:hover),
+        & :global(button:focus-visible),
+        & :global(button.active) {
+            opacity: 1;
+        }
+        & :global(button:hover::after) {
+            content: '';
+            position: absolute;
+            height: 3px;
+            bottom: 0;
+            left: 1em;
+            right: 1em;
+            background: white;
+            z-index: -10;
+        }
+        & :global(button::before) {
+            display: none;
+        }
+    }
+    & :global(.tabs::after) {
+        border-radius: 0;
+        height: 4px;
+        top: unset;
+        bottom: 0;
+        opacity: 1;
+    }
 }
 
 </style>

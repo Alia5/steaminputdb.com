@@ -242,7 +242,7 @@ canContinue = false; // TODO:
 	<div>
 		<h4>How would you rate controller support for each of these categories?</h4>
 		<ul class="muted">
-			<li>Based on your answeres the options of selectable tiers may vary</li>
+			<li>Based on your answers the options of selectable tiers may vary</li>
 			<li>
 				The requirements for the tiers are <strong>not hard</strong>, but chosen as general guidance
 			</li>

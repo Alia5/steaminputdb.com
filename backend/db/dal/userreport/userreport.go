@@ -2,19 +2,24 @@ package userreport
 
 import (
 	"context"
+	"encoding/json"
+	"strconv"
+	"strings"
 
 	"github.com/Alia5/steaminputdb.com/db/models"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type UserReportSearch struct {
-	SteamID  *uint64
-	AppID    *uint32
-	Approved *bool
-	Limit    int
-	Offset   *int
-	Order    *Order
+	SteamID *uint64
+	AppID   *uint32
+	AppName string
+	States  []models.UserReportState
+	Limit   int
+	Offset  *int
+	Order   *Order
 }
 
 type UserReportSearchResult struct {
@@ -46,7 +51,8 @@ type DAL interface {
 	Insert(ctx context.Context, report *models.UserReport) (*models.UserReport, error)
 	Get(ctx context.Context, id uuid.UUID) (*models.UserReport, error)
 	Search(ctx context.Context, search UserReportSearch) (*UserReportSearchResult, error)
-	Delete(ctx context.Context, id uuid.UUID) error
+	SetState(ctx context.Context, id uuid.UUID, state models.UserReportState, modEvent *models.ModEvent) (*models.UserReport, error)
+	Delete(ctx context.Context, id uuid.UUID, modEvent *models.ModEvent) (*models.UserReport, error)
 }
 
 type dal struct {
@@ -85,8 +91,26 @@ func (d *dal) Search(ctx context.Context, search UserReportSearch) (*UserReportS
 	if search.AppID != nil {
 		q = q.Where("user_reports.app_id = ?", *search.AppID)
 	}
-	if search.Approved != nil {
-		q = q.Where("user_reports.approved = ?", *search.Approved)
+	if len(search.States) > 0 {
+		q = q.Where("user_reports.state IN ?", search.States)
+	}
+
+	appName := strings.TrimSpace(search.AppName)
+	orderByAppName := search.Order != nil && search.Order.By == OrderByAppName
+	if appName != "" || orderByAppName {
+		q = q.Joins("LEFT JOIN app_infos ON app_infos.app_id = user_reports.app_id")
+	}
+	if appName != "" {
+		like := "%" + strings.ToLower(appName) + "%"
+		nameCond := d.db.Where("LOWER(app_infos.name) LIKE ?", like)
+		if d.db.Name() == "postgres" {
+			nameCond = nameCond.Or("app_infos.name % ?", appName)
+		}
+		appID, err := strconv.ParseUint(appName, 10, 32)
+		if err == nil {
+			nameCond = nameCond.Or("user_reports.app_id = ?", uint32(appID))
+		}
+		q = q.Where(nameCond)
 	}
 
 	result := &UserReportSearchResult{}
@@ -100,9 +124,8 @@ func (d *dal) Search(ctx context.Context, search UserReportSearch) (*UserReportS
 		direction = "ASC"
 	}
 	switch {
-	case search.Order != nil && search.Order.By == OrderByAppName:
-		q = q.Joins("LEFT JOIN app_infos ON app_infos.app_id = user_reports.app_id").
-			Order("app_infos.name " + direction)
+	case orderByAppName:
+		q = q.Order("app_infos.name " + direction)
 	case search.Order != nil && search.Order.By == OrderByUserName:
 		q = q.Joins("LEFT JOIN steam_users ON steam_users.steam_id = user_reports.steam_id").
 			Order("steam_users.persona_name " + direction)
@@ -123,6 +146,49 @@ func (d *dal) Search(ctx context.Context, search UserReportSearch) (*UserReportS
 	return result, nil
 }
 
-func (d *dal) Delete(ctx context.Context, id uuid.UUID) error {
-	return d.db.WithContext(ctx).Delete(&models.UserReport{}, "id = ?", id).Error
+func (d *dal) SetState(ctx context.Context, id uuid.UUID, state models.UserReportState, modEvent *models.ModEvent) (*models.UserReport, error) {
+	if modEvent.UserSteamID == nil {
+		return nil, gorm.ErrInvalidData
+	}
+	report := &models.UserReport{}
+	err := d.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		res := tx.Model(report).Clauses(clause.Returning{}).Where("id = ?", id).Update("state", state)
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			return gorm.ErrRecordNotFound
+		}
+		return tx.Create(modEvent).Error
+	})
+	if err != nil {
+		return nil, err
+	}
+	return report, nil
+}
+
+func (d *dal) Delete(ctx context.Context, id uuid.UUID, modEvent *models.ModEvent) (*models.UserReport, error) {
+	if modEvent.UserSteamID == nil {
+		return nil, gorm.ErrInvalidData
+	}
+	report := &models.UserReport{}
+	err := d.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		res := tx.Clauses(clause.Returning{}).Where("id = ?", id).Delete(report)
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			return gorm.ErrRecordNotFound
+		}
+		deleted, err := json.Marshal(report)
+		if err != nil {
+			return err
+		}
+		modEvent.Info = deleted
+		return tx.Create(modEvent).Error
+	})
+	if err != nil {
+		return nil, err
+	}
+	return report, nil
 }

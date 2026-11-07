@@ -11,7 +11,6 @@ button,
 	align-items: center;
 	color: var(--text-color);
 	border-radius: 100vw;
-	box-shadow: 0 1px 4px 0 rgb(0 0 0 / 0.25);
 	display: grid;
 	grid-auto-flow: column;
 	transition: all var(--transition-duration) var(--default-ease);
@@ -28,6 +27,7 @@ button,
 	position: relative;
 
 	&:not(.plain) {
+		box-shadow: 0 1px 4px 0 rgb(0 0 0 / 0.25);
 		background: var(--card-glass);
 		background-color: color(from var(--color-primary) srgb r g b / 0.2);
 		&::before {

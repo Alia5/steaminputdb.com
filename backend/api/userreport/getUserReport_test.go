@@ -52,8 +52,8 @@ func TestGetUserReport(t *testing.T) {
 			expectedBody: `{
 				"id": "00000000-0000-0000-0000-000000000001",
 				"created_at": "2026-01-02T03:04:05Z",
-				"steam_user_id": 76561197997352479,
-				"approved": false,
+				"steam_user_id": "76561197997352479",
+				"state": "pending",
 				"app_id": 999999,
 				"rating": {
 					"steaminputdb_rating_total": 2

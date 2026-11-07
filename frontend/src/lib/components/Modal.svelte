@@ -1,17 +1,23 @@
 <script lang="ts">
 import { beforeNavigate } from '$app/navigation';
 import type { SwipeEndEventDetail } from '@svelte-put/swipeable';
-import type { Snippet } from 'svelte';
+import { tick, type Snippet } from 'svelte';
 import { fade } from 'svelte/transition';
 let {
 	open = $bindable(false),
+	dialog = $bindable<HTMLDialogElement>(),
 	// eslint-disable-next-line no-useless-assignment
 	slide_touch = $bindable(true),
+	native = true,
+	canClose = true,
 	children,
 	...props
 }: {
 	open?: boolean;
+	dialog?: HTMLDialogElement;
 	slide_touch?: boolean;
+	native?: boolean;
+	canClose?: boolean;
 	children?: Snippet;
 	'--background'?: string;
 	'--backdrop-filter'?: string;
@@ -19,18 +25,43 @@ let {
 	'--background-opacity-multi'?: `${number}`;
 } = $props();
 
-// svelte-ignore state_referenced_locally
-let scrim_opa_multi = $state(Number(props['--background-opacity-multi'] ?? 1));
+let scrim_opa_multi = $derived(Number(props['--background-opacity-multi'] ?? 1));
 
 export function show() {
 	open = true;
 }
 export function close() {
+	if (!canClose) {
+		return;
+	}
 	open = false;
 }
 export function toggle() {
 	open = !open;
 }
+
+$effect(() => {
+	if (!native) {
+		return;
+	}
+	if (open) {
+		if (!dialog) {
+			void tick().then(() => {
+				dialog?.showModal();
+			});
+			return;
+		}
+		dialog.showModal();
+	} else {
+		if (!dialog) {
+			return;
+		}
+		dialog.onanimationend = () => {
+			dialog?.close();
+			dialog!.onanimationend = null;
+		};
+	}
+});
 
 export function swipeend(e: CustomEvent<SwipeEndEventDetail>) {
 	const { passThreshold } = e.detail;
@@ -39,38 +70,36 @@ export function swipeend(e: CustomEvent<SwipeEndEventDetail>) {
 	}
 }
 
-const onkeydown = (event: KeyboardEvent) => {
-	if (!open) {
-		return;
-	}
-	if (event.code === 'Escape') {
-		open = !open;
-	}
-};
-
 export function setScrimOpacityMulti(multi: number) {
 	scrim_opa_multi = multi;
 }
 
-beforeNavigate(async ({ shallow, type }) => {
-	if (shallow && type === 'goto') return;
-
+beforeNavigate(async () => {
 	open = false;
 });
-let HTMLDialog = $state<HTMLDialogElement>()!;
+
+const onkeydown = (event: KeyboardEvent) => {
+	if (!canClose) {
+		return;
+	}
+	if (event.code === 'Escape') {
+		open = false;
+	}
+};
 </script>
 
 <svelte:window onkeydown={onkeydown} />
 
 {#if open}
 	<dialog
+		bind:this={dialog}
 		style:--background-opacity-multi={scrim_opa_multi}
 		id="modal"
-		bind:this={HTMLDialog}
-		open
+		open={native ? dialog?.open : open}
+		{...props}
 		transition:fade={{ duration: 196 }}
 	>
-		<button onclick={close} aria-label="modal-backdrop"></button>
+		<button onclick={close} aria-label="modal-backdrop" style={native ? '' : 'z-index: -1000;'}></button>
 		{@render children?.()}
 	</dialog>
 {/if}
@@ -82,6 +111,8 @@ dialog[open] {
 	z-index: 1000;
 	width: 100%;
 	height: 100%;
+	max-width: 100svw;
+	max-height: 100svh;
 	border: none;
 	background: transparent;
 	isolation: unset;

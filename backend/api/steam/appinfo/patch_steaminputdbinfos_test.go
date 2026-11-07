@@ -501,10 +501,10 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 				})
 				require.NoError(t, err)
 				reports := []models.UserReport{
-					{AppID: 999999, Approved: true},
-					{AppID: 999999, Approved: true},
-					{AppID: 999999, Approved: false},
-					{AppID: 123, Approved: true},
+					{AppID: 999999, State: models.UserReportStateApproved},
+					{AppID: 999999, State: models.UserReportStateApproved},
+					{AppID: 999999, State: models.UserReportStatePending},
+					{AppID: 123, State: models.UserReportStateApproved},
 				}
 				for _, report := range reports {
 					report.ID = uuid.New()

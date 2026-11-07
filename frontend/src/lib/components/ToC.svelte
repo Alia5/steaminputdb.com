@@ -35,11 +35,33 @@ onMount(() => {
 	const headings = Array.from(container.querySelectorAll<HTMLHeadingElement>(levels.join(','))).filter(
 		(heading) => !heading.closest('.box')
 	);
+	const panelHeadings = headings.filter((heading) => heading.closest('[role="tabpanel"]'));
+	headings
+		.filter((heading) => heading.closest('[role="tab"]'))
+		.reverse()
+		.forEach((tabHeading) => {
+			const tabId = tabHeading.closest('[role="tab"]')!.id;
+			headings.splice(
+				headings.indexOf(tabHeading) + 1,
+				0,
+				...panelHeadings.filter(
+					(heading) =>
+						heading.closest('[role="tabpanel"]')?.getAttribute('aria-labelledby') === tabId
+				)
+			);
+		});
+	panelHeadings.forEach((heading) => {
+		headings.splice(headings.lastIndexOf(heading), 1);
+	});
 
+	const slugCounts: Record<string, number> = {};
 	headings
 		.filter((heading) => !heading.id)
 		.forEach((heading) => {
-			heading.id = slugify(heading.textContent ?? '');
+			const slug = slugify(heading.innerText);
+			const count = slugCounts[slug] ?? 0;
+			slugCounts[slug] = count + 1;
+			heading.id = count ? `${slug}-${count}` : slug;
 		});
 
 	headings.find((heading) => `#${heading.id}` === decodeURIComponent(location.hash))?.scrollIntoView();
@@ -47,7 +69,7 @@ onMount(() => {
 	entries = headings.reduce<TocEntry[]>((tree, heading, index) => {
 		const entry: TocEntry = {
 			id: heading.id,
-			text: heading.textContent ?? '',
+			text: heading.innerText,
 			level: levels.indexOf(heading.tagName),
 			index,
 			children: []
@@ -64,8 +86,13 @@ onMount(() => {
 
 	const observer = new IntersectionObserver(
 		() => {
-			const passed = headings.filter((heading) => heading.getBoundingClientRect().top <= 1);
-			activeIndex = Math.max(0, passed.length - 1);
+			const passed = headings.filter(
+				(heading) =>
+					heading.getBoundingClientRect().top <= 1 &&
+					!heading.closest('[role="tabpanel"][inert]') &&
+					heading.closest('[role="tab"]')?.getAttribute('aria-selected') !== 'false'
+			);
+			activeIndex = Math.max(0, headings.indexOf(passed.at(-1)!));
 		},
 		{
 			rootMargin: '0px 0px -80% 0px'
@@ -83,6 +110,12 @@ onMount(() => {
 			<li>
 				<a
 					href="#{entry.id}"
+					onclick={() => {
+						const heading = document.getElementById(entry.id);
+						heading?.closest<HTMLElement>('[role="tab"]')?.click();
+						heading?.scrollIntoView();
+						activeIndex = entry.index;
+					}}
 					class:active={entry.index === activeIndex}
 					class:passed={entry.index < activeIndex}
 				>
@@ -120,6 +153,7 @@ onMount(() => {
 
 	& a {
 		display: flex;
+		width: fit-content;
 		gap: 0.5em;
 		color: var(--text-color);
 		text-decoration: none;
