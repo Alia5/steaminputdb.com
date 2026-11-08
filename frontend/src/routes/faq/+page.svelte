@@ -76,16 +76,6 @@ div {
 		margin-bottom: 0.2em;
 		scroll-margin-top: var(--header-offset);
 	}
-	:global(li) {
-		margin-bottom: 0.33em;
-	}
-	:global(ol),
-	:global(ul) {
-		overflow: hidden;
-		padding-left: 1.5em;
-		margin-left: 0;
-		margin-bottom: 1em;
-	}
 	:global(p) {
 		margin-bottom: 0.5em;
 	}

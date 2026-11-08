@@ -25,9 +25,10 @@ And yes, it works with **non-Steam** games, too! 😎
 
 Additionally, SteamInputDB provides it's own rating system and controller, Steam Input API integration, as well mixed-input support information.
 
-Think of it as something similar to what [ProtonDB](https://www.protondb.com/) does for Proton compatibility, but for controller support.
+Think of it as something similar to what [ProtonDB](https://www.protondb.com/) does for Linux gaming compatibility, but for controller support.
 
 I created this site because I think that Steams built-in sharing system does severely lack discoverability and usability.  
+Additionally I wanted to have a centralized database for how good a game supports mixed-input and/or Steam Input API. 
 
 ### SteamInputDB-Buddy App
 
@@ -124,20 +125,28 @@ The individual sub categories:
   - Supports every controller showing generic or unique glyphs
   - Provides well-implemented controller-specific hardware features
   - Playability is equally good or even better than with keyboard/mouse
+
+
 - <RatingGold style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Gold</strong>  
 
   - Works with most controllers
   - Perfectly playable with controller without any major issue
+
+
 - <RatingSilver style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Silver</strong> 
 
   - Playable with a controller
   - May have minor issues
   - May need tweaks for uncommon controllers
+
+
 - <RatingBronze style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Bronze</strong>
 
   - Playing with a controller generally works
   - May have some issues
   - Possibly only supports XInput controllers
+
+
 - <RatingCoal style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Coal</strong>
 
   - The game technically has controller support, but it's basically unplayable with a controller
@@ -155,18 +164,22 @@ The individual sub categories:
 - <RatingPlatinum style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Platinum</strong>
 
   - _Perfectly_ playable with Mixed Input, without glyph-flicker (or lockable glyphs) and without any issues
+
 - <RatingGold style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Gold</strong>
 
   - _Perfectly_ playable with Mixed Input, but might cause minor issues like _intermittent_ glyph-flicker
+
 - <RatingSilver style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Silver</strong>
 
   - Playable with Mixed Input but comes with inconveniences like
     - Constant glyph-flicker
     - Always showing keyboard glyphs
     - Non-breaking bugs
+
 - <RatingBronze style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Bronze</strong>
 
   - Mostly playable with Mixed Input, but can require workarounds in specific cases
+
 - <RatingCoal style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Coal</strong>
 
   - Mixed Input generally works, but causes bigger issues
@@ -185,6 +198,7 @@ The individual sub categories:
   - The game takes full advantage of Steam Input API's In-Game Actions
   - Uses Action Sets (for Menu or Vehicle Controls without conflicting with On-Foot Action Set)
   - Allows proper support for Gyro and Trackpad-based Camera Aiming
+
 - <RatingGold style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Gold</strong>
 
   - The game takes advantage of Steam Input API, such as
@@ -194,12 +208,15 @@ The individual sub categories:
     Workarounds may be needed. _Examples:_
     - Using Mixed Input
     - Relying on Mouse-like Camera game action or using Mode Shift
+
 - <RatingSilver style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Silver</strong>
 
   - The game **partially** takes advantage of Steam Input API and follows most of the Best Practices, but some areas can fall short
+
 - <RatingBronze style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Bronze</strong>
 
   - The game uses Steam Input API in a limited fashion and follows some of the Best Practices, but not all areas are covered
+
 - <RatingCoal style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Coal</strong>
 
   - The game technically uses Steam Input API but the implementation is broken
@@ -221,11 +238,12 @@ The individual sub categories:
 
 SteamInputDB can not influence visibility of items provided by a third party Service (Steam).  
 
-SteamInputDB merely uses Steams (public) API to retrieve the available Steam Input Configs.  
+SteamInputDB merely uses Steams (_public_) API to retrieve the available Steam Input Configs.  
 As such, regarding configurations, SteamInputDB is purely a data-relay service, showing information that is available from Steam
 
 If you don't want your configs to show up on this site, remove/unshare them from Steam.  
 There is nothing SteamInputDB can do about this.
+
 
 <style lang="postcss">
 .box {

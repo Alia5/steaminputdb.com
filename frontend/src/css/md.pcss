@@ -11,7 +11,14 @@
 		margin-bottom: 0.5em;
 	}
 	& li {
+		text-align: left;
+	}
+	& li:not(li > li) {
 		margin-bottom: 0.5em;
+	}
+
+	& li > ul {
+		margin-bottom: 0;
 	}
 
 	& p:not(:first-child) {
