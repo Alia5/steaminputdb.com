@@ -43,7 +43,7 @@ const pageBGURL = $derived.by(() => {
 	}
 });
 
-let userReport = $state<components['schemas']['UserReport']>({
+let userReport = $state<components['schemas']['CreateUserReport']>({
 	general: {},
 	rating: {
 		steaminputdb_rating_total: 0

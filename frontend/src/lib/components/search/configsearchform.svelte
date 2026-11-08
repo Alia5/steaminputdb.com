@@ -12,6 +12,7 @@ import BPMOption from '#lib/components/BPM_Select/BPM_option.svelte';
 import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
+import { SvelteURL } from 'svelte/reactivity';
 import IcoCursorHover from '~icons/fluent/cursor-hover-16-filled';
 import IcoGyroscope from '~icons/game-icons/gyroscope';
 import IcoJoystick from '~icons/material-symbols/joystick';
@@ -74,7 +75,7 @@ $effect(() => {
 			values['controller_type'] = BuddyState.connectedControllers?.[0]?.type;
 			tick().then(() => {
 				if (values['controller_type']) {
-					const url = new URL(page.url.href);
+					const url = new SvelteURL(page.url.href);
 					url.searchParams.set('controller_type', values['controller_type'] as string);
 					// form?.requestSubmit();
 					// eslint-disable-next-line svelte/no-navigation-without-resolve

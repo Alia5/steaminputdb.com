@@ -142,9 +142,6 @@ export const actions = {
                         app_id
                     }
                 },
-                headers: {
-                    cookie: `token=${cookies.get('token')}`
-                },
                 body: JSON.parse(info)
             }
         );
@@ -188,7 +185,7 @@ export const actions = {
         formData.set('appid', params.appid);
         return searchAppReports(fetch, formData);
     },
-    deleteReport: async ({ request, cookies, fetch }) => {
+    deleteReport: async ({ request, fetch }) => {
         const id = (await request.formData()).get('id');
         if (typeof id !== 'string') {
             return fail(400, { message: 'No id in request' });
@@ -198,9 +195,6 @@ export const actions = {
                 path: {
                     id
                 }
-            },
-            headers: {
-                cookie: `token=${cookies.get('token')}`
             }
         });
         if (r.error) {

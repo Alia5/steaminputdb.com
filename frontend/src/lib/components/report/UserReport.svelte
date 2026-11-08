@@ -221,7 +221,7 @@ const deleteReport = async (id: string) => {
 				<a
 					class="user"
 					href={userReport.steam_user_id
-						? resolve('/user/[userid]', {
+						? resolve('/user/[userid]?tab=reports', {
 								userid: userReport.steam_user_id
 							})
 						: '#'}
@@ -268,7 +268,7 @@ const deleteReport = async (id: string) => {
 						{/if}
 					{/if}
 					<a
-						href={resolve(`/app/[appid]`, {
+						href={resolve(`/app/[appid]?tab=reports`, {
 							appid: userReport.app_id?.toString() || '0'
 						})}
 						><i>

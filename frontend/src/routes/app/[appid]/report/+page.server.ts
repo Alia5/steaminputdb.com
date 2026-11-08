@@ -89,9 +89,6 @@ export const actions = {
                         app_id
                     }
                 },
-                headers: {
-                    cookie: `token=${cookies.get('token')}`
-                },
                 body: JSON.parse(info)
             }
         );

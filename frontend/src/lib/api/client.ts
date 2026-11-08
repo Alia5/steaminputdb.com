@@ -20,8 +20,14 @@ if (!browser) {
 
 log.debug('Creating API client with', 'url', apiURL);
 
-export const client = createClient<paths>({ baseUrl: apiURL });
-export const clientWithSvelteFetch = (fetch: typeof window.fetch, url?: string) => createClient<paths>({ baseUrl: url || apiURL, fetch });
+export const client = createClient<paths>({
+    baseUrl: apiURL,
+    signal: AbortSignal.timeout(10000)
+});
+export const clientWithSvelteFetch = (fetch: typeof window.fetch, url?: string) => createClient<paths>({
+    baseUrl: url || apiURL, fetch,
+    signal: AbortSignal.timeout(10000)
+});
 
 
 export interface APIError {

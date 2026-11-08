@@ -1,6 +1,6 @@
 <script lang="ts">
-import { page } from '$app/state';
 import { buildSteamLoginUrl } from '#lib/steam_login.js';
+import { page } from '$app/state';
 import Icon from '@iconify/svelte';
 import Content from './content.svx';
 </script>
@@ -15,7 +15,7 @@ import Content from './content.svx';
 
 <main>
 	<div>
-		<div>
+		<div class="mdcontainer">
 			<Content />
 		</div>
 		<a class="button" href={buildSteamLoginUrl(page.url.origin)} rel="external"
