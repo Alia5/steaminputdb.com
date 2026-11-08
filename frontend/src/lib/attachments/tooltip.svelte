@@ -486,6 +486,7 @@ let {
 	border-radius: 0.5em;
 	isolation: isolate;
 	backdrop-filter: blur(6px);
+	max-width: 90svw;
 
 	& > p {
 		text-align: center;
