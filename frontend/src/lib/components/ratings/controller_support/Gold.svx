@@ -1,2 +1,2 @@
 - Works with most controllers
-- Perfectly playable with controller without any major issue
+- Perfectly playable with a controller without any major issues

@@ -1,1 +1,1 @@
-- Mostly playable with Mixed input, but can require workarounds in specific cases
+- Mostly playable with Mixed Input, but can require workarounds in specific cases

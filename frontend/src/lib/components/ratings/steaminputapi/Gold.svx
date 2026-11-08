@@ -4,4 +4,4 @@
 - _But_ may **not** support (or doesn't play nicely with) Gyro/Trackpad-based Camera.  
   Workarounds may be needed. _Examples:_
   - Using Mixed Input
-  - relying on Mouse-like Camera game action or using Mode Shift
+  - Relying on Mouse-like Camera game action or using Mode Shift
