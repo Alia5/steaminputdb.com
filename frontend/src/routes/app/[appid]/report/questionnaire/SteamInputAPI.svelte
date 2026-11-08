@@ -14,6 +14,13 @@ import {
 } from '#lib/api/steaminputdbEnums.js';
 import { tooltip } from '#lib/attachments/tooltip.svelte';
 import Markdown from '#lib/components/markdown/markdown.svelte';
+import {
+	siapiIngamePrompts,
+	siapiPrompts,
+	siSetByDev,
+	steamInputGameActionsTab,
+	steamInputGameNoActionsTab
+} from '#lib/snippets/controllerSupportTooltips.svelte';
 import { cubicInOut } from 'svelte/easing';
 import { slide } from 'svelte/transition';
 import IconHelp from '~icons/material-symbols/help-outline';
@@ -845,32 +852,6 @@ $effect(() => {
 		</div>
 	</div>
 </section>
-
-{#snippet steamInputGameActionsTab()}
-	<div class="tooltip-screenshot">
-		<enhanced:img src="./siapi-actions.png" />
-	</div>
-{/snippet}
-{#snippet steamInputGameNoActionsTab()}
-	<div class="tooltip-screenshot">
-		<enhanced:img src="./no-siapi-actions.png" />
-	</div>
-{/snippet}
-{#snippet siapiPrompts()}
-	<div class="tooltip-screenshot">
-		<enhanced:img src="./Prey2017-SIAPI-SteamInputPrompts.png" />
-	</div>
-{/snippet}
-{#snippet siapiIngamePrompts()}
-	<div class="tooltip-screenshot">
-		<enhanced:img src="./Prey2017-SIAPI-InGameButtonPrompts.png" />
-	</div>
-{/snippet}
-{#snippet siSetByDev()}
-	<div class="tooltip-screenshot">
-		<enhanced:img src="./si-set-by-dev.png" />
-	</div>
-{/snippet}
 
 <style lang="postcss">
 .row {

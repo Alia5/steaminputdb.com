@@ -24,6 +24,11 @@ import IcoXbox from '#lib/assets/steam_controller_type_svgs/xbox.svg?component';
 import IcoDotsPer360 from '#lib/components/layout_preview/glyphs/cmnd_dots_per_360_calibration_spin.svg?component';
 import IcoTrigger from '#lib/components/layout_preview/glyphs/shared_trigger.svg?component';
 import MarkdownSSR from '#lib/components/markdown/markdownSSR.svelte';
+import {
+	siapiIngamePrompts,
+	siapiPrompts,
+	siapiTextPrompts
+} from '#lib/snippets/controllerSupportTooltips.svelte';
 import IcoTouchpads from '~icons/fluent/cursor-hover-16-filled';
 import IcoRumble from '~icons/fluent/haptic-strong-16-filled';
 import IcoGyro from '~icons/game-icons/gyroscope';
@@ -101,15 +106,54 @@ const controllerListOrder = (type?: string) => {
 
 {#snippet steamInputAPIGlyphTag(tag: number)}
 	{#if tag === AppGlyphTagType.SteamInputAPIButtons}
-		<span class="feature" style="background-color: #00dfff;">
+		<span
+			class="feature"
+			style="background-color: #00dfff;"
+			{@attach tooltip({
+				snippet: siapiPrompts,
+				snippetInDefaultBackground: true,
+				outDelay: 200,
+				arrow: true,
+				placement: 'bottom',
+				autoPlacement: false,
+
+				arrowFollowCursor: false
+			})}
+		>
 			<IcoSIAPI style="width: 1.4em; height: 1.4em;" /> Steam Input API Glyphs
 		</span>
 	{:else if tag === AppGlyphTagType.InGameButtons}
-		<span class="feature" style="background-color: #12ff12;">
+		<span
+			class="feature"
+			style="background-color: #12ff12;"
+			{@attach tooltip({
+				snippet: siapiIngamePrompts,
+				snippetInDefaultBackground: true,
+				outDelay: 200,
+				arrow: true,
+				placement: 'bottom',
+				autoPlacement: false,
+
+				arrowFollowCursor: false
+			})}
+		>
 			<IconMdiGamepad style="width: 1.2em; height: 1.2em;" /> Steam Input API In-Game Glyphs
 		</span>
 	{:else if tag === AppGlyphTagType.SteamInputAPITexts}
-		<span class="feature" style="background-color: red;">
+		<span
+			class="feature"
+			style="background-color: red;"
+			{@attach tooltip({
+				snippet: siapiTextPrompts,
+				snippetInDefaultBackground: true,
+				outDelay: 200,
+				arrow: true,
+				placement: 'bottom',
+				autoPlacement: false,
+
+				arrowFollowCursor: false
+			})}
+		>
 			<IcoMdiDash style="width: 1.2em; height: 1.2em;" /> Steam Input API Button Text
 		</span>
 	{/if}
@@ -794,5 +838,11 @@ h3 {
 			height: 2em;
 		}
 	}
+}
+
+:global(.tooltip-screenshot img) {
+	height: auto;
+	max-width: 75svw;
+	max-height: 50svh;
 }
 </style>
