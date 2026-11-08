@@ -170,7 +170,7 @@ func SubmitUserReport(a huma.API, dal db.DAL) {
 			Limit:   1,
 		})
 		if pendingReports != nil && len(pendingReports.Items) > 0 {
-			return nil, huma.Error403Forbidden("report already exists")
+			return nil, huma.Error403Forbidden("A report from you that is waiting for approval already exists")
 		}
 
 		report := reqToDbReport(steamID, req)

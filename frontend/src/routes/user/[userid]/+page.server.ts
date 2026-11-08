@@ -8,7 +8,7 @@ import { error, fail, isHttpError, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
 
-export const load: PageServerLoad = async ({ params, fetch, url }) => {
+export const load: PageServerLoad = async ({ params, cookies, fetch, url }) => {
 
     const userid = params.userid;
 
@@ -104,7 +104,7 @@ export const load: PageServerLoad = async ({ params, fetch, url }) => {
             try {
                 const searchParams = url.searchParams;
                 searchParams.set('userid', userid);
-                loadRes.reports = await searchUserReports(fetch, searchParams);
+                loadRes.reports = await searchUserReports(fetch, searchParams, cookies.get('token'));
             } catch (e) {
                 log.error('Error fetching reports', 'error', e);
                 if (isHttpError(e)) {
@@ -134,10 +134,10 @@ export const actions = {
         return fetchConfigs(fetch, formData);
     }
     ,
-    searchReports: async ({ request, fetch, params }) => {
+    searchReports: async ({ request, cookies, fetch, params }) => {
         const formData = await request.formData();
         formData.set('userid', params.userid);
-        return searchUserReports(fetch, formData);
+        return searchUserReports(fetch, formData, cookies.get('token'));
     },
     appinfo: async ({ request, fetch }) => {
         const app_id = Number((await request.formData()).get('app_id'));
@@ -156,12 +156,15 @@ export const actions = {
         }
         return r.data;
     },
-    deleteReport: async ({ request, fetch }) => {
+    deleteReport: async ({ request, cookies, fetch }) => {
         const id = (await request.formData()).get('id');
         if (typeof id !== 'string') {
             return fail(400, { message: 'No id in request' });
         }
         const r = await clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL).DELETE('/v1/userreport/{id}', {
+            headers: {
+                cookie: `token=${cookies.get('token')}`
+            },
             params: {
                 path: {
                     id

@@ -134,13 +134,16 @@ onMount(() => {
 				return async ({ result }) => {
 					if (result.type !== 'success') {
 						toast({
-							message: 'Failed to save controller support info',
+							message:
+								result.type === 'failure' && typeof result.data?.message === 'string'
+									? 'Failed to submit report\n\n' + result.data.message
+									: 'Failed to submit report',
 							color: 'firebrick'
 						});
 					} else {
 						window.scrollTo(0, 0);
 						toast({
-							message: 'Successfully saved controller support info',
+							message: 'Successfully submitted report',
 							color: 'green'
 						});
 						goto(

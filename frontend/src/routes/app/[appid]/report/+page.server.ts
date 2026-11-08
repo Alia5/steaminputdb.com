@@ -74,7 +74,7 @@ export const load: PageServerLoad = async ({ params, fetch }) => {
 };
 
 export const actions = {
-    submitUserReport: async ({ request, params, fetch }) => {
+    submitUserReport: async ({ request, params, cookies, fetch }) => {
         const app_id = parseInt(params.appid, 10);
         const info = (await request.formData()).get('info');
         if (typeof info !== 'string') {
@@ -84,6 +84,9 @@ export const actions = {
         const r = await clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL).POST(
             '/v1/userreport/{app_id}',
             {
+                headers: {
+                    cookie: `token=${cookies.get('token')}`
+                },
                 params: {
                     path: {
                         app_id

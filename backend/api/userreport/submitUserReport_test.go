@@ -152,7 +152,7 @@ func TestSubmitUserReport(t *testing.T) {
 			expectedBody: `{
 				"title": "Forbidden",
 				"status": 403,
-				"detail": "report already exists"
+				"detail": "A report from you that is waiting for approval already exists"
 			}`,
 			setup: func(t *testing.T) {
 				err := dal.SteamUser().Insert(context.Background(), &models.SteamUser{

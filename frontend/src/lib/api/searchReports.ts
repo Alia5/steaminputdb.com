@@ -6,7 +6,8 @@ export const PAGE_SIZE = 20;
 
 export const searchUserReports = async (
     fetch: typeof globalThis.fetch,
-    params: URLSearchParams | FormData
+    params: URLSearchParams | FormData,
+    token: string | undefined
 ): Promise<ResponseVariantByKey<ResponseData<'GET', '/v1/userreport/user/{steam_id}'>, 'items'>> => {
     if (Array.from(params.keys()).length > 0) {
         const orderBy = params.get('order_by');
@@ -16,6 +17,9 @@ export const searchUserReports = async (
 
         const apiclient = clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL);
         const r = await apiclient.GET('/v1/userreport/user/{steam_id}', {
+            headers: {
+                cookie: `token=${token}`
+            },
             params: {
                 path: {
                     steam_id: params.get('userid')?.toString() || '0'
@@ -51,7 +55,8 @@ export const searchUserReports = async (
 
 export const searchAppReports = async (
     fetch: typeof globalThis.fetch,
-    params: URLSearchParams | FormData
+    params: URLSearchParams | FormData,
+    token: string | undefined
 ): Promise<ResponseVariantByKey<ResponseData<'GET', '/v1/userreport/app/{app_id}'>, 'items'>> => {
     if (Array.from(params.keys()).length > 0) {
         const orderBy = params.get('order_by');
@@ -61,6 +66,9 @@ export const searchAppReports = async (
 
         const apiclient = clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL);
         const r = await apiclient.GET('/v1/userreport/app/{app_id}', {
+            headers: {
+                cookie: `token=${token}`
+            },
             params: {
                 path: {
                     app_id: Number(params.get('appid'))

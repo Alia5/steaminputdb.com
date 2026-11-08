@@ -27,6 +27,9 @@ export const actions = {
             );
             const client = clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL);
             const r = await client.DELETE('/v1/user/{userID}', {
+                headers: {
+                    cookie: `token=${token}`
+                },
                 params: {
                     path: {
                         userID: steamId
