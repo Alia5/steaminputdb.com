@@ -19,7 +19,8 @@ import {
 	siapiPrompts,
 	siSetByDev,
 	steamInputGameActionsTab,
-	steamInputGameNoActionsTab
+	steamInputGameNoActionsTab,
+	steamInputXinputActions
 } from '#lib/snippets/controllerSupportTooltips.svelte';
 import { cubicInOut } from 'svelte/easing';
 import { slide } from 'svelte/transition';
@@ -294,6 +295,20 @@ $effect(() => {
 						Some games use the <em>Steam Input API</em> but just copy the gamepad:
 						actions are called "A Button", "Left Stick" and so on
 						<!-- eslint-enable -->
+						<span
+							{@attach tooltip({
+								snippet: steamInputXinputActions,
+								snippetInDefaultBackground: true,
+								outDelay: 200,
+								arrow: true,
+								placement: 'bottom',
+								autoPlacement: false,
+
+								arrowFollowCursor: false
+							})}
+						>
+							<IconHelp style="width: 1.2em; height: 1.2em; transform: translateY(3px);" />
+						</span>
 					</p>
 				</li>
 			</ul>

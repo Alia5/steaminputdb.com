@@ -1,11 +1,13 @@
 <script lang="ts" module>
 export {
 	siSetByDev,
+	siapiActionSets,
 	siapiIngamePrompts,
 	siapiPrompts,
 	siapiTextPrompts,
 	steamInputGameActionsTab,
-	steamInputGameNoActionsTab
+	steamInputGameNoActionsTab,
+	steamInputXinputActions
 };
 </script>
 
@@ -19,9 +21,15 @@ export {
 		<enhanced:img src="#lib/assets/controller-support-tooltips/siapi-actions.png" />
 	</div>
 {/snippet}
+{#snippet steamInputXinputActions()}
+	<div class="tooltip-screenshot">
+		<p>The actions are named after gamepad buttons instead of what they do in game</p>
+		<enhanced:img src="#lib/assets/controller-support-tooltips/siapi-xinput-actions.png" />
+	</div>
+{/snippet}
 {#snippet steamInputGameNoActionsTab()}
 	<div class="tooltip-screenshot">
-		<p>Games without it only ever list gamepad / mouse / keyboard tabs</p>
+		<p>Games SIAPI Game action only ever list gamepad / mouse / keyboard tabs</p>
 		<enhanced:img src="#lib/assets/controller-support-tooltips/no-siapi-actions.png" />
 	</div>
 {/snippet}
@@ -53,6 +61,15 @@ export {
 			The game asks Steam for the button name and shows it as text ("A Button", "Right Trigger") instead
 			of an image.
 		</p>
+	</div>
+{/snippet}
+{#snippet siapiActionSets()}
+	<div class="tooltip-screenshot">
+		<p>
+			Steam Input API games can define their own action sets, for example "On Foot", "In Ship", "Menu",
+			and switch between them on their own
+		</p>
+		<enhanced:img src="#lib/assets/controller-support-tooltips/siapi-actionsets.png" />
 	</div>
 {/snippet}
 {#snippet siSetByDev()}

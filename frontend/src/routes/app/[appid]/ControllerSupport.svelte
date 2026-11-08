@@ -25,9 +25,12 @@ import IcoDotsPer360 from '#lib/components/layout_preview/glyphs/cmnd_dots_per_3
 import IcoTrigger from '#lib/components/layout_preview/glyphs/shared_trigger.svg?component';
 import MarkdownSSR from '#lib/components/markdown/markdownSSR.svelte';
 import {
+	siapiActionSets,
 	siapiIngamePrompts,
 	siapiPrompts,
-	siapiTextPrompts
+	siapiTextPrompts,
+	steamInputGameActionsTab,
+	steamInputXinputActions
 } from '#lib/snippets/controllerSupportTooltips.svelte';
 import IcoTouchpads from '~icons/fluent/cursor-hover-16-filled';
 import IcoRumble from '~icons/fluent/haptic-strong-16-filled';
@@ -206,19 +209,69 @@ const controllerListOrder = (type?: string) => {
 
 {#snippet steamInputAPISupportTags(tag: number)}
 	{#if tag === SteamInputAPISupportType.InGameActions}
-		<span class="feature" style="background-color: turquoise;">
+		<span
+			class="feature"
+			style="background-color: turquoise;"
+			{@attach tooltip({
+				snippet: steamInputGameActionsTab,
+				snippetInDefaultBackground: true,
+				outDelay: 200,
+				arrow: true,
+				placement: 'bottom',
+				autoPlacement: false,
+
+				arrowFollowCursor: false
+			})}
+		>
 			<IcoMdiSetRight style="width: 1.2em; height: 1.2em;" /> In-Game Actions
 		</span>
 	{:else if tag === SteamInputAPISupportType.ActionSets}
-		<span class="feature" style="background-color: yellowgreen">
+		<span
+			class="feature"
+			style="background-color: yellowgreen"
+			{@attach tooltip({
+				snippet: siapiActionSets,
+				snippetInDefaultBackground: true,
+				outDelay: 200,
+				arrow: true,
+				placement: 'bottom',
+				autoPlacement: false,
+
+				arrowFollowCursor: false
+			})}
+		>
 			<IcoActionSets style="width: 1.2em; height: 1.2em;" /> Action Sets
 		</span>
 	{:else if tag === SteamInputAPISupportType.XInputActions}
-		<span class="feature" style="background-color: lightgreen;">
+		<span
+			class="feature"
+			style="background-color: lightgreen;"
+			{@attach tooltip({
+				snippet: steamInputXinputActions,
+				snippetInDefaultBackground: true,
+				outDelay: 200,
+				arrow: true,
+				placement: 'bottom',
+				autoPlacement: false,
+				arrowFollowCursor: false
+			})}
+		>
 			<IcoXbox style="width: 1.2em; height: 1.2em;" /> XInput Style Actions
 		</span>
 	{:else if tag === SteamInputAPISupportType.Discontinued}
-		<span class="feature" style="background-color: red;">
+		<span
+			class="feature"
+			style="background-color: red;"
+			{@attach tooltip({
+				content: 'Steam Input API was implemented at some point, but was removed in an update',
+				outDelay: 200,
+				arrow: true,
+				placement: 'bottom',
+				autoPlacement: false,
+
+				arrowFollowCursor: false
+			})}
+		>
 			<IcoMdiCross style="width: 1.2em; height: 1.2em;" /> Discontinued
 		</span>
 	{/if}
@@ -844,5 +897,9 @@ h3 {
 	height: auto;
 	max-width: 75svw;
 	max-height: 50svh;
+}
+:global(.tooltip-screenshot) {
+	display: grid;
+	gap: 1em;
 }
 </style>

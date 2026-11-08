@@ -371,4 +371,9 @@ form {
 	max-width: 75svw;
 	max-height: 50svh;
 }
+
+:global(.tooltip-screenshot) {
+	display: grid;
+	gap: 1em;
+}
 </style>
