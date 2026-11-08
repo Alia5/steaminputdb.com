@@ -95,7 +95,9 @@ let previewAppInfo = $derived({
 	method="POST"
 	action="?/patchControllerSupportInfo"
 	use:enhance={({ formData }) => {
-		formData.set('info', JSON.stringify(previewAppInfo.steaminputdb_info));
+		const data = previewAppInfo.steaminputdb_info;
+		delete (data as Record<string, unknown>).approved_user_report_count;
+		formData.set('info', JSON.stringify(data));
 		appInfo = previewAppInfo;
 		editControllerSupport = false;
 		return async ({ result }) => {
