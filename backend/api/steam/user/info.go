@@ -61,7 +61,7 @@ type UserInfoRequest struct {
 	ReportCount           bool   `query:"include_report_count,omitempty" default:"false"`
 }
 
-func RegisterRoutes(a huma.API, dal db.DAL, opts ...bool) {
+func registerInfo(a huma.API, dal db.DAL, opts ...bool) {
 	var useMemCache bool
 	if len(opts) > 0 {
 		useMemCache = opts[0]

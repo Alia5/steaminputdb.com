@@ -21,8 +21,10 @@ func Init(cfg config.DB) (DAL, error) {
 	var dialector gorm.Dialector
 	if isPostgres {
 		dialector = postgres.Open(cfg.DatabaseURL)
+	} else if strings.Contains(cfg.DatabaseURL, "?") {
+		dialector = sqlite.Open(cfg.DatabaseURL + "&_pragma=foreign_keys(1)")
 	} else {
-		dialector = sqlite.Open(cfg.DatabaseURL)
+		dialector = sqlite.Open(cfg.DatabaseURL + "?_pragma=foreign_keys(1)")
 	}
 
 	db, err := gorm.Open(dialector, &gorm.Config{

@@ -81,7 +81,8 @@ func registerRoutes(a huma.API, dal db.DAL, loginURL string) {
 			Wrapper endpoint for SSR frontend`,
 			Hidden: os.Getenv("DEV") != "1",
 			Errors: []int{
-				http.StatusUnauthorized, http.StatusBadGateway,
+				http.StatusUnauthorized,
+				http.StatusBadGateway,
 			},
 		},
 		handler,

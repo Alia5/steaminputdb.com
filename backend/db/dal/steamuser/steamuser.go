@@ -11,6 +11,7 @@ type DAL interface {
 	Get(ctx context.Context, steamID uint64) (*models.SteamUser, error)
 	Insert(ctx context.Context, user *models.SteamUser) error
 	Update(ctx context.Context, user *models.SteamUser) error
+	Delete(ctx context.Context, steamID uint64, includeReports bool) error
 }
 
 type dal struct {
@@ -39,4 +40,23 @@ func (d *dal) Insert(ctx context.Context, user *models.SteamUser) error {
 
 func (d *dal) Update(ctx context.Context, user *models.SteamUser) error {
 	return d.db.WithContext(ctx).Model(user).Select("*").Omit("created_at").Updates(user).Error
+}
+
+func (d *dal) Delete(ctx context.Context, steamID uint64, includeReports bool) error {
+	return d.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if includeReports {
+			err := tx.Where("steam_id = ?", steamID).Delete(&models.UserReport{}).Error
+			if err != nil {
+				return err
+			}
+		}
+		res := tx.Where("steam_id = ?", steamID).Delete(&models.SteamUser{})
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			return gorm.ErrRecordNotFound
+		}
+		return nil
+	})
 }
