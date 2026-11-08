@@ -53,7 +53,7 @@ let {
 	canContinue = $bindable()
 }: {
 	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
-	userReport: components['schemas']['UserReport'];
+	userReport: components['schemas']['CreateUserReport'];
 	canContinue: boolean;
 } = $props();
 

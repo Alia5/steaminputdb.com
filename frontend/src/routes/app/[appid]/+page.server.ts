@@ -127,7 +127,7 @@ export const load: PageServerLoad = async ({ params, fetch, url }) => {
 };
 
 export const actions = {
-    patchControllerSupportInfo: async ({ request, params, cookies, fetch }) => {
+    patchControllerSupportInfo: async ({ request, params, fetch }) => {
         const app_id = parseInt(params.appid, 10);
         const info = (await request.formData()).get('info');
         if (typeof info !== 'string') {

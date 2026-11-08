@@ -74,7 +74,7 @@ export const load: PageServerLoad = async ({ params, fetch }) => {
 };
 
 export const actions = {
-    submitUserReport: async ({ request, params, cookies, fetch }) => {
+    submitUserReport: async ({ request, params, fetch }) => {
         const app_id = parseInt(params.appid, 10);
         const info = (await request.formData()).get('info');
         if (typeof info !== 'string') {
