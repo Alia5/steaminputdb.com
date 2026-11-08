@@ -1415,7 +1415,7 @@ span {
 		grid-column: 1 / span 1;
 		min-height: 56px;
 		min-width: 56px;
-		margin-bottom: 0.5ch;
+		margin-bottom: 1ch;
 	}
 	& .avatar-frame {
 		scale: 1.2;
@@ -1427,7 +1427,7 @@ span {
 }
 
 dialog {
-	position: absolute;
+	position: fixed;
 	left: 50%;
 	top: 50%;
 	transform: translate(-50%, -50%);
