@@ -14,6 +14,7 @@ import {
 } from '#lib/api/steaminputdbEnums.js';
 import { tooltip } from '#lib/attachments/tooltip.svelte';
 import { resolve } from '$app/paths';
+import { format } from 'date-fns';
 import { getModHostNameNice, getModUrlName } from '../../../routes/app/[appid]/modsUrlNames';
 import { CONTROLLER_LIST } from '../search/controllerlist.svelte';
 
@@ -351,6 +352,11 @@ const deleteReport = async (id: string) => {
 				{/if}
 
 				<div>
+					{#if userReport.created_at}
+						<span>
+							<i>{format(userReport.created_at, 'PPP')}</i>
+						</span>
+					{/if}
 					{#if userReport.general.operating_system}
 						<span>
 							{#if userReport.general.operating_system == 'linux'}
@@ -1083,7 +1089,13 @@ const deleteReport = async (id: string) => {
 				& span {
 					font-size: 1.6em;
 					font-weight: bold;
-					filter: drop-shadow(2px 2px 2px black);
+					text-align: center;
+					filter: drop-shadow(2px 2px 0px black) drop-shadow(-1px -1px 0px black)
+						drop-shadow(2px 0 1px black) drop-shadow(0 2px 1px black);
+				}
+				& :global(> *) {
+					grid-row: 1 / span 1;
+					grid-column: 1 / span 1;
 				}
 			}
 		}
