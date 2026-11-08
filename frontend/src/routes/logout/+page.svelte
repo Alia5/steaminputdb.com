@@ -23,14 +23,14 @@ let showDeleteOptions = $state(false);
 <svelte:head>
 	<title>SteamInputDB - Logout</title>
 	<meta property="og:title" content="SteamInputDB - Logout" />
-	<meta name="description" content="Logout from SteamInputDB and optionally delete your data" />
+	<meta name="description" content="Log out of SteamInputDB and optionally delete your data" />
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content="SteamInputDB - Logout" />
 </svelte:head>
 
 <main>
 	<div>
-		<h2>Do you want to logout?</h2>
+		<h2>Do you want to log out?</h2>
 		<form
 			method="POST"
 			action="?/logout"
@@ -38,7 +38,7 @@ let showDeleteOptions = $state(false);
 				return async ({ result }) => {
 					if (result.type !== 'success') {
 						toast({
-							message: 'Failed to logout',
+							message: 'Failed to log out',
 							color: 'firebrick'
 						});
 					} else {
@@ -84,17 +84,17 @@ let showDeleteOptions = $state(false);
 					<p>
 						This will permanently remove the account data we have stored about you
 						<br />
-						Your reports will not be deleted, but instead will disacociated from your account
+						Your reports will not be deleted, but will instead be disassociated from your account
 						<br />
 						If you decide to come back, re-linking your previous reports is
 						<strong>not</strong> possible
 					</p>
 					<p>You can include deleting your reports using the checkbox below</p>
 					<p>
-						Your Steam Input layouts are relayed directly from Steams <em>(public)</em> API and
+						Your Steam Input layouts are relayed directly from Steam's <em>(public)</em> API and
 						<strong> will stay on this site </strong>
 						<br />
-						SteamInputDB can not influence visibility of items provided by a third party Service (Steam).
+						SteamInputDB cannot influence visibility of items provided by a third-party service (Steam).
 					</p>
 				</div>
 				<div transition:slide={{ duration: 196, easing: cubicInOut }}>

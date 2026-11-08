@@ -17,24 +17,24 @@ import Tabs from '#lib/components/Tabs.svelte';
 
 ## What is this?
 
-SteamInputDB makes it easier and more convenient to browse, filter, share, and apply community-shared SteamInput controller layouts/configurations.  
+SteamInputDB makes it easier and more convenient to browse, filter, share, and apply community-shared Steam Input controller layouts/configurations.  
 
 It uses data _directly from Steam_ (via the Steam Web API) to fetch, search, and display _**every**_ configuration that has been uploaded to Steam, rather than creating a separate and fragmented system.  
-Upload your configuration _directly in Steam_, and it will be immediatly available on SteamInputDB!  
+Upload your configuration _directly in Steam_, and it will be immediately available on SteamInputDB!  
 And yes, it works with **non-Steam** games, too! 😎
 
-Additionally, SteamInputDB provides it's own rating system and controller, Steam Input API integration, as well mixed-input support information.
+Additionally, SteamInputDB provides its own rating system and controller, Steam Input API integration, as well as mixed-input support information.
 
 Think of it as something similar to what [ProtonDB](https://www.protondb.com/) does for Linux gaming compatibility, but for controller support.
 
-I created this site because I think that Steams built-in sharing system does severely lack discoverability and usability.  
-Additionally I wanted to have a centralized database for how good a game supports mixed-input and/or Steam Input API. 
+I created this site because I think that Steam's built-in sharing system severely lacks discoverability and usability.
+Additionally, I wanted to have a centralized database for how well a game supports mixed-input and/or Steam Input API. 
 
 ### SteamInputDB-Buddy App
 
 Additionally, SteamInputDB provides direct integration into the Steam client via the official [SteamInputDB-Buddy App](https://www.steaminputdb.com/buddy-app/install).
 
-SteamInputDB-Buddy, currently features:
+SteamInputDB-Buddy currently features:
 
 - Flexible "apply config" system  
   - Apply configurations to specific (_connected_) controllers
@@ -44,7 +44,7 @@ SteamInputDB-Buddy, currently features:
   Pre-filters configs to your actually connected controllers, removing UI clutter and complexity
 - Library buttons inside Steam for each game, so you can jump straight to available configs from your library  
   - Works in both Desktop and Big Picture mode
-  - Optionally uses Steams built-in browser, so you can stay in Steam while browsing configs 
+  - Optionally uses Steam's built-in browser, so you can stay in Steam while browsing configs 
 
 
 ## How to use the configs
@@ -52,10 +52,10 @@ SteamInputDB-Buddy, currently features:
 ### Buddy App
 
 The easiest way to use the configs is to install the official [ <Logo style="width: 1em; height: 1em; vertical-align: middle;" /> SteamInputDB-Buddy App](https://www.steaminputdb.com/buddy-app/install).  
-It provides direct integration into the Steam client, allowing you to directly apply configurations to any game directly from the Website.
+It provides direct integration into the Steam client, allowing you to apply configurations to any game directly from the website.
 
 If you have it installed and running, you should see an "Apply Config" button on the config page (on this website).  
-Clicking it will open a dialog, where you can select which game and which controllers you want to apply the config to.
+Clicking it will open a dialog where you can select which game and which controllers you want to apply the config to.
 
 <div class="box" >
 <strong>Example</strong>
@@ -71,47 +71,47 @@ Clicking it will open a dialog, where you can select which game and which contro
     object-fit: contain;" />  
 </div>
 
-The buddy app works on both Desktop and Big Picture mode  
+The buddy app works in both Desktop and Big Picture mode
 It also works for both Steam and non-Steam games.
 
 ### Without Buddy App
 
 <div class="box alert">
-<strong>Non Steam Apps</strong>
+<strong>Non-Steam Apps</strong>
 
-Non-Steam apps will have to be renamed **to the exact same name as the _"Shortcut"_ name displayed on this website**.  
+Non-Steam apps will have to be renamed **to the exact same name as the _"Shortcut"_ name displayed on this website**  
 </div>
 
 #### Semi-Automatic
 
-If you own the game on Steam, simply plugin your controller, and click the "Apply Config" button on the config page (on this website).  
-Steam should open a preview-window for the config, where you can click "Apply" again to use it.  
+If you own the game on Steam, simply plug in your controller and click the "Apply Config" button on the config page (on this website)  
+Steam should open a preview window for the config, where you can click "Apply" again to use it  
 
-**Please note** that Steam often bugs out using this feature, and you _might_ have to _restart Steam_ **and** have a controller plugged-in, before it works.
+**Please note** that Steam often bugs out using this feature, and you _might_ have to _restart Steam_ **and** have a controller plugged in before it works
 
 #### Manually
 
 1. Create a Steam Input config and save it **or** view a community config for the game
-2. In the [Steam folder](http://pcgamingwiki.com/wiki/Game_data#Steam) (depends on the operating system you're using) go to `[steam folder]/userdata/`.  
-    Then you have to choose the directory that corresponds to your user id.  
-    If there's only one, open it.  
+2. In the [Steam folder](http://pcgamingwiki.com/wiki/Game_data#Steam) (depends on the operating system you're using) go to `[steam folder]/userdata/`  
+    Then you have to choose the directory that corresponds to your user id  
+    If there's only one, open it  
     Then go to  `[steam folder]/userdata/[your user number]/241100/remote/controller_config`  
-3. Search for the file which name matches the config you created earlier.  
+3. Search for the file whose name matches the config you created earlier  
    It should be in a folder like `[steam folder]/userdata/[your user number]/241100/remote/controller_config/[steam app id]/[name of config]`
-4. Paste the downloaded config or replace the contents of the one that's already there.
+4. Paste the downloaded config or replace the contents of the one that's already there
 5. Start Steam
 
 ## Ratings
 
-A report rates a game in up to three categories.
-The total rating is a weighted average of them.
+A report rates a game in up to three categories
+The total rating is a weighted average of them
 
 - The requirements for the tiers are **not hard**, but chosen as general guidance
 - Final ratings (shown on a game page) are based on the requirements combined with general user ratings
 - A team of curating moderators can knock a game up or down a tier if required  
   This will **not** affect individual reports, only the rating on an individual game page
 
-The individual sub categories:
+The individual subcategories:
 
 {#snippet controllerSupportTitle()}
 
@@ -124,13 +124,13 @@ The individual sub categories:
 
   - Supports every controller showing generic or unique glyphs
   - Provides well-implemented controller-specific hardware features
-  - Playability is equally good or even better than with keyboard/mouse
+  - Playability is as good as or even better than with keyboard/mouse
 
 
 - <RatingGold style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Gold</strong>  
 
   - Works with most controllers
-  - Perfectly playable with controller without any major issue
+  - Perfectly playable with a controller without any major issues
 
 
 - <RatingSilver style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Silver</strong> 
@@ -171,7 +171,7 @@ The individual sub categories:
 
 - <RatingSilver style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Silver</strong>
 
-  - Playable with Mixed Input but comes with inconveniences like
+  - Playable with Mixed Input, but comes with inconveniences like
     - Constant glyph-flicker
     - Always showing keyboard glyphs
     - Non-breaking bugs
@@ -219,7 +219,7 @@ The individual sub categories:
 
 - <RatingCoal style="width: 1.5em; height: 1.5em; vertical-align: middle;" /> <strong>Coal</strong>
 
-  - The game technically uses Steam Input API but the implementation is broken
+  - The game technically uses Steam Input API, but the implementation is broken
 
 {/snippet}
 
@@ -236,13 +236,13 @@ The individual sub categories:
 
 ## I don't want my configs to be shown on this site
 
-SteamInputDB can not influence visibility of items provided by a third party Service (Steam).  
+SteamInputDB cannot influence visibility of items provided by a third-party service (Steam)  
 
-SteamInputDB merely uses Steams (_public_) API to retrieve the available Steam Input Configs.  
+SteamInputDB merely uses Steam's (_public_) API to retrieve the available Steam Input Configs  
 As such, regarding configurations, SteamInputDB is purely a data-relay service, showing information that is available from Steam
 
-If you don't want your configs to show up on this site, remove/unshare them from Steam.  
-There is nothing SteamInputDB can do about this.
+If you don't want your configs to show up on this site, remove/unshare them from Steam  
+There is nothing SteamInputDB can do about this
 
 
 <style lang="postcss">
