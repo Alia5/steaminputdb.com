@@ -14,6 +14,10 @@ import (
 func ForceAuthMiddleware(a huma.API) func(c huma.Context, next func(huma.Context)) {
 	return func(c huma.Context, next func(huma.Context)) {
 		cookie, err := huma.ReadCookie(c, "token")
+		slog.Debug("Cookie read",
+			"cookie", cookie,
+			"error", err,
+		)
 		if err != nil {
 			err := huma.WriteErr(a, c, http.StatusUnauthorized, "missing token")
 			if err != nil {
@@ -70,6 +74,10 @@ func ForceAuthMiddleware(a huma.API) func(c huma.Context, next func(huma.Context
 
 func ExtractSteamInfoMiddleware(c huma.Context, next func(huma.Context)) {
 	cookie, err := huma.ReadCookie(c, "token")
+	slog.Debug("Cookie read",
+		"cookie", cookie,
+		"error", err,
+	)
 	if err != nil {
 		next(c)
 		return
@@ -77,7 +85,9 @@ func ExtractSteamInfoMiddleware(c huma.Context, next func(huma.Context)) {
 
 	token, err := jwt.Parse(cookie.Value, func(t *jwt.Token) (any, error) {
 		return []byte(config.Parsed.JWTSecret), nil
-	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Name}))
+	}, jwt.WithValidMethods([]string{
+		jwt.SigningMethodHS256.Name,
+	}))
 	if err != nil || !token.Valid {
 		next(c)
 		return
