@@ -18,11 +18,15 @@ import (
 
 type SubmitUserReportRequest struct {
 	AppID uint32 `path:"app_id" required:"true"`
-	Body  UserReport
+	Body  CreateUserReport
 }
 
+type CreateUserReport struct {
+	UserReport
+	ID uuid.UUID `json:"id,omitempty,omitzero" readonly:"true" nullable:"false" format:"uuid"`
+}
 type UserReport struct {
-	ID                    *uuid.UUID              `json:"id,omitempty,omitzero" readonly:"true" nullable:"false" format:"uuid"`
+	ID                    uuid.UUID               `json:"id" required:"true" readonly:"true" nullable:"false" format:"uuid"`
 	CreatedAt             *time.Time              `json:"created_at,omitempty,omitzero" readonly:"true" nullable:"false" format:"date-time"`
 	SteamUserId           *string                 `json:"steam_user_id,omitempty,omitzero" readonly:"true" nullable:"true"` // nolint
 	State                 models.UserReportState  `json:"state" required:"false" readonly:"true" enum:"pending,approved,denied"`

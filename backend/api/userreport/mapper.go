@@ -101,7 +101,7 @@ func reqToDbReport(steamId uint64, req *SubmitUserReportRequest) *models.UserRep
 
 func dbToResponse(report *models.UserReport) *UserReport {
 	res := &UserReport{
-		ID:        &report.ID,
+		ID:        report.ID,
 		CreatedAt: &report.CreatedAt,
 		State:     report.State,
 		AppID:     report.AppID,

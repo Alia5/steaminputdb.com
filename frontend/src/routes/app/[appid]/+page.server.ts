@@ -1,5 +1,6 @@
 import { clientWithSvelteFetch, type Response, type ResponseData, type ResponseVariantByKey } from '#lib/api/client.js';
 import { fetchConfigs } from '#lib/api/searchConfigs.js';
+import { searchAppReports } from '#lib/api/searchReports.js';
 import { log } from '#lib/log.js';
 import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
 import { error, fail, isHttpError } from '@sveltejs/kit';
@@ -17,6 +18,7 @@ export const load: PageServerLoad = async ({ params, fetch, url }) => {
     const loadRes: {
         appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
         configs?: ResponseVariantByKey<ResponseData<'POST', '/v1/search/configs'>, 'items'>;
+        reports?: ResponseVariantByKey<ResponseData<'GET', '/v1/userreport/app/{app_id}'>, 'items'>;
         searchError?:
             { status?: number; message?: string } &
             Record<string, unknown>;
@@ -95,6 +97,28 @@ export const load: PageServerLoad = async ({ params, fetch, url }) => {
                     };
                 }
             }
+        })(),
+        (async () => {
+            try {
+                const searchParams = url.searchParams;
+                searchParams.set('appid', appid);
+                loadRes.reports = await searchAppReports(fetch, searchParams);
+            } catch (e) {
+                log.error('Error fetching reports', 'error', e);
+                if (isHttpError(e)) {
+                    loadRes.searchError = {
+                        status: e.status || 502,
+                        message: e.body?.message || 'Error contacting reports endpoint',
+                        error: `${e.body}`
+                    };
+                } else {
+                    loadRes.searchError = {
+                        status: 502,
+                        message: 'Error contacting reports endpoint',
+                        error: `${e}`
+                    };
+                }
+            }
         })()
     ]);
 
@@ -132,5 +156,59 @@ export const actions = {
         }
         return { success: true };
     },
-    searchConfigs: async ({ request, fetch }) => fetchConfigs(fetch, await request.formData())
+    searchConfigs: async ({ request, fetch, params }) => {
+        const formData = await request.formData();
+        formData.set('appid', params.appid);
+        return fetchConfigs(fetch, formData);
+    },
+    userinfo: async ({ request, fetch }) => {
+        const user_id = (await request.formData()).get('user_id');
+        if (typeof user_id !== 'string') {
+            return fail(400, { message: 'No user_id in request' });
+        }
+        const r = await clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL).GET('/v1/steam/userinfo', {
+            params: {
+                query: {
+                    user_id,
+                    include_avatar_frame: true,
+                    include_report_count: true
+                }
+            }
+        });
+        if (r.error) {
+            log.error('Failed to fetch user details', 'user_id', user_id, 'error', r.error);
+            return fail(r.error.status || 502, {
+                message: r.error.detail || 'Failed to fetch user details'
+            });
+        }
+        return r.data;
+    },
+    searchReports: async ({ request, fetch, params }) => {
+        const formData = await request.formData();
+        formData.set('appid', params.appid);
+        return searchAppReports(fetch, formData);
+    },
+    deleteReport: async ({ request, cookies, fetch }) => {
+        const id = (await request.formData()).get('id');
+        if (typeof id !== 'string') {
+            return fail(400, { message: 'No id in request' });
+        }
+        const r = await clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL).DELETE('/v1/userreport/{id}', {
+            params: {
+                path: {
+                    id
+                }
+            },
+            headers: {
+                cookie: `token=${cookies.get('token')}`
+            }
+        });
+        if (r.error) {
+            log.error('Failed to delete user report', 'id', id, 'error', r.error);
+            return fail(r.error.status || 502, {
+                message: r.error.detail || 'Failed to delete user report'
+            });
+        }
+        return true;
+    }
 } satisfies Actions;

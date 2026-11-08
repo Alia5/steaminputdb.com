@@ -15,6 +15,7 @@ import (
 	"github.com/Alia5/steaminputdb.com/steamapi"
 	sidbtest "github.com/Alia5/steaminputdb.com/testing"
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -22,6 +23,7 @@ func TestSteamUserInfo(t *testing.T) {
 
 	type testCase struct {
 		name             string
+		query            string
 		setupMock        func(dal db.DAL) *httptest.Server
 		setupToken       func() string
 		expectedStatus   int
@@ -122,6 +124,70 @@ func TestSteamUserInfo(t *testing.T) {
 			}`,
 		},
 		{
+			name:  "SUCCESS_APPROVED_REPORT_COUNT",
+			query: "?include_report_count=true",
+			setupMock: func(dal db.DAL) *httptest.Server {
+				_ = dal.SteamUser().Insert(context.Background(), &models.SteamUser{
+					SteamID:     76561197997352479,
+					CreatedAt:   time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
+					PersonaName: "TestUser",
+				})
+				_, _ = dal.UserReport().Insert(context.Background(), &models.UserReport{
+					ID:          uuid.MustParse("00000000-0000-0000-0000-000000000001"),
+					UserSteamID: new(uint64(76561197997352479)),
+					AppID:       999999,
+					State:       models.UserReportStateApproved,
+				})
+				_, _ = dal.UserReport().Insert(context.Background(), &models.UserReport{
+					ID:          uuid.MustParse("00000000-0000-0000-0000-000000000002"),
+					UserSteamID: new(uint64(76561197997352479)),
+					AppID:       999999,
+					State:       models.UserReportStatePending,
+				})
+				return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					resp := steamapi.PlayerSummaries{
+						Response: steamapi.Response{
+							Players: []steamapi.Players{
+								{
+									Steamid:     "76561197997352479",
+									Personaname: "TestUser",
+								},
+							},
+						},
+					}
+					json.NewEncoder(w).Encode(resp)
+				}))
+			},
+			setupToken: func() string {
+				claims := jwt.MapClaims{
+					"sub": "76561197997352479",
+					"exp": time.Now().Add(time.Hour).Unix(),
+				}
+				token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+				tokenString, _ := token.SignedString([]byte(config.Parsed.JWTSecret))
+				return tokenString
+			},
+			expectedStatus: http.StatusOK,
+			expectedResponse: `{
+				"steamid": "76561197997352479",
+				"communityvisibilitystate": 0,
+				"personaname": "TestUser",
+				"profileurl": "",
+				"avatar": "",
+				"avatarmedium": "",
+				"avatarfull": "",
+				"avatarhash": "",
+				"lastlogoff": "1970-01-01T00:00:00Z",
+				"primaryclanid": "",
+				"timecreated": "1970-01-01T00:00:00Z",
+				"loccountrycode": "",
+				"steam_input_db_info": {
+					"registered_at": "2026-01-01T00:00:00Z"
+				},
+				"approved_report_count": 1
+			}`,
+		},
+		{
 			name: "STEAM_API_NO_RESPONSE",
 			setupMock: func(dal db.DAL) *httptest.Server {
 				return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -206,9 +272,9 @@ func TestSteamUserInfo(t *testing.T) {
 
 			var resp *httptest.ResponseRecorder
 			if cookieHeader != "" {
-				resp = api.Get("/v1/steam/userinfo", cookieHeader)
+				resp = api.Get("/v1/steam/userinfo"+tc.query, cookieHeader)
 			} else {
-				resp = api.Get("/v1/steam/userinfo")
+				resp = api.Get("/v1/steam/userinfo" + tc.query)
 			}
 
 			assert.Equal(t, tc.expectedStatus, resp.Code)

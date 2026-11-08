@@ -123,6 +123,14 @@ afterNavigate(({ shallow, type }) => {
 onMount(() => {
 	findEyes();
 });
+
+const showMoreOptions = $derived.by(() => {
+	return (
+		page.params.userid === data.userInfo?.steamid ||
+		data.userInfo?.steam_input_db_info?.is_admin ||
+		data.userInfo?.steam_input_db_info?.trusted_mod
+	);
+});
 </script>
 
 <svelte:window
@@ -153,6 +161,7 @@ onMount(() => {
 		bind:form={form}
 		disabled={loading}
 		method="GET"
+		scope="user"
 		bind:values={formValues}
 		submitOnChange={true}
 		showTotalCount={results?.total}
@@ -208,9 +217,9 @@ onMount(() => {
 						<UserReport
 							infoAppIdMap={infoAppIdMap}
 							userReport={item}
-							displayState
+							displayState={showMoreOptions}
 							displayGame
-							displayDeleteButton
+							displayDeleteButton={showMoreOptions}
 						/>
 					</div>
 				{/each}

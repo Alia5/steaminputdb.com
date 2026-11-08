@@ -111,6 +111,133 @@ func TestListUserReportsByApp(t *testing.T) {
 			},
 		},
 		{
+			name:           "USER_NAME_FILTER",
+			path:           "/v1/userreport/app/999999",
+			query:          "?user_name=other",
+			expectedStatus: http.StatusOK,
+			expectedBody: `{
+				"total": 1,
+				"items": [
+					{
+						"id": "00000000-0000-0000-0000-000000000002",
+						"created_at": "2026-01-03T03:04:05Z",
+						"steam_user_id": "1",
+						"state": "approved",
+						"app_id": 999999,
+						"rating": {
+							"steaminputdb_rating_total": 3
+						},
+						"general": {},
+						"glyphs": {},
+						"mixed_input": {},
+						"hw_features": {},
+						"steaminputapi_support": {}
+					}
+				]
+			}`,
+			setup: func(t *testing.T) {
+				err := dal.SteamUser().Insert(context.Background(), &models.SteamUser{
+					SteamID:     76561197997352479,
+					PersonaName: "TestUser",
+				})
+				require.NoError(t, err)
+				err = dal.SteamUser().Insert(context.Background(), &models.SteamUser{
+					SteamID:     1,
+					PersonaName: "OtherUser",
+				})
+				require.NoError(t, err)
+				_, err = dal.UserReport().Insert(context.Background(), &models.UserReport{
+					ID:                      uuid.MustParse("00000000-0000-0000-0000-000000000001"),
+					CreatedAt:               time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
+					UserSteamID:             new(uint64(76561197997352479)),
+					AppID:                   999999,
+					State:                   models.UserReportStateApproved,
+					SteamInputDBRatingTotal: 2,
+				})
+				require.NoError(t, err)
+				_, err = dal.UserReport().Insert(context.Background(), &models.UserReport{
+					ID:                      uuid.MustParse("00000000-0000-0000-0000-000000000002"),
+					CreatedAt:               time.Date(2026, 1, 3, 3, 4, 5, 0, time.UTC),
+					UserSteamID:             new(uint64(1)),
+					AppID:                   999999,
+					State:                   models.UserReportStateApproved,
+					SteamInputDBRatingTotal: 3,
+				})
+				require.NoError(t, err)
+			},
+		},
+		{
+			name:           "ORDER_BY_USER_NAME_ASC",
+			path:           "/v1/userreport/app/999999",
+			query:          "?order_by=user_name&order_dir=asc",
+			expectedStatus: http.StatusOK,
+			expectedBody: `{
+				"total": 2,
+				"items": [
+					{
+						"id": "00000000-0000-0000-0000-000000000002",
+						"created_at": "2026-01-03T03:04:05Z",
+						"steam_user_id": "1",
+						"state": "approved",
+						"app_id": 999999,
+						"rating": {
+							"steaminputdb_rating_total": 3
+						},
+						"general": {},
+						"glyphs": {},
+						"mixed_input": {},
+						"hw_features": {},
+						"steaminputapi_support": {}
+					},
+					{
+						"id": "00000000-0000-0000-0000-000000000001",
+						"created_at": "2026-01-02T03:04:05Z",
+						"steam_user_id": "76561197997352479",
+						"state": "approved",
+						"app_id": 999999,
+						"rating": {
+							"steaminputdb_rating_total": 2
+						},
+						"general": {},
+						"glyphs": {},
+						"mixed_input": {},
+						"hw_features": {},
+						"steaminputapi_support": {}
+					}
+				]
+			}`,
+			setup: func(t *testing.T) {
+				err := dal.SteamUser().Insert(context.Background(), &models.SteamUser{
+					SteamID:     76561197997352479,
+					PersonaName: "TestUser",
+				})
+				require.NoError(t, err)
+				err = dal.SteamUser().Insert(context.Background(), &models.SteamUser{
+					SteamID:     1,
+					PersonaName: "OtherUser",
+				})
+				require.NoError(t, err)
+				_, err = dal.UserReport().Insert(context.Background(), &models.UserReport{
+					ID:                      uuid.MustParse("00000000-0000-0000-0000-000000000001"),
+					CreatedAt:               time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
+					UserSteamID:             new(uint64(76561197997352479)),
+					AppID:                   999999,
+					State:                   models.UserReportStateApproved,
+					SteamInputDBRatingTotal: 2,
+				})
+				require.NoError(t, err)
+				_, err = dal.UserReport().Insert(context.Background(), &models.UserReport{
+					ID:                      uuid.MustParse("00000000-0000-0000-0000-000000000002"),
+					CreatedAt:               time.Date(2026, 1, 3, 3, 4, 5, 0, time.UTC),
+					UserSteamID:             new(uint64(1)),
+					AppID:                   999999,
+					State:                   models.UserReportStateApproved,
+					SteamInputDBRatingTotal: 3,
+				})
+				require.NoError(t, err)
+			},
+		},
+		{
 			name:           "UNAPPROVED_NO_USER_FORBIDDEN",
 			path:           "/v1/userreport/app/999999",
 			query:          "?state=pending",

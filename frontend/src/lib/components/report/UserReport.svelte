@@ -36,8 +36,8 @@ import IcoDotsPer360 from '#lib/components/layout_preview/glyphs/cmnd_dots_per_3
 import IcoTrigger from '#lib/components/layout_preview/glyphs/shared_trigger.svg?component';
 import MarkdownSSR from '#lib/components/markdown/markdownSSR.svelte';
 
-import { log } from '#lib/log.ts';
-import { assetUrlBase } from '#lib/steamapi/const.ts';
+import { log } from '#lib/log';
+import { assetUrlBase, communityUrlBase } from '#lib/steamapi/const';
 import { toast } from '#lib/toaster/toaster.svelte';
 import { deserialize } from '$app/forms';
 import { refreshAll } from '$app/navigation';
@@ -72,7 +72,9 @@ let {
 	userReport,
 	displayState = false,
 	displayGame = false,
+	displayUser = false,
 	infoAppIdMap = {},
+	playerInfoMap = {},
 	displayDeleteButton = false,
 	showDetailsInitial = false,
 	forceDetails = false
@@ -80,7 +82,9 @@ let {
 	userReport: components['schemas']['UserReport'];
 	displayState?: boolean;
 	displayGame?: boolean;
+	displayUser?: boolean;
 	infoAppIdMap?: Record<number, components['schemas']['AppItem']>;
+	playerInfoMap?: Record<string, components['schemas']['UserInfoResponse']>;
 	displayDeleteButton?: boolean;
 	showDetailsInitial?: boolean;
 	forceDetails?: boolean;
@@ -88,6 +92,8 @@ let {
 
 // svelte-ignore state_referenced_locally
 let showDetails = $state(showDetailsInitial || forceDetails);
+
+const playerInfo = $derived(playerInfoMap[userReport.steam_user_id || 0]);
 
 const deleteReport = async (id: string) => {
 	const formData = new FormData();
@@ -210,6 +216,33 @@ const deleteReport = async (id: string) => {
 <div id="report">
 	<section id="general">
 		<div>
+			{#if displayUser}
+				<a
+					class="user"
+					href={userReport.steam_user_id
+						? resolve('/user/[userid]', {
+								userid: userReport.steam_user_id
+							})
+						: '#'}
+				>
+					{#if playerInfo?.avatarfull}
+						<enhanced:img src={playerInfo?.avatarfull}></enhanced:img>
+						<!-- <enhanced:img src="#lib/assets/unknown.jpg"></enhanced:img> -->
+						{#if playerInfo?.avatarframe?.small}
+							<enhanced:img
+								src={`${communityUrlBase.replace('/apps/', '/')}${playerInfo.avatarframe.small}`}
+								class="avatar-frame"
+							></enhanced:img>
+						{/if}
+					{:else}
+						<enhanced:img src="#lib/assets/unknown.jpg"></enhanced:img>
+					{/if}
+					<span>{userReport.steam_user_id ? playerInfo?.personaname : 'Deleted User'}</span>
+					{#if playerInfo?.approved_report_count !== undefined}
+						<i>({playerInfo.approved_report_count} reports)</i>
+					{/if}
+				</a>
+			{/if}
 			{#if displayGame}
 				<div class="thumb">
 					{#if infoAppIdMap?.[userReport.app_id || 0]}
@@ -233,15 +266,20 @@ const deleteReport = async (id: string) => {
 							</picture>
 						{/if}
 					{/if}
-					<i>
-						{#if userReport.app_id}
-							<IcoSteam style="width: 1.2em;" />
-						{:else}
-							<IcoLink style="width: 1.2em;" />
-						{/if}
-						{infoAppIdMap?.[userReport.app_id || 0]?.name ??
-							infoAppIdMap?.[userReport.app_id || 0]?.app_id}
-					</i>
+					<a
+						href={resolve(`/app/[appid]`, {
+							appid: userReport.app_id?.toString() || '0'
+						})}
+						><i>
+							{#if userReport.app_id}
+								<IcoSteam style="width: 1.2em;" />
+							{:else}
+								<IcoLink style="width: 1.2em;" />
+							{/if}
+							{infoAppIdMap?.[userReport.app_id || 0]?.name ??
+								infoAppIdMap?.[userReport.app_id || 0]?.app_id}
+						</i></a
+					>
 				</div>
 			{/if}
 			<div id="ratings">
@@ -998,6 +1036,18 @@ const deleteReport = async (id: string) => {
 					grid-column: 1;
 				}
 
+				& a {
+					width: fit-content;
+					height: fit-content;
+					color: var(--text-color);
+					&::after {
+						transform: translateY(-0.5em);
+					}
+					&:hover,
+					&:focus-within {
+						color: var(--color-primary);
+					}
+				}
 				& i {
 					font-size: 1.25em;
 					padding: 0.5em;
@@ -1337,6 +1387,42 @@ span {
 		filter: none;
 		box-shadow: 0 1px 4px 0 rgb(0 0 0 / 0.25);
 		background-color: firebrick;
+	}
+}
+
+.user {
+	display: grid;
+	place-items: center;
+	&:hover,
+	&:focus-within {
+		color: var(--color-primary);
+		& picture,
+		& img {
+			filter: drop-shadow(2px 4px 4px rgb(0 0 0 / 0.5));
+		}
+	}
+
+	color: var(--text-color);
+	& picture,
+	& img {
+		object-fit: cover;
+		max-width: 4em;
+		max-height: 4em;
+		object-position: center;
+		overflow: hidden;
+		width: fit-content;
+		grid-row: 1 / span 1;
+		grid-column: 1 / span 1;
+		min-height: 56px;
+		min-width: 56px;
+		margin-bottom: 0.5ch;
+	}
+	& .avatar-frame {
+		scale: 1.2;
+	}
+	& i {
+		opacity: 0.8;
+		font-size: 0.9em;
 	}
 }
 

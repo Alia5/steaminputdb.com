@@ -617,6 +617,60 @@ components:
           format: int64
           type: integer
       type: object
+    CreateUserReport:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - http://localhost:8889/schemas/CreateUserReport.json
+          format: uri
+          readOnly: true
+          type: string
+        app_id:
+          format: int32
+          minimum: 0
+          type: integer
+        controller_support_mods:
+          items:
+            $ref: "#/components/schemas/UserReportMod"
+          type:
+            - array
+            - "null"
+        created_at:
+          format: date-time
+          type: string
+        general:
+          $ref: "#/components/schemas/UserReportGeneralInfo"
+        general_notes:
+          type: string
+        glyphs:
+          $ref: "#/components/schemas/UserReportGlyphs"
+        hw_features:
+          $ref: "#/components/schemas/UserReportHWFeatures"
+        id:
+          format: uuid
+          type: string
+        mixed_input:
+          $ref: "#/components/schemas/UserReportMixedInput"
+        rating:
+          $ref: "#/components/schemas/UserReportRating"
+        state:
+          enum:
+            - pending
+            - approved
+            - denied
+          type: string
+        steam_user_id:
+          type:
+            - string
+            - "null"
+        steaminputapi_support:
+          $ref: "#/components/schemas/UserReportSIAPISupport"
+      required:
+        - general
+        - rating
+      type: object
     ErrorDetail:
       additionalProperties: false
       properties:
@@ -2552,6 +2606,9 @@ components:
           format: uri
           readOnly: true
           type: string
+        approved_report_count:
+          format: int64
+          type: integer
         avatar:
           type: string
         avatarframe:
@@ -2652,6 +2709,7 @@ components:
         steaminputapi_support:
           $ref: "#/components/schemas/UserReportSIAPISupport"
       required:
+        - id
         - general
         - rating
       type: object
@@ -4071,6 +4129,12 @@ paths:
           schema:
             default: false
             type: boolean
+        - explode: false
+          in: query
+          name: include_report_count
+          schema:
+            default: false
+            type: boolean
       responses:
         "200":
           content:
@@ -4168,6 +4232,11 @@ paths:
             type: string
         - explode: false
           in: query
+          name: user_name
+          schema:
+            type: string
+        - explode: false
+          in: query
           name: order_by
           schema:
             default: date
@@ -4181,10 +4250,13 @@ paths:
             type: string
         - explode: false
           in: query
-          name: desc
+          name: order_dir
           schema:
-            default: true
-            type: boolean
+            default: desc
+            enum:
+              - asc
+              - desc
+            type: string
       responses:
         "200":
           content:
@@ -4336,7 +4408,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UserReport"
+              $ref: "#/components/schemas/CreateUserReport"
         required: true
       responses:
         "200":

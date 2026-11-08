@@ -38,7 +38,6 @@ export const load: PageServerLoad = async ({ params, fetch, url }) => {
     const client = clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL);
     let infoResp: Response<'GET', '/v1/steam/userinfo'>;
 
-
     await Promise.all([
         (async () => {
             try {

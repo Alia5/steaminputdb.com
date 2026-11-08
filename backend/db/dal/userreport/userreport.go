@@ -13,13 +13,14 @@ import (
 )
 
 type UserReportSearch struct {
-	SteamID *uint64
-	AppID   *uint32
-	AppName string
-	States  []models.UserReportState
-	Limit   int
-	Offset  *int
-	Order   *Order
+	SteamID  *uint64
+	AppID    *uint32
+	AppName  string
+	UserName string
+	States   []models.UserReportState
+	Limit    int
+	Offset   *int
+	Order    *Order
 }
 
 type UserReportSearchResult struct {
@@ -55,6 +56,7 @@ type DAL interface {
 	Insert(ctx context.Context, report *models.UserReport) (*models.UserReport, error)
 	Get(ctx context.Context, id uuid.UUID) (*models.UserReport, error)
 	Search(ctx context.Context, search UserReportSearch) (*UserReportSearchResult, error)
+	CountApprovedByUser(ctx context.Context, steamID uint64) (int64, error)
 	SetState(ctx context.Context, id uuid.UUID, state models.UserReportState, modEvent *models.ModEvent) (*models.UserReport, error)
 	Delete(ctx context.Context, id uuid.UUID, modEvent *models.ModEvent) (*models.UserReport, error)
 }
@@ -117,6 +119,24 @@ func (d *dal) Search(ctx context.Context, search UserReportSearch) (*UserReportS
 		q = q.Where(nameCond)
 	}
 
+	userName := strings.TrimSpace(search.UserName)
+	orderByUserName := search.Order != nil && search.Order.By == OrderByUserName
+	if userName != "" || orderByUserName {
+		q = q.Joins("LEFT JOIN steam_users ON steam_users.steam_id = user_reports.steam_id")
+	}
+	if userName != "" {
+		like := "%" + strings.ToLower(userName) + "%"
+		nameCond := d.db.Where("LOWER(steam_users.persona_name) LIKE ?", like)
+		if d.db.Name() == "postgres" {
+			nameCond = nameCond.Or("steam_users.persona_name % ?", userName)
+		}
+		steamID, err := strconv.ParseUint(userName, 10, 64)
+		if err == nil {
+			nameCond = nameCond.Or("user_reports.steam_id = ?", steamID)
+		}
+		q = q.Where(nameCond)
+	}
+
 	result := &UserReportSearchResult{}
 	err := q.Session(&gorm.Session{}).Count(&result.Total).Error
 	if err != nil {
@@ -130,9 +150,8 @@ func (d *dal) Search(ctx context.Context, search UserReportSearch) (*UserReportS
 	switch {
 	case orderByAppName:
 		q = q.Order("app_infos.name " + direction)
-	case search.Order != nil && search.Order.By == OrderByUserName:
-		q = q.Joins("LEFT JOIN steam_users ON steam_users.steam_id = user_reports.steam_id").
-			Order("steam_users.persona_name " + direction)
+	case orderByUserName:
+		q = q.Order("steam_users.persona_name " + direction)
 	case search.Order != nil && search.Order.By == OrderByRating:
 		q = q.Order("user_reports.steam_input_db_rating_total " + direction).Order("user_reports.created_at DESC")
 	case search.Order != nil && search.Order.By == OrderByControllerSupportRating:
@@ -156,6 +175,14 @@ func (d *dal) Search(ctx context.Context, search UserReportSearch) (*UserReportS
 		return nil, err
 	}
 	return result, nil
+}
+
+func (d *dal) CountApprovedByUser(ctx context.Context, steamID uint64) (int64, error) {
+	var count int64
+	err := d.db.WithContext(ctx).Model(&models.UserReport{}).
+		Where("steam_id = ? AND state = ?", steamID, models.UserReportStateApproved).
+		Count(&count).Error
+	return count, err
 }
 
 func (d *dal) SetState(ctx context.Context, id uuid.UUID, state models.UserReportState, modEvent *models.ModEvent) (*models.UserReport, error) {

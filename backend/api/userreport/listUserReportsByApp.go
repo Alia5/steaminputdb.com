@@ -23,13 +23,14 @@ const (
 )
 
 type ListUserReportsByAppRequest struct {
-	AppID   uint32               `path:"app_id" required:"true"`
-	Limit   uint32               `query:"limit" default:"20" maximum:"50" min:"1"`
-	Page    uint32               `query:"page" default:"1"`
-	State   ListUserReportsState `query:"state" default:"approved" enum:"all,unrejected,pending,approved,denied"`
-	UserId  string               `query:"user_id"` // nolint
-	OrderBy string               `query:"order_by" default:"date" enum:"date,user_name,rating,controller_support_rating,mixed_input_rating,siapi_rating"`
-	Desc    bool                 `query:"desc" default:"true"`
+	AppID    uint32                    `path:"app_id" required:"true"`
+	Limit    uint32                    `query:"limit" default:"20" maximum:"50" min:"1"`
+	Page     uint32                    `query:"page" default:"1"`
+	State    ListUserReportsState      `query:"state" default:"approved" enum:"all,unrejected,pending,approved,denied"`
+	UserId   string                    `query:"user_id"` // nolint
+	UserName string                    `query:"user_name"`
+	OrderBy  string                    `query:"order_by" default:"date" enum:"date,user_name,rating,controller_support_rating,mixed_input_rating,siapi_rating"`
+	OrderDir userreport.OrderDirection `query:"order_dir" default:"desc" enum:"asc,desc"`
 }
 
 type UserReportListResponse struct {
@@ -91,18 +92,15 @@ Listing not yet approved reports is restricted to the same logged in user or mod
 		}
 
 		offset := int(req.Limit * (req.Page - 1))
-		direction := userreport.OrderAsc
-		if req.Desc {
-			direction = userreport.OrderDesc
-		}
 
 		searchParams := userreport.UserReportSearch{
-			AppID:  &req.AppID,
-			Limit:  int(req.Limit),
-			Offset: &offset,
+			AppID:    &req.AppID,
+			UserName: req.UserName,
+			Limit:    int(req.Limit),
+			Offset:   &offset,
 			Order: &userreport.Order{
 				By:        userreport.OrderBy(req.OrderBy),
-				Direction: direction,
+				Direction: req.OrderDir,
 			},
 		}
 		if userID64 != 0 {

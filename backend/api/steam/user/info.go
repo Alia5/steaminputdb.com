@@ -34,7 +34,8 @@ type SteamInputDBInfo struct {
 type UserInfoResponse struct {
 	SteamID string `json:"steamid"`
 	PlayerInfo
-	SteamInputDBInfo *SteamInputDBInfo `json:"steam_input_db_info,omitempty,omitzero"`
+	SteamInputDBInfo    *SteamInputDBInfo `json:"steam_input_db_info,omitempty,omitzero"`
+	ApprovedReportCount *int64            `json:"approved_report_count,omitempty"`
 }
 
 type AvatarFrame struct {
@@ -57,6 +58,7 @@ type UserInfoRequest struct {
 	AvatarFrame           bool   `query:"include_avatar_frame,omitempty" default:"false"`
 	ProfileBackground     bool   `query:"include_profile_background,omitempty" default:"false"`
 	MiniProfileBackground bool   `query:"include_mini_profile_background,omitempty" default:"false"`
+	ReportCount           bool   `query:"include_report_count,omitempty" default:"false"`
 }
 
 func RegisterRoutes(a huma.API, dal db.DAL, opts ...bool) {
@@ -171,6 +173,16 @@ Returns 401 if no id provided and token is invalid and 400 if everything is miss
 			}
 
 			wg := sync.WaitGroup{}
+			if req.ReportCount {
+				wg.Go(func() {
+					count, err := dal.UserReport().CountApprovedByUser(c, steamID64)
+					if err != nil {
+						slog.Error("failed to count approved reports", "err", err, "steam_id", steamID)
+						return
+					}
+					res.Body.ApprovedReportCount = &count
+				})
+			}
 			if req.AvatarFrame {
 				wg.Go(func() {
 					avatarFrame, err := steamapi.DefaultClient.GetAvatarFrame(c, &steamapi.CPlayer_GetAvatarFrame_Request{

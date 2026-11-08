@@ -1,6 +1,7 @@
 package login_test
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -8,6 +9,8 @@ import (
 
 	"github.com/Alia5/steaminputdb.com/api/steam/login"
 	"github.com/Alia5/steaminputdb.com/config"
+	"github.com/Alia5/steaminputdb.com/db"
+	"github.com/Alia5/steaminputdb.com/db/models"
 	"github.com/Alia5/steaminputdb.com/steamapi"
 	sidbtest "github.com/Alia5/steaminputdb.com/testing"
 	"github.com/stretchr/testify/assert"
@@ -18,9 +21,11 @@ func TestSteamLogin(t *testing.T) {
 	type testCase struct {
 		name             string
 		setupMock        func() (*httptest.Server, *httptest.Server)
+		setupDB          func(dal db.DAL)
 		requestBody      map[string]any
 		expectedStatus   int
 		expectedResponse string
+		verifyDB         func(t *testing.T, dal db.DAL)
 	}
 
 	testCases := []testCase{
@@ -69,6 +74,53 @@ func TestSteamLogin(t *testing.T) {
 				"sig":            "5z/7Gwh1MhMbJ8JeU2pPNSit9l8=",
 			},
 			expectedStatus: http.StatusCreated,
+		},
+		{
+			name: "SUCCESS_STORED_USER_RENAMED",
+			setupMock: func() (*httptest.Server, *httptest.Server) {
+				openIDServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					w.WriteHeader(http.StatusOK)
+					w.Write([]byte("ns:http://specs.openid.net/auth/2.0\nis_valid:true\n"))
+				}))
+				steamAPIServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					resp := steamapi.PlayerSummaries{
+						Response: steamapi.Response{
+							Players: []steamapi.Players{
+								{
+									Steamid:     "13371337696942069",
+									Personaname: "NewName",
+								},
+							},
+						},
+					}
+					json.NewEncoder(w).Encode(resp)
+				}))
+				return openIDServer, steamAPIServer
+			},
+			setupDB: func(dal db.DAL) {
+				_ = dal.SteamUser().Insert(context.Background(), &models.SteamUser{
+					SteamID:     13371337696942069,
+					PersonaName: "OldName",
+				})
+			},
+			requestBody: map[string]any{
+				"ns":             "http://specs.openid.net/auth/2.0",
+				"mode":           "id_res",
+				"op_endpoint":    "https://steamcommunity.com/openid/login",
+				"claimed_id":     "https://steamcommunity.com/openid/id/13371337696942069",
+				"identity":       "https://steamcommunity.com/openid/id/13371337696942069",
+				"return_to":      "http://localhost:5173/login/callback",
+				"response_nonce": "2026-01-31T23:46:40ZfbncPsCvbGlcAnm7O7AOGbvecyg=",
+				"assoc_handle":   "1234567890",
+				"signed":         "signed,op_endpoint,claimed_id,identity,return_to,response_nonce,assoc_handle",
+				"sig":            "5z/7Gwh1MhMbJ8JeU2pPNSit9l8=",
+			},
+			expectedStatus: http.StatusCreated,
+			verifyDB: func(t *testing.T, dal db.DAL) {
+				user, err := dal.SteamUser().Get(context.Background(), 13371337696942069)
+				assert.NoError(t, err)
+				assert.Equal(t, "NewName", user.PersonaName)
+			},
 		},
 		{
 			name: "INVALID_MODE",
@@ -248,11 +300,18 @@ func TestSteamLogin(t *testing.T) {
 
 			login.RegisterWithURL(api, dal, openIDURL)
 
+			if tc.setupDB != nil {
+				tc.setupDB(dal)
+			}
+
 			resp := api.Post("/v1/steam/login", tc.requestBody)
 			assert.Equal(t, tc.expectedStatus, resp.Code)
 
 			if tc.expectedResponse != "" {
 				assert.JSONEq(t, tc.expectedResponse, resp.Body.String())
+			}
+			if tc.verifyDB != nil {
+				tc.verifyDB(t, dal)
 			}
 
 		})

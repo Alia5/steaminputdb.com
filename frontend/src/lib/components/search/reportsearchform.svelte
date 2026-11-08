@@ -20,6 +20,7 @@ let {
 	values = $bindable({}),
 	submitOnChange = false,
 	showTotalCount = true,
+	scope,
 	enhanceParams,
 	...rest
 }: {
@@ -30,11 +31,12 @@ let {
 	values?: Record<string, unknown>;
 	submitOnChange?: boolean;
 	showTotalCount?: boolean | number;
+	scope: 'user' | 'app';
 	enhanceParams?: Parameters<typeof enhance>[1];
 } & HTMLFormAttributes = $props();
 
 const showIncludePending = $derived(
-	page.data.steamId === page.params.userid ||
+	(scope === 'user' && page.data.steamId === page.params.userid) ||
 		page.data.userInfo?.steam_input_db_info?.is_admin ||
 		page.data.userInfo?.steam_input_db_info?.trusted_mod
 );
@@ -65,13 +67,23 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 
 {#snippet formcontents()}
 	<div>
-		<Searchbar
-			name="app_name"
-			placeholder="Game..."
-			disabled={disabled}
-			bind:value={values.app_name}
-			inlineButton={false}
-		/>
+		{#if scope === 'app'}
+			<Searchbar
+				name="user_name"
+				placeholder="User..."
+				disabled={disabled}
+				bind:value={values.user_name}
+				inlineButton={false}
+			/>
+		{:else}
+			<Searchbar
+				name="app_name"
+				placeholder="Game..."
+				disabled={disabled}
+				bind:value={values.app_name}
+				inlineButton={false}
+			/>
+		{/if}
 		<button type="submit" disabled={disabled}>Search</button>
 		{#if isSteamBigPicture}
 			<BPMSelect
@@ -89,7 +101,11 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 						<span>Date</span>
 					{/if}
 					<BPMOption value="date" {...rest}>Date</BPMOption>
-					<BPMOption value="app_name" {...rest}>Game</BPMOption>
+					{#if scope === 'app'}
+						<BPMOption value="user_name" {...rest}>User</BPMOption>
+					{:else}
+						<BPMOption value="app_name" {...rest}>Game</BPMOption>
+					{/if}
 					<BPMOption value="rating" {...rest}>Rating</BPMOption>
 					<BPMOption value="controller_support_rating" {...rest}
 						>Controller support rating</BPMOption
@@ -110,7 +126,11 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 				onchange={changeSubmitHandler}
 			>
 				<option value="date">Date</option>
-				<option value="app_name">Game</option>
+				{#if scope === 'app'}
+					<option value="user_name">User</option>
+				{:else}
+					<option value="app_name">Game</option>
+				{/if}
 				<option value="rating">Rating</option>
 				<option value="controller_support_rating">Controller support rating</option>
 				<option value="mixed_input_rating">Mixed input rating</option>
