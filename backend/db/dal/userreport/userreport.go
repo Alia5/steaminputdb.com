@@ -1,10 +1,14 @@
 package userreport
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
+	"math"
+	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/Alia5/steaminputdb.com/db/models"
 	"github.com/google/uuid"
@@ -58,6 +62,11 @@ type RatingMedians struct {
 	MixedInputMedian        *models.ControllerSupportRating
 	SIAPIMedian             *models.ControllerSupportRating
 }
+
+const (
+	newestReportWeight   = 2.0
+	recentReportHalfLife = 30 * 24 * time.Hour
+)
 
 type DAL interface {
 	Insert(ctx context.Context, report *models.UserReport) (*models.UserReport, error)
@@ -194,15 +203,66 @@ func (d *dal) CountApprovedByUser(ctx context.Context, steamID uint64) (int64, e
 }
 
 func (d *dal) RatingMedians(ctx context.Context, appID uint32, state models.UserReportState) (*RatingMedians, error) {
-	medians := &RatingMedians{}
-	err := d.db.WithContext(ctx).Model(&models.UserReport{}).
-		Select("CAST(ROUND(CAST(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY steam_input_db_rating_total) FILTER (WHERE steam_input_db_rating_total > 0) AS NUMERIC)) AS INTEGER) AS total_median, "+
-			"CAST(ROUND(CAST(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY controller_support_rating) FILTER (WHERE controller_support_rating > 0) AS NUMERIC)) AS INTEGER) AS controller_support_median, "+
-			"CAST(ROUND(CAST(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY mixed_input_rating) FILTER (WHERE mixed_input_rating > 0) AS NUMERIC)) AS INTEGER) AS mixed_input_median, "+
-			"CAST(ROUND(CAST(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY si_api_rating) FILTER (WHERE si_api_rating > 0) AS NUMERIC)) AS INTEGER) AS si_api_median").
+	reports := []models.UserReport{}
+	err := d.db.WithContext(ctx).
+		Select("created_at, steam_input_db_rating_total, controller_support_rating, mixed_input_rating, si_api_rating").
 		Where("app_id = ? AND state = ?", appID, state).
-		Scan(medians).Error
-	return medians, err
+		Find(&reports).Error
+	if err != nil {
+		return nil, err
+	}
+	now := time.Now()
+	return &RatingMedians{
+		TotalMedian: recencyWeightedMedian(reports, now, func(report models.UserReport) models.ControllerSupportRating {
+			return report.SteamInputDBRatingTotal
+		}),
+		ControllerSupportMedian: recencyWeightedMedian(reports, now, func(report models.UserReport) models.ControllerSupportRating {
+			return report.ControllerSupportRating
+		}),
+		MixedInputMedian: recencyWeightedMedian(reports, now, func(report models.UserReport) models.ControllerSupportRating {
+			return report.MixedInput.MixedInputRating
+		}),
+		SIAPIMedian: recencyWeightedMedian(reports, now, func(report models.UserReport) models.ControllerSupportRating {
+			return report.SIAPI.SIAPIRating
+		}),
+	}, nil
+}
+
+func recencyWeightedMedian(
+	reports []models.UserReport,
+	now time.Time,
+	ratingOf func(report models.UserReport) models.ControllerSupportRating,
+) *models.ControllerSupportRating {
+	type weightedRating struct {
+		rating models.ControllerSupportRating
+		weight float64
+	}
+	rated := []weightedRating{}
+	totalWeight := 0.0
+	for _, report := range reports {
+		rating := ratingOf(report)
+		if rating <= 0 {
+			continue
+		}
+		halfLives := now.Sub(report.CreatedAt).Hours() / recentReportHalfLife.Hours()
+		weight := 1 + (newestReportWeight-1)*math.Pow(0.5, halfLives)
+		rated = append(rated, weightedRating{
+			rating: rating,
+			weight: weight,
+		})
+		totalWeight += weight
+	}
+	slices.SortFunc(rated, func(a, b weightedRating) int {
+		return cmp.Compare(a.rating, b.rating)
+	})
+	cumulativeWeight := 0.0
+	for _, entry := range rated {
+		cumulativeWeight += entry.weight
+		if cumulativeWeight >= totalWeight/2 {
+			return &entry.rating
+		}
+	}
+	return nil
 }
 
 func (d *dal) SetState(ctx context.Context, id uuid.UUID, state models.UserReportState, modEvent *models.ModEvent) (*models.UserReport, error) {
