@@ -363,6 +363,10 @@ form {
 :global(.notes) {
 	max-width: calc(100svw - 8em);
 	overflow: auto;
+	overflow-clip-margin: 2em;
+}
+:global(.notes:has(textarea)) {
+	overflow: clip;
 }
 
 .button-row {
