@@ -11,6 +11,7 @@ import IconDiscord from '~icons/simple-icons/discord';
 	</div>
 	<div id="links">
 		<a href={resolve('faq')}>FAQ</a>
+		<a href="https://api.steaminputdb.com/docs" target="_blank" rel="external">API</a>
 
 		<a href="https://discord.gg/hs34MtcHJY" target="_blank" rel="external"
 			><IconDiscord style="font-size: 2.4em;" /></a
