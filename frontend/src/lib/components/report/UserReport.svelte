@@ -1105,6 +1105,7 @@ const deleteReport = async (id: string) => {
 			justify-self: left;
 			max-width: 100%;
 			& > :first-child {
+				color: var(--text-color-dark);
 				& :global(svg) {
 					width: 6em;
 					filter: drop-shadow(1px 2px 2px rgb(0 0 0 / 0.5));
