@@ -99,7 +99,7 @@ func TestGetUserReport(t *testing.T) {
 			var err error
 			api, dal, err = sidbtest.MockAPI(t)
 			require.NoError(t, err)
-			userreport.RegisterRoutes(api, dal, memcache.New(time.Hour, 100))
+			userreport.RegisterRoutes(api, dal, memcache.New(time.Hour, 100), memcache.New(time.Hour, 100))
 
 			if tc.setup != nil {
 				tc.setup(t)

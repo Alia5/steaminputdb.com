@@ -14,10 +14,10 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 )
 
-func RegisterRoutes(a huma.API, dal db.DAL, userInfoCache *memcache.Cache) {
+func RegisterRoutes(a huma.API, dal db.DAL, userInfoCache *memcache.Cache, appInfoCache *memcache.Cache) {
 	login.RegisterRoutes(a, dal)
 	user.RegisterRoutes(a, dal, userInfoCache)
-	appinfo.RegisterRoute(a, dal, appinfo.NewSteamClient())
+	appinfo.RegisterRoute(a, dal, appinfo.NewSteamClient(), appInfoCache)
 	filedetails.RegisterRoute(a)
 }
 

@@ -6,13 +6,13 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 )
 
-func RegisterRoutes(a huma.API, dal db.DAL, userInfoCache *memcache.Cache) {
+func RegisterRoutes(a huma.API, dal db.DAL, userInfoCache *memcache.Cache, appInfoCache *memcache.Cache) {
 	SubmitUserReport(a, dal)
 	ListPendingUserReports(a, dal)
 	GetUserReport(a, dal)
-	ApproveUserReport(a, dal, userInfoCache)
-	DenyUserReport(a, dal, userInfoCache)
-	DeleteUserReport(a, dal, userInfoCache)
+	ApproveUserReport(a, dal, userInfoCache, appInfoCache)
+	DenyUserReport(a, dal, userInfoCache, appInfoCache)
+	DeleteUserReport(a, dal, userInfoCache, appInfoCache)
 	ListUserReportsByUser(a, dal)
 	ListUserReportsByApp(a, dal)
 }

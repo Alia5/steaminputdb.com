@@ -2,6 +2,7 @@ package appinfo
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"time"
 
@@ -33,14 +34,20 @@ func NewSteamClient() client.Client {
 	return sc
 }
 
-func RegisterRoute(a huma.API, dal db.DAL, sc client.Client, opts ...bool) {
+func DeleteCachedAppInfo(cache *memcache.Cache, appID uint32) {
+	cacheKey := fmt.Sprint(appID)
+	cache.DeleteFunc(func(key string) bool {
+		return key == cacheKey
+	})
+}
+
+func RegisterRoute(a huma.API, dal db.DAL, sc client.Client, cache *memcache.Cache, opts ...bool) {
 	var useMemCache bool
 	if len(opts) > 0 {
 		useMemCache = opts[0]
 	} else {
 		useMemCache = true
 	}
-	cache := memcache.New(30*time.Minute, 1000)
 
 	registerGetAppInfo(a, dal, sc, useMemCache, cache)
 	registerPatchSteamInputDBInfos(a, dal, sc, useMemCache, cache)

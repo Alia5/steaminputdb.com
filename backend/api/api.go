@@ -16,13 +16,16 @@ import (
 const (
 	userInfoCacheValidity = 30 * time.Minute
 	userInfoCacheMaxItems = 1000
+	appInfoCacheValidity  = 30 * time.Minute
+	appInfoCacheMaxItems  = 1000
 )
 
 func RegisterAPI(a huma.API, dal db.DAL) {
 	userInfoCache := memcache.New(userInfoCacheValidity, userInfoCacheMaxItems)
+	appInfoCache := memcache.New(appInfoCacheValidity, appInfoCacheMaxItems)
 	ping.RegisterRoutes(a)
-	steam.RegisterRoutes(a, dal, userInfoCache)
+	steam.RegisterRoutes(a, dal, userInfoCache, appInfoCache)
 	search.RegisterRoutes(a, dal)
 	sixdownloads.RegisterRoutes(a, dal)
-	userreport.RegisterRoutes(a, dal, userInfoCache)
+	userreport.RegisterRoutes(a, dal, userInfoCache, appInfoCache)
 }

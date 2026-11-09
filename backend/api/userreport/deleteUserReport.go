@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/Alia5/steaminputdb.com/api/memcache"
+	"github.com/Alia5/steaminputdb.com/api/steam/appinfo"
 	"github.com/Alia5/steaminputdb.com/api/steam/auth"
 	"github.com/Alia5/steaminputdb.com/api/steam/user"
 	"github.com/Alia5/steaminputdb.com/db"
@@ -23,7 +24,7 @@ type DeleteUserReportResponse struct {
 	Body *UserReport
 }
 
-func DeleteUserReport(a huma.API, dal db.DAL, userInfoCache *memcache.Cache) {
+func DeleteUserReport(a huma.API, dal db.DAL, userInfoCache *memcache.Cache, appInfoCache *memcache.Cache) {
 	huma.Register(a, huma.Operation{
 		Method:  http.MethodDelete,
 		Path:    "/v1/userreport/{id}",
@@ -76,6 +77,7 @@ This endpoint requires admin/moderator privileges`,
 			return nil, err
 		}
 		user.DeleteCachedInfo(userInfoCache, report.UserSteamID)
+		appinfo.DeleteCachedAppInfo(appInfoCache, report.AppID)
 
 		return &DeleteUserReportResponse{
 			Body: dbToResponse(report),

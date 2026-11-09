@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Alia5/steaminputdb.com/api/memcache"
 	"github.com/Alia5/steaminputdb.com/api/steam/appinfo"
 	"github.com/Alia5/steaminputdb.com/config"
 	"github.com/Alia5/steaminputdb.com/db"
@@ -524,7 +525,7 @@ func TestPatchSteamInputDBInfos(t *testing.T) {
 				Name:  "Test App",
 			})
 			require.NoError(t, err)
-			appinfo.RegisterRoute(api, dal, steamClient)
+			appinfo.RegisterRoute(api, dal, steamClient, memcache.New(time.Hour, 100))
 
 			if tc.setup != nil {
 				tc.setup(t, api, dal)

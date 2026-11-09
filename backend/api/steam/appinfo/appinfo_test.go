@@ -6,7 +6,9 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/Alia5/steaminputdb.com/api/memcache"
 	"github.com/Alia5/steaminputdb.com/api/steam/appinfo"
 	"github.com/Alia5/steaminputdb.com/steamapi"
 	sidbtest "github.com/Alia5/steaminputdb.com/testing"
@@ -87,7 +89,7 @@ func TestSteamAppInfo(t *testing.T) {
 
 			api, dal, err := sidbtest.MockAPI(t)
 			require.NoError(t, err)
-			appinfo.RegisterRoute(api, dal, steamClient)
+			appinfo.RegisterRoute(api, dal, steamClient, memcache.New(time.Hour, 100))
 			resp := api.Get(tc.path)
 
 			assert.Equal(t, tc.expectedStatus, resp.Code, "body: %s", resp.Body.String())

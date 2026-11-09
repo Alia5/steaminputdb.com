@@ -317,7 +317,7 @@ func TestSubmitUserReport(t *testing.T) {
 				}
 			})
 			require.NoError(t, err)
-			userreport.RegisterRoutes(api, dal, memcache.New(time.Hour, 100))
+			userreport.RegisterRoutes(api, dal, memcache.New(time.Hour, 100), memcache.New(time.Hour, 100))
 
 			if tc.setup != nil {
 				tc.setup(t)

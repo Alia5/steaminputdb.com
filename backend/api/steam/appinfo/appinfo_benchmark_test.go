@@ -4,7 +4,9 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/Alia5/steaminputdb.com/api/memcache"
 	"github.com/Alia5/steaminputdb.com/api/steam/appinfo"
 	"github.com/Alia5/steaminputdb.com/steamapi"
 	sidbtest "github.com/Alia5/steaminputdb.com/testing"
@@ -46,7 +48,7 @@ func BenchmarkAppInfo(b *testing.B) {
 
 			api, dal, err := sidbtest.MockAPI(b)
 			require.NoError(b, err)
-			appinfo.RegisterRoute(api, dal, steamClient, tc.useMemCache)
+			appinfo.RegisterRoute(api, dal, steamClient, memcache.New(time.Hour, 100), tc.useMemCache)
 			//warmup
 			_ = api.Get("/v1/steam/appinfo/250900")
 			for b.Loop() {
@@ -54,7 +56,7 @@ func BenchmarkAppInfo(b *testing.B) {
 					b.StopTimer()
 					api, dal, err = sidbtest.MockAPI(b)
 					require.NoError(b, err)
-					appinfo.RegisterRoute(api, dal, steamClient, tc.useMemCache)
+					appinfo.RegisterRoute(api, dal, steamClient, memcache.New(time.Hour, 100), tc.useMemCache)
 					b.StartTimer()
 				}
 				resp := api.Get("/v1/steam/appinfo/250900")
