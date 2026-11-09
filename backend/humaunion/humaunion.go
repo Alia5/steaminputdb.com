@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"path"
 	"reflect"
 	"slices"
 	"strings"
@@ -118,28 +119,34 @@ func (t TypeUnion[T]) propSchemas(r huma.Registry) []*huma.Schema {
 			fieldType = fieldType.Elem()
 		}
 		if propSchema.Ref != "" {
-			propSchema = r.Schema(fieldType, false, "")
+			refSchema := r.SchemaFromRef(propSchema.Ref)
+			if refSchema.Title == "" {
+				refSchema.Title = path.Base(propSchema.Ref)
+			}
+			schemas = append(schemas, &huma.Schema{
+				Ref:   propSchema.Ref,
+				Title: field.Name,
+			})
+			continue
 		}
-		if propSchema != nil {
-			copy := *propSchema
-			copy.Nullable = false
-			constValue, ok := copy.Const.(string)
-			if ok && copy.Type == "string" && constValue != "" {
-				copy.Title = fmt.Sprintf("\"%s\"", constValue)
-			} else {
-				copy.Title = field.Name
-				if len(copy.Enum) > 0 {
-					values := make([]string, 0, len(copy.Enum))
-					for _, enumValue := range copy.Enum {
-						values = append(values, fmt.Sprintf("%v", enumValue))
-					}
-					if copy.Description == "" {
-						copy.Description = fmt.Sprintf("Allowed values: `%s`", strings.Join(values, "`, `"))
-					}
+		copy := *propSchema
+		copy.Nullable = false
+		constValue, ok := copy.Const.(string)
+		if ok && copy.Type == "string" && constValue != "" {
+			copy.Title = fmt.Sprintf("\"%s\"", constValue)
+		} else {
+			copy.Title = field.Name
+			if len(copy.Enum) > 0 {
+				values := make([]string, 0, len(copy.Enum))
+				for _, enumValue := range copy.Enum {
+					values = append(values, fmt.Sprintf("%v", enumValue))
+				}
+				if copy.Description == "" {
+					copy.Description = fmt.Sprintf("Allowed values: `%s`", strings.Join(values, "`, `"))
 				}
 			}
-			schemas = append(schemas, &copy)
 		}
+		schemas = append(schemas, &copy)
 
 	}
 	return schemas
