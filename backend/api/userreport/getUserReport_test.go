@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Alia5/steaminputdb.com/api/memcache"
 	"github.com/Alia5/steaminputdb.com/api/userreport"
 	"github.com/Alia5/steaminputdb.com/db"
 	"github.com/Alia5/steaminputdb.com/db/models"
@@ -98,7 +99,7 @@ func TestGetUserReport(t *testing.T) {
 			var err error
 			api, dal, err = sidbtest.MockAPI(t)
 			require.NoError(t, err)
-			userreport.RegisterRoutes(api, dal)
+			userreport.RegisterRoutes(api, dal, memcache.New(time.Hour, 100))
 
 			if tc.setup != nil {
 				tc.setup(t)

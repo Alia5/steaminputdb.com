@@ -6,7 +6,9 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/Alia5/steaminputdb.com/api/memcache"
 	"github.com/Alia5/steaminputdb.com/api/steam/auth"
+	"github.com/Alia5/steaminputdb.com/api/steam/user"
 	"github.com/Alia5/steaminputdb.com/db"
 	"github.com/Alia5/steaminputdb.com/db/models"
 	"github.com/danielgtaylor/huma/v2"
@@ -22,7 +24,7 @@ type ApproveUserReportResponse struct {
 	Body *UserReport
 }
 
-func ApproveUserReport(a huma.API, dal db.DAL) {
+func ApproveUserReport(a huma.API, dal db.DAL, userInfoCache *memcache.Cache) {
 	huma.Register(a, huma.Operation{
 		Method:  http.MethodPatch,
 		Path:    "/v1/userreport/{id}/approve",
@@ -67,6 +69,7 @@ This endpoint requires admin/moderator privileges`,
 			}
 			return nil, err
 		}
+		user.DeleteCachedInfo(userInfoCache, report.UserSteamID)
 
 		return &ApproveUserReportResponse{
 			Body: dbToResponse(report),

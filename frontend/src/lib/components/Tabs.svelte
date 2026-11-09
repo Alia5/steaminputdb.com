@@ -119,6 +119,7 @@ button {
 	font-weight: bold;
 	padding: 0.5em 1em;
 	width: 100%;
+	overflow-wrap: anywhere;
 }
 
 .tabs {
@@ -126,7 +127,7 @@ button {
 	isolation: isolate;
 	display: grid;
 	grid-auto-flow: column;
-	grid-auto-columns: 1fr;
+	grid-auto-columns: minmax(0, 1fr);
 	gap: 1em;
 	&::after {
 		content: '';

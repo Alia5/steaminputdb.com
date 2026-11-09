@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Alia5/steaminputdb.com/api/memcache"
 	"github.com/Alia5/steaminputdb.com/api/userreport"
 	"github.com/Alia5/steaminputdb.com/config"
 	"github.com/Alia5/steaminputdb.com/db"
@@ -316,7 +317,7 @@ func TestSubmitUserReport(t *testing.T) {
 				}
 			})
 			require.NoError(t, err)
-			userreport.RegisterRoutes(api, dal)
+			userreport.RegisterRoutes(api, dal, memcache.New(time.Hour, 100))
 
 			if tc.setup != nil {
 				tc.setup(t)

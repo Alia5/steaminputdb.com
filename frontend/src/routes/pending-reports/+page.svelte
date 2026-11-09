@@ -230,7 +230,7 @@ onMount(() => {
 							<UserReport
 								displayApprove={true}
 								displayUser={true}
-								playerInfoMap={playerInfoMap}
+								bind:playerInfoMap={playerInfoMap}
 								displayGame
 								bind:infoAppIdMap={infoAppIdMap}
 								userReport={item}

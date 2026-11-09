@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Alia5/steaminputdb.com/api/memcache"
 	"github.com/Alia5/steaminputdb.com/api/steam/user"
 	"github.com/Alia5/steaminputdb.com/config"
 	"github.com/Alia5/steaminputdb.com/db"
@@ -258,7 +259,7 @@ func TestSteamUserInfo(t *testing.T) {
 				steamapi.DefaultClient = steamapi.NewClientWithBaseURL("test-key", steamAPIURL)
 			}
 
-			user.RegisterRoutes(api, dal)
+			user.RegisterRoutes(api, dal, memcache.New(time.Hour, 100))
 
 			var token string
 			if tc.setupToken != nil {

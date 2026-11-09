@@ -87,6 +87,15 @@ func (c *Cache) Store(key string, value any) {
 	go c.cleanup()
 }
 
+func (c *Cache) DeleteFunc(shouldDelete func(key string) bool) {
+	c.m.Range(func(key, _ any) bool {
+		if shouldDelete(key.(string)) {
+			c.m.Delete(key)
+		}
+		return true
+	})
+}
+
 type item struct {
 	Key   string
 	Value any

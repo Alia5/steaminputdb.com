@@ -244,7 +244,7 @@ afterNavigate(() => {
 			<AppReportSearch
 				data={data}
 				bind:showBackToTop={showBackToTop}
-				playerInfoMap={playerInfoMap}
+				bind:playerInfoMap={playerInfoMap}
 				bind:results={reportResults}
 			/>
 		{/snippet}

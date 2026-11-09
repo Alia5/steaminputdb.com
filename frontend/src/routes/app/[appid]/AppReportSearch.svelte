@@ -22,7 +22,7 @@ let {
 	loading = $bindable(false),
 	// eslint-disable-next-line no-useless-assignment
 	showBackToTop = $bindable(false),
-	playerInfoMap,
+	playerInfoMap = $bindable(),
 	results = $bindable()
 }: {
 	data: PageProps['data'];
@@ -217,7 +217,7 @@ const showMoreOptions = $derived.by(() => {
 					>
 						<UserReport
 							displayUser={true}
-							playerInfoMap={playerInfoMap}
+							bind:playerInfoMap={playerInfoMap}
 							infoAppIdMap={infoAppIdMap}
 							userReport={item}
 							displayState={showMoreOptions ||

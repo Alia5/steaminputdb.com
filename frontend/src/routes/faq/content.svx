@@ -318,6 +318,11 @@ There is nothing SteamInputDB can do about this
         & :global(button::before) {
             display: none;
         }
+        @media (orientation: portrait) {
+            & h3 {
+                font-size: 0.75em;
+            }
+        }
     }
     & :global(.tabs::after) {
         border-radius: 0;

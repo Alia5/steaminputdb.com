@@ -76,7 +76,7 @@ let {
 	displayGame = false,
 	displayUser = false,
 	infoAppIdMap = $bindable({}),
-	playerInfoMap = {},
+	playerInfoMap = $bindable({}),
 	displayDeleteButton = false,
 	showDetailsInitial = false,
 	forceDetails = false,
@@ -956,7 +956,7 @@ const deleteReport = async (id: string) => {
 		bind:reportId={approvalId}
 		userReport={userReport}
 		bind:infoAppIdMap={infoAppIdMap}
-		playerInfoMap={playerInfoMap}
+		bind:playerInfoMap={playerInfoMap}
 	/>
 {/if}
 

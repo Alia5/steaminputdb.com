@@ -672,6 +672,7 @@ const controllerListOrder = (type?: string) => {
 }
 
 .notes-container {
+	max-width: calc(100svw - 4em);
 	& > :first-child {
 		& > h3 {
 			position: relative;

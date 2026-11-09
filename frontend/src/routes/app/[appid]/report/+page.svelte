@@ -341,6 +341,9 @@ form {
 	}
 }
 
+:global(label > span) {
+	flex: 1 0;
+}
 :global(button),
 :global(.button) {
 	display: flex;
@@ -355,6 +358,11 @@ form {
 	&:disabled {
 		opacity: 0.66;
 	}
+}
+
+:global(.notes) {
+	max-width: calc(100svw - 8em);
+	overflow: auto;
 }
 
 .button-row {

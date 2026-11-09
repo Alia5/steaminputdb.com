@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Alia5/steaminputdb.com/api/memcache"
 	"github.com/Alia5/steaminputdb.com/api/steam/user"
 	"github.com/Alia5/steaminputdb.com/config"
 	"github.com/Alia5/steaminputdb.com/db"
@@ -210,7 +211,7 @@ func TestDeleteUser(t *testing.T) {
 			var err error
 			api, dal, err = sidbtest.MockAPI(t)
 			require.NoError(t, err)
-			user.RegisterRoutes(api, dal)
+			user.RegisterRoutes(api, dal, memcache.New(time.Hour, 100))
 
 			if tc.setup != nil {
 				tc.setup(t)

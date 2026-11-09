@@ -61,14 +61,24 @@ type UserInfoRequest struct {
 	ReportCount           bool   `query:"include_report_count,omitempty" default:"false"`
 }
 
-func registerInfo(a huma.API, dal db.DAL, opts ...bool) {
+func DeleteCachedInfo(cache *memcache.Cache, steamID *uint64) {
+	if steamID == nil {
+		return
+	}
+	userID := strconv.FormatUint(*steamID, 10)
+	cache.DeleteFunc(func(key string) bool {
+		var cachedReq UserInfoRequest
+		return json.Unmarshal([]byte(key), &cachedReq) == nil && cachedReq.UserID == userID
+	})
+}
+
+func registerInfo(a huma.API, dal db.DAL, cache *memcache.Cache, opts ...bool) {
 	var useMemCache bool
 	if len(opts) > 0 {
 		useMemCache = opts[0]
 	} else {
 		useMemCache = true
 	}
-	cache := memcache.New(30*time.Minute, 1000)
 	huma.Register(
 		a,
 		huma.Operation{

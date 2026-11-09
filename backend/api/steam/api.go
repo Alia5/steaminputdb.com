@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/Alia5/steaminputdb.com/api/memcache"
 	"github.com/Alia5/steaminputdb.com/api/steam/appinfo"
 	"github.com/Alia5/steaminputdb.com/api/steam/filedetails"
 	"github.com/Alia5/steaminputdb.com/api/steam/login"
@@ -13,9 +14,9 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 )
 
-func RegisterRoutes(a huma.API, dal db.DAL) {
+func RegisterRoutes(a huma.API, dal db.DAL, userInfoCache *memcache.Cache) {
 	login.RegisterRoutes(a, dal)
-	user.RegisterRoutes(a, dal)
+	user.RegisterRoutes(a, dal, userInfoCache)
 	appinfo.RegisterRoute(a, dal, appinfo.NewSteamClient())
 	filedetails.RegisterRoute(a)
 }

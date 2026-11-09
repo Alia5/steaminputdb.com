@@ -37,7 +37,7 @@ let {
 	reportId = $bindable(),
 	userReport,
 	infoAppIdMap = $bindable({}),
-	playerInfoMap = {}
+	playerInfoMap = $bindable({})
 }: {
 	reportId: string | undefined;
 	userReport: components['schemas']['UserReport'];
@@ -489,6 +489,7 @@ let updateInfoBlocker = $derived(
 								if (updatesInfo) {
 									delete infoAppIdMap[userReport.app_id!];
 								}
+								delete playerInfoMap[userReport.steam_user_id!];
 								await refreshAll();
 							};
 						}}
