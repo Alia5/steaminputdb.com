@@ -217,14 +217,16 @@ afterNavigate(() => {
 			{/if}
 		{/if}
 		<div class="edit-info-buttons">
-			<a
-				class="button edit-info-button"
-				href={resolve('/app/[appid]/report', {
-					appid: page.params.appid!
-				})}
-			>
-				<IcoReport style="width: 1.2em; height: 1.2em; " />Submit Report
-			</a>
+			{#if data.userInfo}
+				<a
+					class="button edit-info-button"
+					href={resolve('/app/[appid]/report', {
+						appid: page.params.appid!
+					})}
+				>
+					<IcoReport style="width: 1.2em; height: 1.2em; " />Submit Report
+				</a>
+			{/if}
 			{#if isAllowedEditInfo}
 				{#if !editControllerSupport}
 					<button
