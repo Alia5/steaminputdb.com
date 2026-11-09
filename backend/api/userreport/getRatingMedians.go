@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/Alia5/steaminputdb.com/api/apikey"
+	"github.com/Alia5/steaminputdb.com/api/private"
 	"github.com/Alia5/steaminputdb.com/db"
 	"github.com/Alia5/steaminputdb.com/db/models"
 	"github.com/danielgtaylor/huma/v2"
@@ -36,7 +36,7 @@ func GetRatingMedians(a huma.API, dal db.DAL) {
 		Description: "Median of each rating category over an app's user reports in the given state, unrated values excluded",
 		Hidden:      os.Getenv("DEV") != "1",
 		Middlewares: huma.Middlewares{
-			apikey.Middleware(a, dal),
+			private.Middleware(a),
 		},
 	}, func(ctx context.Context, req *GetRatingMediansRequest) (*GetRatingMediansResponse, error) {
 		medians, err := dal.UserReport().RatingMedians(ctx, req.AppID, req.State)

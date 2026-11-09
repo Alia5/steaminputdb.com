@@ -992,7 +992,7 @@ let previewAppInfo = $derived({
 			<h3>Ratings</h3>
 			<p>
 				Ideally, you'd leave the automatically placed rating suggestions
-				<br />as those are the weighted average of all user reports combined
+				<br />as those are the weighted median of all user reports combined
 			</p>
 			<p>Change only if needed or deviating too far from documented tiers</p>
 			<p>You can click on the currently selected rating to revert to suggested values</p>

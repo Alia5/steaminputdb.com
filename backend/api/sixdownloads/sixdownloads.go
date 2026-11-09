@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"net/netip"
 	"os"
 
+	"github.com/Alia5/steaminputdb.com/api/private"
 	"github.com/Alia5/steaminputdb.com/db"
 	"github.com/danielgtaylor/huma/v2"
 	"gorm.io/gorm"
@@ -28,7 +28,7 @@ func RegisterRoutes(a huma.API, dal db.DAL) {
 			Path:   "/v1/private/sixdownloads",
 			Hidden: os.Getenv("DEV") != "1",
 			Middlewares: huma.Middlewares{
-				privateMiddleware(a),
+				private.Middleware(a),
 			},
 		},
 		func(ctx context.Context, _ *struct{}) (*SixDownloadsResponse, error) {
@@ -54,7 +54,7 @@ func RegisterRoutes(a huma.API, dal db.DAL) {
 			Path:   "/v1/private/sixdownloads/{assetName}",
 			Hidden: os.Getenv("DEV") != "1",
 			Middlewares: huma.Middlewares{
-				privateMiddleware(a),
+				private.Middleware(a),
 			},
 		},
 		func(ctx context.Context, req *SixDownloadRequest) (*SixDownloadsResponse, error) {
@@ -81,7 +81,7 @@ func RegisterRoutes(a huma.API, dal db.DAL) {
 			Path:   "/v1/private/sixdownloads/{assetName}",
 			Hidden: os.Getenv("DEV") != "1",
 			Middlewares: huma.Middlewares{
-				privateMiddleware(a),
+				private.Middleware(a),
 			},
 		},
 		func(ctx context.Context, req *SixDownloadRequest) (*struct{}, error) {
@@ -89,16 +89,4 @@ func RegisterRoutes(a huma.API, dal db.DAL) {
 			return nil, err
 		},
 	)
-}
-
-func privateMiddleware(a huma.API) func(c huma.Context, next func(huma.Context)) {
-	return func(ctx huma.Context, next func(huma.Context)) {
-		remote, err := netip.ParseAddrPort(ctx.RemoteAddr())
-		proxied := ctx.Header("X-Forwarded-For") != "" || ctx.Header("X-Real-IP") != ""
-		if err == nil && remote.Addr().Unmap().IsLoopback() && !proxied {
-			next(ctx)
-			return
-		}
-		huma.WriteErr(a, ctx, http.StatusUnauthorized, "nope.") // nolint
-	}
 }
