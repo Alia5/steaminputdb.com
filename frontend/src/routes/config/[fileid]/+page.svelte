@@ -1,12 +1,12 @@
 <script lang="ts">
-import { browser } from '$app/env';
-import { page } from '$app/state';
 import type { ResponseData, ResponseVariantByKey } from '#lib/api/client.js';
 import type { components } from '#lib/api/openapi';
 import LayoutPreview from '#lib/components/layout_preview/LayoutPreview.svelte';
 import MarkdownSSR from '#lib/components/markdown/markdownSSR.svelte';
 import { configurationFeatureList } from '#lib/snippets/configurationfeaturelist.svelte';
 import { assetUrlBase, storePageBackgroundBase } from '#lib/steamapi/const.js';
+import { browser } from '$app/env';
+import { page } from '$app/state';
 import ConfigInfoHeader from './configInfoHeader.svelte';
 
 const fileInfo: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/filedetails'>, 'file_id'> = $derived(
@@ -162,7 +162,7 @@ main {
 
 	&::before {
 		content: '';
-		position: absolute;
+		position: fixed;
 		left: 0;
 		right: 0;
 		top: 0;
