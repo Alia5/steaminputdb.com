@@ -211,7 +211,7 @@ $effect(() => {
 			<UserReportSearch
 				data={data}
 				bind:showBackToTop={showBackToTop}
-				infoAppIdMap={infoAppIdMap}
+				bind:infoAppIdMap={infoAppIdMap}
 				bind:results={reportResults}
 			/>
 		{/snippet}

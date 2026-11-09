@@ -15,6 +15,7 @@ func reqToDbReport(steamId uint64, req *SubmitUserReportRequest) *models.UserRep
 
 		SteamInputDBRatingTotal: req.Body.Rating.SteamInputDBRatingTotal,
 		ControllerSupportRating: req.Body.Rating.ControllerSupportRating,
+		GeneralNotes:            req.Body.GeneralNotes,
 	}
 
 	report.General = models.UserReportGeneral{
@@ -57,6 +58,7 @@ func reqToDbReport(steamId uint64, req *SubmitUserReportRequest) *models.UserRep
 		}
 	}
 	if req.Body.HWFeatures != nil {
+		report.HWFeatureNotes = req.Body.HWFeatures.Notes
 		for _, f := range req.Body.HWFeatures.Features {
 			report.HWFeatures = append(report.HWFeatures, models.UserReportHWFeature{
 				HWFeature:               f.Feature,
@@ -129,7 +131,9 @@ func dbToResponse(report *models.UserReport) *UserReport {
 			Notes:        report.MixedInput.MixedInputNotes,
 			Rating:       report.MixedInput.MixedInputRating,
 		},
-		HWFeatures: &UserReportHWFeatures{},
+		HWFeatures: &UserReportHWFeatures{
+			Notes: report.HWFeatureNotes,
+		},
 		SteamInputAPISupport: &UserReportSIAPISupport{
 			Type:              report.SIAPI.SIAPIType,
 			CameraSupportType: report.SIAPI.SIAPICameraSupportType,
@@ -138,6 +142,7 @@ func dbToResponse(report *models.UserReport) *UserReport {
 			Rating:            report.SIAPI.SIAPIRating,
 			Notes:             report.SIAPI.SIAPINotes,
 		},
+		GeneralNotes: report.GeneralNotes,
 	}
 	if report.UserSteamID != nil {
 		res.SteamUserId = new(strconv.FormatUint(*report.UserSteamID, 10))

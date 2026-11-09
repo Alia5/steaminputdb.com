@@ -10,6 +10,7 @@ let {
 	slide_touch = $bindable(true),
 	native = true,
 	canClose = true,
+	onClose = $bindable(() => {}),
 	children,
 	...props
 }: {
@@ -18,6 +19,7 @@ let {
 	slide_touch?: boolean;
 	native?: boolean;
 	canClose?: boolean;
+	onClose?: () => void;
 	children?: Snippet;
 	'--background'?: string;
 	'--backdrop-filter'?: string;
@@ -39,6 +41,11 @@ export function close() {
 export function toggle() {
 	open = !open;
 }
+$effect(() => {
+	if (!open) {
+		onClose();
+	}
+});
 
 $effect(() => {
 	if (!native) {

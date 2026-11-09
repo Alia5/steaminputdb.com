@@ -22,7 +22,7 @@ let {
 	loading = $bindable(false),
 	// eslint-disable-next-line no-useless-assignment
 	showBackToTop = $bindable(false),
-	infoAppIdMap,
+	infoAppIdMap = $bindable(),
 	results = $bindable()
 }: {
 	data: PageProps['data'];
@@ -215,10 +215,11 @@ const showMoreOptions = $derived.by(() => {
 						transition:slide={{ duration: 196 }}
 					>
 						<UserReport
-							infoAppIdMap={infoAppIdMap}
+							bind:infoAppIdMap={infoAppIdMap}
 							userReport={item}
 							displayState={showMoreOptions}
 							displayGame
+							displayApprove={showMoreOptions}
 							displayDeleteButton={showMoreOptions}
 						/>
 					</div>

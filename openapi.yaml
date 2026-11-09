@@ -4336,6 +4336,65 @@ paths:
         - userreport
         - games
         - controller support
+  /v1/userreport/pending:
+    get:
+      description: |-
+        List pending user reports of all games and users
+
+        This endpoint requires admin/moderator privileges
+      parameters:
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 20
+            format: int32
+            maximum: 50
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: page
+          schema:
+            default: 1
+            format: int32
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserReportList"
+          description: OK
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      summary: List pending user reports
+      tags:
+        - userreport
+        - controller support
   /v1/userreport/user/{steam_id}:
     get:
       description: |

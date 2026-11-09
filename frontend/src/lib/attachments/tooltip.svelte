@@ -176,7 +176,7 @@ export const tooltip = ({
 						? triggerElement
 						: options.mountPoint === 'parent'
 							? (triggerElement.parentElement ?? document.body)
-							: document.body,
+							: (triggerElement.closest('dialog[open]') ?? document.body),
 				intro: true,
 				props: {
 					children: snippet,

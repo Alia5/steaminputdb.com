@@ -346,7 +346,7 @@ canContinue = true;
 		>
 		<div class="row muted">
 			<span>Markdown is supported!</span>
-			<a href="https://www.markdownguide.org/cheat-sheet/" target="_blank" rel="noopener noreferrer"
+			<a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer"
 				>Markdown Cheat Sheet</a
 			>
 		</div>

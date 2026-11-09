@@ -50,6 +50,11 @@ const findEyes = () => {
 
 let form = $state<HTMLFormElement>()!;
 let searchError = $derived(data.searchError);
+let infoAppIdMap = $derived<Record<number, components['schemas']['AppItem']>>(
+	data.appInfo?.app_id
+		? { [data.appInfo.app_id]: data.appInfo as components['schemas']['AppItem'] }
+		: {}
+);
 let formValues = $state(
 	Array.from(page.url.searchParams).reduce((acc, [key, value]) => {
 		return Object.assign(acc, { [key]: value });
@@ -213,9 +218,11 @@ const showMoreOptions = $derived.by(() => {
 						<UserReport
 							displayUser={true}
 							playerInfoMap={playerInfoMap}
+							infoAppIdMap={infoAppIdMap}
 							userReport={item}
 							displayState={showMoreOptions ||
 								(!!item.steam_user_id && item.steam_user_id === data.userInfo?.steamid)}
+							displayApprove={showMoreOptions}
 							displayDeleteButton={showMoreOptions}
 						/>
 					</div>

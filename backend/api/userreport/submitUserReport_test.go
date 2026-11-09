@@ -56,6 +56,7 @@ var reqBody = `{
 			"rating": 4
 		},
 		"hw_features": {
+			"notes": "hw notes",
 			"features": [
 				{
 					"feature": 2,
@@ -89,7 +90,8 @@ var reqBody = `{
 				"url": "https://example.com/a",
 				"name": "Mod A"
 			}
-		]
+		],
+		"general_notes": "general notes"
 	}`
 
 func TestSubmitUserReport(t *testing.T) {
@@ -225,6 +227,7 @@ func TestSubmitUserReport(t *testing.T) {
 					"rating": 4
 				},
 				"hw_features": {
+					"notes": "hw notes",
 					"features": [
 						{
 							"feature": 2,
@@ -258,7 +261,8 @@ func TestSubmitUserReport(t *testing.T) {
 						"url": "https://example.com/a",
 						"name": "Mod A"
 					}
-				]
+				],
+				"general_notes": "general notes"
 			}`,
 		},
 		{

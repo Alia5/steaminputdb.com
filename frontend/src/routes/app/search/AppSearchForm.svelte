@@ -132,7 +132,7 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 {#snippet controllerSupportHelp()}
 	<div style="max-width: 80svw; filter: drop-shadow(0 0 0.3rem rgba(0, 0, 0, 0.5));">
 		<p>This information is community sourced and may be outdated or incomplete</p>
-		<p>A feature where any logged in User will be able to to propose changes will follow soon™</p>
+		<p>Check the reports tab for the latest user reports</p>
 	</div>
 {/snippet}
 

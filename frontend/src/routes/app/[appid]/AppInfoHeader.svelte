@@ -5,15 +5,18 @@ const CONTROLLER_SUPPORT_LEVEL_PARTIAL = 1;
 
 <script lang="ts">
 import type { ResponseData, ResponseVariantByKey } from '#lib/api/client.js';
-import { ControllerSupportRating } from '#lib/api/steaminputdbEnums.js';
+import { ControllerSupportRating, type ControllerSupportRatingValue } from '#lib/api/steaminputdbEnums.js';
 import { tooltip } from '#lib/attachments/tooltip.svelte';
 import { assetUrlBase, communityUrlBase, steamStoreUrlBase } from '#lib/steamapi/const.js';
+import { resolve } from '$app/paths';
 import Icon from '@iconify/svelte';
 import { cubicOut } from 'svelte/easing';
 import { fade } from 'svelte/transition';
 import IcoDesktop from '~icons/mdi/monitor';
 
+import IcoMixedInput from '#lib/assets/mixedinput.svg?component';
 import RatingBronze from '#lib/assets/ratings/RatingBronze.svg?component';
+import RatingCoal from '#lib/assets/ratings/RatingCoal.svg?component';
 import RatingGold from '#lib/assets/ratings/RatingGold.svg?component';
 import RatingNoSupport from '#lib/assets/ratings/RatingNoSupport.svg?component';
 import RatingPlatinum from '#lib/assets/ratings/RatingPlatinum.svg?component';
@@ -204,22 +207,88 @@ let {
 
 		{#if showRating}
 			<div class="rating-container card glass">
+				{#snippet ratingText(rating: ControllerSupportRatingValue)}
+					{#if rating === ControllerSupportRating.Platinum}
+						<div>
+							<span style="color: #afd5e0;">Platinum</span>
+						</div>
+					{:else if rating === ControllerSupportRating.Gold}
+						<div>
+							<span style="color: #d4a74f;">Gold</span>
+						</div>
+					{:else if rating === ControllerSupportRating.Silver}
+						<div>
+							<span style="color: silver;">Silver</span>
+						</div>
+					{:else if rating === ControllerSupportRating.Bronze}
+						<div>
+							<span style="color: #b1865b;">Bronze</span>
+						</div>
+					{:else if rating === ControllerSupportRating.Stone}
+						<div>
+							<span>Coal</span>
+						</div>
+					{:else if rating === ControllerSupportRating.Wood}
+						<div>
+							<span>No support</span>
+						</div>
+					{:else}
+						<div>
+							<span>Not yet rated</span>
+						</div>
+					{/if}
+				{/snippet}
 				{#snippet controllerSupportRatingHelp()}
-					<div
-						style="display: grid; place-items: center; max-width: 80svw; filter: drop-shadow(0 0 0.3rem rgba(0, 0, 0, 0.5));"
-					>
-						<p
-							style="text-align: center; font-size: 1.2em; font-weight: bold; margin-bottom: 0.5em;"
+					<div>
+						<strong style="padding-bottom: 0.5em">Rating info</strong>
+						<ul>
+							<li>
+								<span style="display: inline-flex; gap: 1ch">
+									General controller support:
+									<div
+										style="filter: drop-shadow(1px 2px 0px rgb(0 0 0 / 0.67)); font-weight: bold;"
+									>
+										{@render ratingText(
+											appInfo?.steaminputdb_info?.controller_support_rating || 0
+										)}
+									</div>
+								</span>
+							</li>
+							{#if appInfo?.steaminputdb_info?.mixed_input && Object.values(appInfo?.steaminputdb_info?.mixed_input).filter((v) => v !== undefined).length}
+								<li>
+									<span style="display: inline-flex; gap: 1ch">
+										Mixed Input:
+										<div
+											style="filter: drop-shadow(1px 2px 0px rgb(0 0 0 / 0.67)); font-weight: bold;"
+										>
+											{@render ratingText(
+												appInfo?.steaminputdb_info?.mixed_input?.rating || 0
+											)}
+										</div>
+									</span>
+								</li>
+							{/if}
+							{#if appInfo?.steaminputdb_info?.steaminputapi_support && Object.values(appInfo?.steaminputdb_info?.steaminputapi_support).filter((v) => v !== undefined).length}
+								<li>
+									<span style="display: inline-flex; gap: 1ch">
+										Steam Input API:
+										<div
+											style="filter: drop-shadow(1px 2px 0px rgb(0 0 0 / 0.67)); font-weight: bold;"
+										>
+											{@render ratingText(
+												appInfo?.steaminputdb_info?.steaminputapi_support?.rating || 0
+											)}
+										</div>
+									</span>
+								</li>
+							{/if}
+							<li>Total Rating is a weighted average</li>
+						</ul>
+						<span style="margin-top: 0.5em;"
+							>Learn more how <a href={resolve('/faq#ratings')} rel="noopener" target="_blank"
+								>rating tiers</a
+							> work</span
 						>
-							Controller support rating
-						</p>
-						<p style="text-align: center;">
-							The controller support rating system is a work and progress and to be determined
-						</p>
-						<p style="text-align: center;">
-							Ratings will be based on a set of criteria including native controller support,
-							SteamInputAPI, glyphs, and mixed input support.
-						</p>
 					</div>
 				{/snippet}
 				<div
@@ -235,44 +304,128 @@ let {
 				>
 					<IconHelp style="width: 1.6em; height: 1.6em; color: var(--text-muted);" />
 				</div>
-				{#if !appInfo?.store_url_path}
-					<RatingUnknown />
-					<div>
-						<span>Not yet rated</span>
-					</div>
-				{:else}
-					{#if appInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Platinum}
-						<RatingPlatinum />
+				<div>
+					{#if !appInfo?.store_url_path}
 						<div>
-							<span style="color: #afd5e0;">Platinum</span>
-						</div>
-					{:else if appInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Gold}
-						<RatingGold />
-						<div>
-							<span style="color: #d4a74f;">Gold</span>
-						</div>
-					{:else if appInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Silver}
-						<RatingSilver />
-						<div>
-							<span style="color: silver;">Silver</span>
-						</div>
-					{:else if appInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Bronze}
-						<RatingBronze />
-						<div>
-							<span style="color: #b1865b;">Bronze</span>
-						</div>
-					{:else if appInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Wood}
-						<RatingNoSupport style="color: firebrick;" />
-						<div>
-							<span>No controller support</span>
-						</div>
-					{:else}
-						<RatingUnknown />
-						<div>
+							<RatingUnknown />
 							<span>Not yet rated</span>
 						</div>
+					{:else}
+						{#if appInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Platinum}
+							<div>
+								<RatingPlatinum />
+								<span style="color: #afd5e0;">Platinum</span>
+							</div>
+						{:else if appInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Gold}
+							<div>
+								<RatingGold />
+								<span style="color: #d4a74f;">Gold</span>
+							</div>
+						{:else if appInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Silver}
+							<div>
+								<RatingSilver />
+								<span style="color: silver;">Silver</span>
+							</div>
+						{:else if appInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Bronze}
+							<div>
+								<RatingBronze />
+								<span style="color: #b1865b;">Bronze</span>
+							</div>
+						{:else if appInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Wood}
+							<div>
+								<RatingNoSupport style="color: firebrick;" />
+								<span>No controller support</span>
+							</div>
+						{:else}
+							<div>
+								<RatingUnknown />
+								<span>Not yet rated</span>
+							</div>
+						{/if}
+						<div>
+							{#if appInfo?.steaminputdb_info?.controller_support_rating}
+								<div>
+									{#if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Platinum}
+										<RatingPlatinum />
+										<IcoFullController
+											style="width: 1.4em; height: 1.4em; color: #afd5e0;"
+										/>
+									{:else if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Gold}
+										<RatingGold />
+										<IcoFullController
+											style="width: 1.4em; height: 1.4em; color: #d4a74f;"
+										/>
+									{:else if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Silver}
+										<RatingSilver />
+										<IcoFullController
+											style="width: 1.4em; height: 1.4em; color: silver;"
+										/>
+									{:else if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Bronze}
+										<RatingBronze />
+										<IcoFullController
+											style="width: 1.4em; height: 1.4em; color: #b1865b;"
+										/>
+									{:else if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Stone}
+										<RatingCoal />
+										<IcoFullController style="width: 1.4em; height: 1.4em;" />
+									{:else if appInfo?.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Wood}
+										<RatingNoSupport style="color: firebrick;" />
+										<IcoFullController style="width: 1.4em; height: 1.4em;" />
+									{:else}
+										<RatingUnknown />
+										<IcoFullController style="width: 1.4em; height: 1.4em;" />
+									{/if}
+								</div>
+							{/if}
+							{#if appInfo?.steaminputdb_info?.mixed_input?.rating}
+								<div>
+									{#if appInfo?.steaminputdb_info?.mixed_input?.rating === ControllerSupportRating.Platinum}
+										<RatingPlatinum />
+										<IcoMixedInput style="width: 1.4em; height: 1.4em; color: #afd5e0;" />
+									{:else if appInfo?.steaminputdb_info?.mixed_input?.rating === ControllerSupportRating.Gold}
+										<RatingGold />
+										<IcoMixedInput style="width: 1.4em; height: 1.4em; color: #d4a74f;" />
+									{:else if appInfo?.steaminputdb_info?.mixed_input?.rating === ControllerSupportRating.Silver}
+										<RatingSilver />
+										<IcoMixedInput style="width: 1.4em; height: 1.4em; color: silver;" />
+									{:else if appInfo?.steaminputdb_info?.mixed_input?.rating === ControllerSupportRating.Bronze}
+										<RatingBronze />
+										<IcoMixedInput style="width: 1.4em; height: 1.4em; color: #b1865b;" />
+									{:else if appInfo?.steaminputdb_info?.mixed_input?.rating === ControllerSupportRating.Stone}
+										<RatingCoal />
+										<IcoMixedInput style="width: 1.4em; height: 1.4em;" />
+									{:else if appInfo?.steaminputdb_info?.mixed_input?.rating === ControllerSupportRating.Wood}
+										<RatingNoSupport style="color: firebrick;" />
+										<IcoMixedInput style="width: 1.4em; height: 1.4em;" />
+									{/if}
+								</div>
+							{/if}
+							{#if appInfo?.steaminputdb_info?.steaminputapi_support?.rating}
+								<div>
+									{#if appInfo?.steaminputdb_info?.steaminputapi_support?.rating === ControllerSupportRating.Platinum}
+										<RatingPlatinum />
+										<IcoSIAPI style="width: 1.4em; height: 1.4em; color: #afd5e0;" />
+									{:else if appInfo?.steaminputdb_info?.steaminputapi_support?.rating === ControllerSupportRating.Gold}
+										<RatingGold />
+										<IcoSIAPI style="width: 1.4em; height: 1.4em; color: #d4a74f;" />
+									{:else if appInfo?.steaminputdb_info?.steaminputapi_support?.rating === ControllerSupportRating.Silver}
+										<RatingSilver />
+										<IcoSIAPI style="width: 1.4em; height: 1.4em; color: silver;" />
+									{:else if appInfo?.steaminputdb_info?.steaminputapi_support?.rating === ControllerSupportRating.Bronze}
+										<RatingBronze />
+										<IcoSIAPI style="width: 1.4em; height: 1.4em; color: #b1865b;" />
+									{:else if appInfo?.steaminputdb_info?.steaminputapi_support?.rating === ControllerSupportRating.Stone}
+										<RatingCoal />
+										<IcoSIAPI style="width: 1.4em; height: 1.4em;" />
+									{:else if appInfo?.steaminputdb_info?.steaminputapi_support?.rating === ControllerSupportRating.Wood}
+										<RatingNoSupport style="color: firebrick;" />
+										<IcoSIAPI style="width: 1.4em; height: 1.4em;" />
+									{/if}
+								</div>
+							{/if}
+						</div>
 					{/if}
-				{/if}
+				</div>
 			</div>
 		{/if}
 	</div>
@@ -394,24 +547,64 @@ section.app-header {
 		min-height: 192px;
 		min-width: 222px;
 		height: fit-content;
-		& > :global(svg) {
-			max-height: 6.66em;
-		}
-		& span {
-			white-space: nowrap;
-			font-size: 1.6em;
-			font-weight: bold;
-		}
-
 		& > :last-child {
+			height: fit-content;
 			display: grid;
-			grid-auto-flow: column;
-			align-items: center;
-			gap: 0.5ch;
-			color: var(--text-color-dark);
-			& span {
-				filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.842))
-					drop-shadow(0px 0px 8px rgba(0, 0, 0, 0.671));
+			place-items: center;
+			& > :first-child {
+				display: grid;
+				place-items: center;
+
+				& > :global(svg) {
+					max-height: 6.66em;
+					width: 6.66em;
+					filter: drop-shadow(1px 2px 2px rgb(0 0 0 / 0.5));
+				}
+				& span {
+					color: var(--text-color-dark);
+					white-space: nowrap;
+					font-size: 1.6em;
+					font-weight: bold;
+					text-align: center;
+					filter: drop-shadow(2px 2px 0px black) drop-shadow(-1px -1px 0px black)
+						drop-shadow(2px 0 1px black) drop-shadow(0 2px 1px black);
+				}
+				& :global(> *) {
+					grid-row: 1 / span 1;
+					grid-column: 1 / span 1;
+				}
+			}
+			& > :nth-child(2) {
+				display: flex;
+				flex-flow: row nowrap;
+				gap: 1ch;
+				align-items: center;
+				justify-content: center;
+
+				& > div {
+					display: grid;
+					place-items: center;
+					color: var(--text-color-dark);
+
+					& :global(> *) {
+						grid-row: 1;
+						grid-column: 1;
+					}
+					& :global(> :last-child) {
+						z-index: 10;
+					}
+				}
+				& :global(svg:first-of-type) {
+					margin-top: 1em;
+					height: 2.4em;
+					width: 2.4em;
+					filter: drop-shadow(1px 2px 2px rgb(0 0 0 / 0.5));
+				}
+				& :global(svg:last-of-type) {
+					margin-top: 1em;
+					filter: drop-shadow(2px 2px 0px rgb(0 0 0 / 0.5)) drop-shadow(-1px -1px 0px black)
+						drop-shadow(1px 0 1px black) drop-shadow(0 1px 1px black);
+				}
 			}
 		}
 		.rating-help {

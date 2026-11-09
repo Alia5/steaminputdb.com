@@ -32,6 +32,8 @@ type UserReport struct {
 	HWFeatures              []UserReportHWFeature            `gorm:"serializer:json;type:jsonb"`
 	SIAPI                   UserReportSIAPISupport           `gorm:"embedded"`
 	ControllerSupportMods   []UserReportControllerSupportMod `gorm:"serializer:json;type:jsonb"`
+	HWFeatureNotes          *string
+	GeneralNotes            *string
 
 	//
 

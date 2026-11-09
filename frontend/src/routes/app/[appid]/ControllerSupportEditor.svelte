@@ -2,15 +2,42 @@
 import type { components } from '#lib/api/openapi';
 import {
 	AppGlyphTagType,
+	ControllerSupportRating,
 	HWFeature,
 	HWFeatureControllerType,
 	HWFeaturesForFamily,
-	SteamInputAPISupportType
-} from '#lib/api/steaminputdbEnums.js';
-import { CONTROLLER_LIST } from '#lib/components/search/controllerlist.svelte.js';
+	SteamInputAPISupportType,
+	type ControllerSupportRatingValue
+} from '#lib/api/steaminputdbEnums';
+import ControllerSupportBronze from '#lib/components/ratings/controller_support/Bronze.svx';
+import ControllerSupportGold from '#lib/components/ratings/controller_support/Gold.svx';
+import ControllerSupportPlatinum from '#lib/components/ratings/controller_support/Platinum.svx';
+import ControllerSupportSilver from '#lib/components/ratings/controller_support/Silver.svx';
+import ControllerSupportStone from '#lib/components/ratings/controller_support/Stone.svx';
+import MixedInputBronze from '#lib/components/ratings/mixed_input/Bronze.svx';
+import MixedInputGold from '#lib/components/ratings/mixed_input/Gold.svx';
+import MixedInputPlatinum from '#lib/components/ratings/mixed_input/Platinum.svx';
+import MixedInputSilver from '#lib/components/ratings/mixed_input/Silver.svx';
+import MixedInputStone from '#lib/components/ratings/mixed_input/Stone.svx';
+import SIAPIBronze from '#lib/components/ratings/steaminputapi/Bronze.svx';
+import SIAPIGold from '#lib/components/ratings/steaminputapi/Gold.svx';
+import SIAPIPlatinum from '#lib/components/ratings/steaminputapi/Platinum.svx';
+import SIAPISilver from '#lib/components/ratings/steaminputapi/Silver.svx';
+import SIAPIStone from '#lib/components/ratings/steaminputapi/Stone.svx';
+import { CONTROLLER_LIST } from '#lib/components/search/controllerlist.svelte';
+import { calculateCombinedRating } from '#lib/rating';
+import { cubicOut } from 'svelte/easing';
+import { slide } from 'svelte/transition';
 
 import IcoHaptics from '#lib/assets/icohaptics.svg?component';
 import IcoMixedInput from '#lib/assets/mixedinput.svg?component';
+import RatingBronze from '#lib/assets/ratings/RatingBronze.svg?component';
+import RatingCoal from '#lib/assets/ratings/RatingCoal.svg?component';
+import RatingGold from '#lib/assets/ratings/RatingGold.svg?component';
+import RatingNoSupport from '#lib/assets/ratings/RatingNoSupport.svg?component';
+import RatingPlatinum from '#lib/assets/ratings/RatingPlatinum.svg?component';
+import RatingSilver from '#lib/assets/ratings/RatingSilver.svg?component';
+import RatingUnknown from '#lib/assets/ratings/RatingUnknown.svg?component';
 import IcoCtrlGeneric from '#lib/assets/steam_controller_type_svgs/controller_generic.svg?component';
 import IcoDs5 from '#lib/assets/steam_controller_type_svgs/ps5.svg?component';
 import IcoSIAPI from '#lib/assets/steam_controller_type_svgs/siapi.svg?component';
@@ -23,6 +50,8 @@ import IcoRumble from '~icons/fluent/haptic-strong-16-filled';
 import IcoGyro from '~icons/game-icons/gyroscope';
 import IcoActionSets from '~icons/material-symbols/layers-rounded';
 import IconMDIChecked from '~icons/mdi/check-circle-outline';
+import IcoChevronDown from '~icons/mdi/chevron-down';
+import IcoChevronUp from '~icons/mdi/chevron-up';
 import IcoMdiCross from '~icons/mdi/close-circle-outline';
 import IconMdiGamepad from '~icons/mdi/controller';
 import IconMdiGamepadCircle from '~icons/mdi/gamepad-circle';
@@ -48,10 +77,17 @@ import { getModHostNameNice, getModUrlName } from './modsUrlNames';
 let {
 	appInfo = $bindable(),
 	// eslint-disable-next-line no-useless-assignment
-	editControllerSupport = $bindable<boolean>(false)
+	editControllerSupport = $bindable<boolean>(false),
+	// eslint-disable-next-line no-useless-assignment
+	headerAppInfo = $bindable(),
+	onApply,
+	showPreviewButton = true
 }: {
 	appInfo: components['schemas']['AppItem'];
 	editControllerSupport: boolean;
+	headerAppInfo?: components['schemas']['AppItem'];
+	onApply?: (info: components['schemas']['SIDBControllerSupport']) => void;
+	showPreviewButton?: boolean;
 } = $props();
 let steaminputdbInfo = $derived.by(() => {
 	const draft = $state({
@@ -82,10 +118,30 @@ let steaminputdbInfo = $derived.by(() => {
 });
 
 let preview = $state(false);
+let showControllerSupportRatingInfo = $state(false);
+let showMixedInputRatingInfo = $state(false);
+let showSIAPIRatingInfo = $state(false);
+let calculatedTotal = $derived.by(() =>
+	calculateCombinedRating({
+		rating: {
+			controller_support_rating: steaminputdbInfo.controller_support_rating
+		},
+		mixed_input: {
+			type: steaminputdbInfo.mixed_input.type ?? undefined,
+			rating: steaminputdbInfo.mixed_input.rating
+		},
+		steaminputapi_support: {
+			type: steaminputdbInfo.steaminputapi_support.steam_input_type ?? undefined,
+			rating: steaminputdbInfo.steaminputapi_support.rating
+		}
+	})
+);
+
 let previewAppInfo = $derived({
 	...appInfo,
 	steaminputdb_info: {
-		...steaminputdbInfo
+		...steaminputdbInfo,
+		steaminputdb_rating_total: steaminputdbInfo.steaminputdb_rating_total || calculatedTotal
 	}
 });
 </script>
@@ -99,6 +155,7 @@ let previewAppInfo = $derived({
 		delete (data as Record<string, unknown>).approved_user_report_count;
 		formData.set('info', JSON.stringify(data));
 		appInfo = previewAppInfo;
+		headerAppInfo = undefined;
 		editControllerSupport = false;
 		return async ({ result }) => {
 			if (result.type !== 'success') {
@@ -128,28 +185,55 @@ let previewAppInfo = $derived({
 		{@render controllerSupportContent()}
 	{/if}
 	<div class="form-buttons">
-		{#if !preview}
+		{#if !preview && showPreviewButton}
 			<button
 				class="edit-info-button"
 				type="button"
 				onclick={() => {
 					preview = true;
+					headerAppInfo = previewAppInfo;
 					window.scrollTo(0, 0);
 				}}
 			>
 				<IcoEye style="width: 1.2em; height: 1.2em; " />Preview
 			</button>
-		{:else}
-			<button class="edit-info-button" type="button" onclick={() => (preview = false)}>
+		{:else if showPreviewButton}
+			<button
+				class="edit-info-button"
+				type="button"
+				onclick={() => {
+					preview = false;
+					headerAppInfo = undefined;
+				}}
+			>
 				<IcoPencil style="width: 1.2em; height: 1.2em; " />Edit
 			</button>
 		{/if}
-		<button class="edit-info-button" type="button" onclick={() => (editControllerSupport = false)}>
+		<button
+			class="edit-info-button"
+			type="button"
+			onclick={() => {
+				editControllerSupport = false;
+				headerAppInfo = undefined;
+			}}
+		>
 			<IcoCross style="width: 1.2em; height: 1.2em; " />Cancel Edit
 		</button>
-		<button class="edit-info-button">
-			<IcoFloppy style="width: 1.2em; height: 1.2em; " />Save
-		</button>
+		{#if onApply}
+			<button
+				type="button"
+				class="edit-info-button"
+				onclick={() => {
+					onApply(steaminputdbInfo);
+				}}
+			>
+				<IcoFloppy style="width: 1.2em; height: 1.2em; " />Apply
+			</button>
+		{:else}
+			<button type="submit" class="edit-info-button">
+				<IcoFloppy style="width: 1.2em; height: 1.2em; " />Save
+			</button>
+		{/if}
 	</div>
 </form>
 
@@ -417,6 +501,27 @@ let previewAppInfo = $derived({
 			/>
 			<IcoMdiCross style="width: 1.2em; height: 1.2em;" /> Discontinued
 		</label>
+	{/if}
+{/snippet}
+
+{#snippet ratingIcon(rating: ControllerSupportRatingValue, siapi?: bool)}
+	{#if rating === ControllerSupportRating.Platinum}
+		<RatingPlatinum /> Platinum
+	{:else if rating === ControllerSupportRating.Gold}
+		<RatingGold /> Gold
+	{:else if rating === ControllerSupportRating.Silver}
+		<RatingSilver /> Silver
+	{:else if rating === ControllerSupportRating.Bronze}
+		<RatingBronze /> Bronze
+	{:else if rating === ControllerSupportRating.Stone}
+		<RatingCoal /> Coal
+	{:else if rating === ControllerSupportRating.Wood}
+		<RatingNoSupport style=" color: firebrick;" /> None
+	{:else}
+		<RatingUnknown />
+		{#if siapi}
+			N/A
+		{:else}Not rated{/if}
 	{/if}
 {/snippet}
 
@@ -880,124 +985,356 @@ let previewAppInfo = $derived({
 			</section>
 		</div>
 	</div>
-	<aside id="controller-support-notes" class="card glass">
-		<h3 class="additional-info-header">Any extra Information</h3>
-		<span>Markdown is supported!</span>
-		<a href="https://www.markdownguide.org/cheat-sheet/" target="_blank" rel="noopener noreferrer"
-			>Markdown Cheat Sheet</a
-		>
-		<div class="notes-container">
-			<div class="notes">
-				<h3><IcoMixedInput style="width: 1.4em; height: 1.4em;" />Mixed Input</h3>
-				<textarea
-					placeholder="Extra information related to Mixed Input..."
-					style="width: 0; min-width: 100%; resize: vertical;"
-					bind:value={steaminputdbInfo.mixed_input.notes}></textarea>
-			</div>
-			<div class="notes">
-				<h3><IconMdiGamepadCircle style="width: 1.2em; height: 1.2em;" /> Glyphs</h3>
-				<textarea
-					placeholder="Extra information related to Glyphs..."
-					style="width: 0; min-width: 100%; resize: vertical;"
-					bind:value={steaminputdbInfo.glyphs.notes}></textarea>
-			</div>
-			<div class="notes">
-				<h3><IcoSIAPI style="width: 1.4em; height: 1.4em;" /> Steam Input</h3>
-				<textarea
-					placeholder="Extra information related to Steam Input..."
-					style="width: 0; min-width: 100%; resize: vertical;"
-					bind:value={steaminputdbInfo.steaminputapi_support.notes}></textarea>
-			</div>
-			<div class="notes">
-				<h3><IconMdiGamepad style="width: 1.2em; height: 1.2em;" /> Hardware Features</h3>
-				<textarea
-					placeholder="Extra information related to Hardware Features..."
-					style="width: 0; min-width: 100%; resize: vertical;"
-					bind:value={steaminputdbInfo.hw_feature_notes}></textarea>
-			</div>
-			<div class="notes">
-				<h3>Additional Information</h3>
-				<textarea
-					placeholder="Any additional info here..."
-					style="width: 0; min-width: 100%; resize: vertical;"
-					bind:value={steaminputdbInfo.controller_support_notes}></textarea>
-			</div>
-		</div>
-
-		<div class="mod-link-list">
-			<strong style="padding-top: 1.5em;">Mixed Input / Controller support Mods </strong>
-			{#each steaminputdbInfo.mixed_input.mixed_input_mods ?? [] as mod, idx (idx)}
-				<div
-					style="display: flex; gap: 0.5em; width: 100%; align-items: center; overflow: hidden; padding-right: 0.25em;"
+	<aside>
+		<div class="card glass">
+			<h3>Ratings</h3>
+			<strong>Total</strong>
+			<fieldset
+				onclickcapture={(e) => {
+					const target = e.target;
+					if (!(target instanceof HTMLInputElement)) {
+						return;
+					}
+					if (target.type !== 'radio') {
+						return;
+					}
+					if (`${steaminputdbInfo.steaminputdb_rating_total}` === target.value) {
+						steaminputdbInfo.steaminputdb_rating_total = ControllerSupportRating.None;
+					}
+				}}
+			>
+				<div>
+					<span>Calculated:</span>
+					<span> {@render ratingIcon(calculatedTotal)}</span>
+				</div>
+				{#each Object.values(ControllerSupportRating)
+					.filter((rating) => rating !== ControllerSupportRating.None)
+					.toReversed() as rating (rating)}
+					<label for={`rating-total-${rating}`}>
+						<input
+							type="radio"
+							id={`rating-total-${rating}`}
+							name="rating-total"
+							value={rating}
+							bind:group={steaminputdbInfo.steaminputdb_rating_total}
+						/>
+						{@render ratingIcon(rating)}
+					</label>
+				{/each}
+			</fieldset>
+			<strong>
+				General controller support
+				<button
+					type="button"
+					onclick={() => (showControllerSupportRatingInfo = !showControllerSupportRatingInfo)}
 				>
-					<!-- eslint-disable-next-line -->
-					<a href={mod.url}
-						target="_blank"
-						rel="noopener noreferrer"
-						style="min-width: 0; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
+					{showControllerSupportRatingInfo ? 'Hide' : 'Show'} Tiers
+					{#if showControllerSupportRatingInfo}
+						<IcoChevronUp />
+					{:else}
+						<IcoChevronDown />
+					{/if}
+				</button>
+			</strong>
+			{#if showControllerSupportRatingInfo}
+				<div class="rating-info" transition:slide={{ duration: 196, easing: cubicOut }}>
+					{#each Object.values(ControllerSupportRating)
+						.filter((rating) => rating >= ControllerSupportRating.Stone)
+						.toReversed() as rating (rating)}
+						<span>{@render ratingIcon(rating)}</span>
+						<div class="muted">
+							{#if rating === ControllerSupportRating.Platinum}
+								<ControllerSupportPlatinum />
+							{:else if rating === ControllerSupportRating.Gold}
+								<ControllerSupportGold />
+							{:else if rating === ControllerSupportRating.Silver}
+								<ControllerSupportSilver />
+							{:else if rating === ControllerSupportRating.Bronze}
+								<ControllerSupportBronze />
+							{:else}
+								<ControllerSupportStone />
+							{/if}
+						</div>
+					{/each}
+				</div>
+			{/if}
+			<fieldset
+				onclickcapture={(e) => {
+					const target = e.target;
+					if (!(target instanceof HTMLInputElement)) {
+						return;
+					}
+					if (target.type !== 'radio') {
+						return;
+					}
+					if (`${steaminputdbInfo.controller_support_rating}` === target.value) {
+						steaminputdbInfo.controller_support_rating = ControllerSupportRating.None;
+					}
+				}}
+			>
+				{#each Object.values(ControllerSupportRating).toReversed() as rating (rating)}
+					<label for={`rating-controller-support-${rating}`}>
+						<input
+							type="radio"
+							id={`rating-controller-support-${rating}`}
+							name="rating-controller-support"
+							value={rating}
+							bind:group={steaminputdbInfo.controller_support_rating}
+						/>
+						<span>
+							{@render ratingIcon(rating)}
+						</span>
+					</label>
+				{/each}
+			</fieldset>
+			<strong>
+				Mixed Input
+				<button type="button" onclick={() => (showMixedInputRatingInfo = !showMixedInputRatingInfo)}>
+					{showMixedInputRatingInfo ? 'Hide' : 'Show'} Tiers
+					{#if showMixedInputRatingInfo}
+						<IcoChevronUp />
+					{:else}
+						<IcoChevronDown />
+					{/if}
+				</button>
+			</strong>
+			{#if showMixedInputRatingInfo}
+				<div class="rating-info" transition:slide={{ duration: 196, easing: cubicOut }}>
+					{#each Object.values(ControllerSupportRating)
+						.filter((rating) => rating >= ControllerSupportRating.Stone)
+						.toReversed() as rating (rating)}
+						<span>{@render ratingIcon(rating)}</span>
+						<div class="muted">
+							{#if rating === ControllerSupportRating.Platinum}
+								<MixedInputPlatinum />
+							{:else if rating === ControllerSupportRating.Gold}
+								<MixedInputGold />
+							{:else if rating === ControllerSupportRating.Silver}
+								<MixedInputSilver />
+							{:else if rating === ControllerSupportRating.Bronze}
+								<MixedInputBronze />
+							{:else}
+								<MixedInputStone />
+							{/if}
+						</div>
+					{/each}
+				</div>
+			{/if}
+			<fieldset
+				onclickcapture={(e) => {
+					const target = e.target;
+					if (!(target instanceof HTMLInputElement)) {
+						return;
+					}
+					if (target.type !== 'radio') {
+						return;
+					}
+					if (`${steaminputdbInfo.mixed_input.rating}` === target.value) {
+						steaminputdbInfo.mixed_input.rating = undefined;
+					}
+				}}
+			>
+				{#each Object.values(ControllerSupportRating).toReversed() as rating (rating)}
+					<label for={`rating-mixed-input-${rating}`}>
+						<input
+							type="radio"
+							id={`rating-mixed-input-${rating}`}
+							name="rating-mixed-input"
+							value={rating}
+							bind:group={steaminputdbInfo.mixed_input.rating}
+						/>
+						<span>
+							{@render ratingIcon(rating)}
+						</span>
+					</label>
+				{/each}
+			</fieldset>
+			<strong>
+				Steam Input API
+				<button type="button" onclick={() => (showSIAPIRatingInfo = !showSIAPIRatingInfo)}>
+					{showSIAPIRatingInfo ? 'Hide' : 'Show'} Tiers
+					{#if showSIAPIRatingInfo}
+						<IcoChevronUp />
+					{:else}
+						<IcoChevronDown />
+					{/if}
+				</button>
+			</strong>
+			{#if showSIAPIRatingInfo}
+				<div class="rating-info" transition:slide={{ duration: 196, easing: cubicOut }}>
+					{#each Object.values(ControllerSupportRating)
+						.filter((rating) => rating >= ControllerSupportRating.Stone)
+						.toReversed() as rating (rating)}
+						<span>{@render ratingIcon(rating)}</span>
+						<div class="muted">
+							{#if rating === ControllerSupportRating.Platinum}
+								<SIAPIPlatinum />
+							{:else if rating === ControllerSupportRating.Gold}
+								<SIAPIGold />
+							{:else if rating === ControllerSupportRating.Silver}
+								<SIAPISilver />
+							{:else if rating === ControllerSupportRating.Bronze}
+								<SIAPIBronze />
+							{:else}
+								<SIAPIStone />
+							{/if}
+						</div>
+					{/each}
+				</div>
+			{/if}
+			<fieldset
+				onclickcapture={(e) => {
+					const target = e.target;
+					if (!(target instanceof HTMLInputElement)) {
+						return;
+					}
+					if (target.type !== 'radio') {
+						return;
+					}
+					if (`${steaminputdbInfo.steaminputapi_support.rating}` === target.value) {
+						steaminputdbInfo.steaminputapi_support.rating = undefined;
+					}
+				}}
+			>
+				{#each Object.values(ControllerSupportRating)
+					.filter((rating) => rating !== ControllerSupportRating.Wood)
+					.toReversed() as rating (rating)}
+					<label for={`rating-siapi-${rating}`}>
+						<input
+							type="radio"
+							id={`rating-siapi-${rating}`}
+							name="rating-siapi"
+							value={rating}
+							bind:group={steaminputdbInfo.steaminputapi_support.rating}
+						/>
+						<span>
+							{@render ratingIcon(rating, true)}
+						</span>
+					</label>
+				{/each}
+			</fieldset>
+		</div>
+		<div class="card glass">
+			<h3 class="additional-info-header">Any extra Information</h3>
+			<span>Markdown is supported!</span>
+			<a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer"
+				>Markdown Cheat Sheet</a
+			>
+			<div class="notes-container">
+				<div class="notes">
+					<h3><IcoMixedInput style="width: 1.4em; height: 1.4em;" />Mixed Input</h3>
+					<textarea
+						placeholder="Extra information related to Mixed Input..."
+						style="width: 0; min-width: 100%; resize: vertical;"
+						bind:value={steaminputdbInfo.mixed_input.notes}></textarea>
+				</div>
+				<div class="notes">
+					<h3><IconMdiGamepadCircle style="width: 1.2em; height: 1.2em;" /> Glyphs</h3>
+					<textarea
+						placeholder="Extra information related to Glyphs..."
+						style="width: 0; min-width: 100%; resize: vertical;"
+						bind:value={steaminputdbInfo.glyphs.notes}></textarea>
+				</div>
+				<div class="notes">
+					<h3><IcoSIAPI style="width: 1.4em; height: 1.4em;" /> Steam Input</h3>
+					<textarea
+						placeholder="Extra information related to Steam Input..."
+						style="width: 0; min-width: 100%; resize: vertical;"
+						bind:value={steaminputdbInfo.steaminputapi_support.notes}></textarea>
+				</div>
+				<div class="notes">
+					<h3><IconMdiGamepad style="width: 1.2em; height: 1.2em;" /> Hardware Features</h3>
+					<textarea
+						placeholder="Extra information related to Hardware Features..."
+						style="width: 0; min-width: 100%; resize: vertical;"
+						bind:value={steaminputdbInfo.hw_feature_notes}></textarea>
+				</div>
+				<div class="notes">
+					<h3>Additional Information</h3>
+					<textarea
+						placeholder="Any additional info here..."
+						style="width: 0; min-width: 100%; resize: vertical;"
+						bind:value={steaminputdbInfo.controller_support_notes}></textarea>
+				</div>
+			</div>
+
+			<div class="mod-link-list">
+				<strong style="padding-top: 1.5em;">Mixed Input / Controller support Mods </strong>
+				{#each steaminputdbInfo.mixed_input.mixed_input_mods ?? [] as mod, idx (idx)}
+					<div
+						style="display: flex; gap: 0.5em; width: 100%; align-items: center; overflow: hidden; padding-right: 0.25em;"
 					>
-						{mod.name ? `${mod.name} (${getModHostNameNice(mod.url)})` : getModUrlName(mod.url)}
-					</a>
+						<!-- eslint-disable-next-line -->
+					<a href={mod.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							style="min-width: 0; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
+						>
+							{mod.name
+								? `${mod.name} (${getModHostNameNice(mod.url)})`
+								: getModUrlName(mod.url)}
+						</a>
+						<button
+							type="button"
+							style="padding: 0.75em;"
+							onclick={() => {
+								steaminputdbInfo.mixed_input.mixed_input_mods?.splice(idx, 1);
+							}}
+						>
+							<IcoTrash style="width: 1.2em; height: 1.2em;" />
+						</button>
+					</div>
+				{/each}
+				<div
+					style="display: flex; gap: 0.5em; align-items: center; width: 100%; overflow: clip; overflow-clip-margin: 2em;"
+				>
+					<div
+						style="display: grid; gap: 0.5em; align-items: center; width: 100%; overflow: clip; overflow-clip-margin: 2em;"
+					>
+						<input type="url" placeholder="https://..." style="min-width: 0;" />
+						<input type="text" placeholder="Name (Optional)" style="min-width: 0;" />
+					</div>
 					<button
 						type="button"
 						style="padding: 0.75em;"
-						onclick={() => {
-							steaminputdbInfo.mixed_input.mixed_input_mods?.splice(idx, 1);
+						onclick={(e) => {
+							const urlInput = e.currentTarget.previousElementSibling
+								?.firstChild as HTMLInputElement;
+							const nameInput = e.currentTarget.previousElementSibling
+								?.lastChild as HTMLInputElement;
+							let url = urlInput.value.trim();
+							try {
+								const parsed = new URL(url);
+								const hasHost = !!parsed.host;
+								const hasTLD = !!parsed.hostname.split('.').pop();
+								if (!hasHost || !hasTLD) {
+									throw new Error('Invalid URL');
+								}
+							} catch (_) {
+								// TODO
+								toast({
+									message: 'Invalid URL',
+									color: 'firebrick',
+									duration: 5000
+								});
+								return;
+							}
+							if (!url) {
+								return;
+							}
+							steaminputdbInfo.mixed_input.mixed_input_mods =
+								steaminputdbInfo.mixed_input.mixed_input_mods ?? [];
+							steaminputdbInfo.mixed_input.mixed_input_mods.push({
+								url,
+								name: nameInput.value.trim()
+							});
+							urlInput.value = '';
+							nameInput.value = '';
 						}}
 					>
-						<IcoTrash style="width: 1.2em; height: 1.2em;" />
+						<IcoPlus style="width: 1.2em; height: 1.2em;" />
 					</button>
 				</div>
-			{/each}
-			<div
-				style="display: flex; gap: 0.5em; align-items: center; width: 100%; overflow: clip; overflow-clip-margin: 2em;"
-			>
-				<div
-					style="display: grid; gap: 0.5em; align-items: center; width: 100%; overflow: clip; overflow-clip-margin: 2em;"
-				>
-					<input type="url" placeholder="https://..." style="min-width: 0;" />
-					<input type="text" placeholder="Name (Optional)" style="min-width: 0;" />
-				</div>
-				<button
-					type="button"
-					style="padding: 0.75em;"
-					onclick={(e) => {
-						const urlInput = e.currentTarget.previousElementSibling
-							?.firstChild as HTMLInputElement;
-						const nameInput = e.currentTarget.previousElementSibling
-							?.lastChild as HTMLInputElement;
-						let url = urlInput.value.trim();
-						try {
-							const parsed = new URL(url);
-							const hasHost = !!parsed.host;
-							const hasTLD = !!parsed.hostname.split('.').pop();
-							if (!hasHost || !hasTLD) {
-								throw new Error('Invalid URL');
-							}
-						} catch (_) {
-							// TODO
-							toast({
-								message: 'Invalid URL',
-								color: 'firebrick',
-								duration: 5000
-							});
-							return;
-						}
-						if (!url) {
-							return;
-						}
-						steaminputdbInfo.mixed_input.mixed_input_mods =
-							steaminputdbInfo.mixed_input.mixed_input_mods ?? [];
-						steaminputdbInfo.mixed_input.mixed_input_mods.push({
-							url,
-							name: nameInput.value.trim()
-						});
-						urlInput.value = '';
-						nameInput.value = '';
-					}}
-				>
-					<IcoPlus style="width: 1.2em; height: 1.2em;" />
-				</button>
 			</div>
 		</div>
 	</aside>
@@ -1030,6 +1367,74 @@ let previewAppInfo = $derived({
 		flex-flow: column nowrap;
 		align-items: stretch;
 		gap: 1em;
+		& > :first-child {
+			display: grid;
+			gap: 0.5em;
+
+			& fieldset:first-of-type {
+				& > div {
+					width: 100%;
+					display: flex;
+					align-items: center;
+					gap: 1em;
+					font-size: 1.05em;
+					justify-content: center;
+					& > span:first-of-type {
+						font-weight: bold;
+					}
+					& > * {
+						display: flex;
+						align-items: center;
+						gap: 1ch;
+					}
+				}
+			}
+
+			& :global(svg) {
+				width: 1.4em;
+				height: 1.4em;
+			}
+
+			& label > span {
+				display: flex;
+				align-items: center;
+				gap: 1ch;
+			}
+
+			& > strong {
+				display: flex;
+				align-items: center;
+				gap: 1ch;
+				& > button {
+					margin-left: auto;
+					font-size: 0.9em;
+				}
+			}
+
+			& .rating-info {
+				display: grid;
+				gap: 0.5em;
+				padding: 0 1em;
+				& > span {
+					display: flex;
+					align-items: center;
+					gap: 1ch;
+					font-weight: bold;
+				}
+				& :global(ul) {
+					margin: 0;
+					padding-left: 2em;
+				}
+			}
+		}
+		& > :last-child {
+			min-width: 0;
+			display: flex;
+			flex-flow: column nowrap;
+			align-items: stretch;
+			gap: 1em;
+			height: stretch;
+		}
 		& .mod-link-list {
 			display: grid;
 			gap: 0.5em;

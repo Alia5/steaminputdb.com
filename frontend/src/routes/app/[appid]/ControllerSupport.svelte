@@ -60,7 +60,6 @@ const showsCard = $derived(
 	(steaminputdbInfo?.mixed_input &&
 		Object.entries(steaminputdbInfo?.mixed_input ?? {}).filter(([k, v]) => {
 			if (k == 'mixed_input_mods') {
-				console.log('skipped mods');
 				return false;
 			}
 			return !!v;
@@ -283,9 +282,7 @@ const controllerListOrder = (type?: string) => {
 		<div
 			class="ctrl-support-help"
 			{@attach tooltip({
-				content: `This information is community sourced and may be outdated or incomplete
-                
-A feature where any logged in User will be able to to propose changes will follow soon™`,
+				content: `This information is community sourced and may be outdated or incomplete\n\nCheck the reports tab for the latest user reports`,
 				outDelay: 100,
 				arrow: true,
 				autoPlacement: true,
@@ -318,7 +315,7 @@ A feature where any logged in User will be able to to propose changes will follo
 				{/each}
 			</section>
 		{/if}
-		{#if steaminputdbInfo?.glyphs}
+		{#if steaminputdbInfo?.glyphs && Object.values(steaminputdbInfo.glyphs).filter((v) => v).length}
 			<section id="mixed-input" class="info-group">
 				<h3><IcoMixedInput style="width: 2em; height: 2em;" />Mixed Input</h3>
 				{#if steaminputdbInfo?.mixed_input && Object.values(steaminputdbInfo.mixed_input).filter((v) => v !== undefined && v !== null).length}

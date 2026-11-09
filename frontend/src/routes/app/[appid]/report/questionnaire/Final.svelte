@@ -16,6 +16,7 @@ import RatingNoSupport from '#lib/assets/ratings/RatingNoSupport.svg?component';
 import RatingPlatinum from '#lib/assets/ratings/RatingPlatinum.svg?component';
 import RatingSilver from '#lib/assets/ratings/RatingSilver.svg?component';
 import Markdown from '#lib/components/markdown/markdown.svelte';
+import { calculateCombinedRating } from '#lib/rating.js';
 import { toast } from '#lib/toaster/toaster.svelte';
 import { cubicInOut } from 'svelte/easing';
 import { slide } from 'svelte/transition';
@@ -80,43 +81,7 @@ if (userReport.steaminputapi_support) {
 // 	];
 // });
 
-const controllerSupportCurve = [6.44, 6.44, 4.65, 2.98, 2, 1.61, 1.28];
-const mixedInputCurve = [0.48, 0.48, 4.33, 7.62, 7.45, 4.12, /*0.37*/ 4.12];
-const siapiCurve = [3.19, 3.19, 6.16, 8.64, 8.5, 6.46, 4.2];
-
-let combinedRating: ControllerSupportRatingValue = $derived.by(() => {
-	let controllerSupportWeight = 2;
-	let mixedInputWeight = 1;
-	let siapiWeight = 1;
-
-	controllerSupportWeight *= controllerSupportCurve[userReport.rating.controller_support_rating || 0] ?? 1;
-	mixedInputWeight *= mixedInputCurve[userReport.mixed_input?.rating || 0] ?? 1;
-	siapiWeight *= siapiCurve[userReport.steaminputapi_support?.rating || 0] ?? 1;
-
-	if (userReport.mixed_input?.type === undefined) {
-		mixedInputWeight = 0;
-	}
-
-	if (
-		userReport.steaminputapi_support?.type === undefined ||
-		userReport.steaminputapi_support?.type === SteamInputType.None ||
-		userReport.steaminputapi_support?.rating == 1
-	) {
-		siapiWeight = 0;
-	}
-	// FUCK PRETTIER!
-	/* eslint-disable prettier/prettier */
-	return Math.round(
-		(
-            (userReport.rating.controller_support_rating || 0) * controllerSupportWeight +
-			(userReport.mixed_input?.rating || 0) * mixedInputWeight +
-			(userReport.steaminputapi_support?.rating || 0) * siapiWeight
-        ) / (
-            controllerSupportWeight + mixedInputWeight + siapiWeight
-        )
-	) as ControllerSupportRatingValue;
-    /* eslint-enable prettier/prettier  */
-});
+let combinedRating: ControllerSupportRatingValue = $derived.by(() => calculateCombinedRating(userReport));
 
 $effect(() => {
 	if (userReport.rating.steaminputdb_rating_total === combinedRating) {
@@ -546,7 +511,7 @@ canContinue = false; // TODO:
 		<span class="muted">(Optional) Anything else about this game's controller support</span>
 		<div class="row muted">
 			<span>Markdown is supported!</span>
-			<a href="https://www.markdownguide.org/cheat-sheet/" target="_blank" rel="noopener noreferrer"
+			<a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer"
 				>Markdown Cheat Sheet</a
 			>
 		</div>

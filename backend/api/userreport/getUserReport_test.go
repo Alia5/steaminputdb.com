@@ -63,8 +63,11 @@ func TestGetUserReport(t *testing.T) {
 				},
 				"glyphs": {},
 				"mixed_input": {},
-				"hw_features": {},
-				"steaminputapi_support": {}
+				"hw_features": {
+					"notes": "hw notes"
+				},
+				"steaminputapi_support": {},
+				"general_notes": "general notes"
 			}`,
 			setup: func(t *testing.T) {
 				err := dal.SteamUser().Insert(context.Background(), &models.SteamUser{
@@ -81,6 +84,8 @@ func TestGetUserReport(t *testing.T) {
 					General: models.UserReportGeneral{
 						UsedControllers: []steamtypes.ControllerType{steamtypes.ControllerTypePS5},
 					},
+					HWFeatureNotes: new("hw notes"),
+					GeneralNotes:   new("general notes"),
 				})
 				require.NoError(t, err)
 			},

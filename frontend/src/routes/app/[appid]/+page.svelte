@@ -108,6 +108,7 @@ let isAllowedEditInfo = $derived(
 	data.userInfo?.steam_input_db_info?.is_admin || data.userInfo?.steam_input_db_info?.trusted_mod
 );
 let editControllerSupport = $state(false);
+let headerAppInfo = $state<typeof appInfo>();
 
 afterNavigate(() => {
 	if (data.searchError) {
@@ -198,7 +199,7 @@ afterNavigate(() => {
 	<div>
 		<div>
 			<AppInfoHeader
-				appInfo={appInfo}
+				appInfo={headerAppInfo ?? appInfo}
 				fallbackName={page.params.appid}
 				isAllowedEditInfo={isAllowedEditInfo}
 				bind:editControllerSupport={editControllerSupport}
@@ -209,6 +210,7 @@ afterNavigate(() => {
 				<ControllerSupportEditor
 					bind:appInfo={appInfo}
 					bind:editControllerSupport={editControllerSupport}
+					bind:headerAppInfo={headerAppInfo}
 				/>
 			{:else}
 				<ControllerSupport appInfo={appInfo} />

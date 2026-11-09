@@ -145,6 +145,10 @@ export const actions = {
             params: {
                 path: {
                     app_id
+                },
+                query: {
+                    controller_support: true,
+                    steaminputdb_info: true
                 }
             }
         });

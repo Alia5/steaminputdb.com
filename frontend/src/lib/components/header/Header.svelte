@@ -32,6 +32,7 @@ import IconAccount from '~icons/mdi/account';
 import IconSettings from '~icons/mdi/cog';
 import IconLogout from '~icons/mdi/logout';
 import IconMenu from '~icons/mdi/menu';
+import IconPendingReports from '~icons/mdi/receipt-text-clock-outline';
 import IcoSteam from '~icons/mdi/steam';
 
 let windowHeight = $state(0);
@@ -188,6 +189,12 @@ $effect(() => {
 		<IconNews style="font-size: 1.4em;" />
 		<span>News</span>
 	</a>
+	{#if page.data.userInfo?.steam_input_db_info?.is_admin || page.data.userInfo?.steam_input_db_info?.trusted_mod}
+		<a href={resolve('pending-reports')} onclick={() => modal.close()}>
+			<IconPendingReports style="font-size: 1.4em;" />
+			<span>Pending Reports</span>
+		</a>
+	{/if}
 
 	{#if page.url.pathname !== '/config/search'}
 		<a href={resolve('config/search')} onclick={() => modal.close()}>

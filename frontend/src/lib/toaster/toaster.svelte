@@ -7,13 +7,12 @@ import type { TOAST_POSITIONS } from './container.svelte';
 import ToastContainer from './container.svelte';
 import Toast from './toaster.svelte';
 
-export const ensureContainer = () => {
-	const exists = !!document.querySelector('[data-toast-container]');
-	if (exists) {
+export const ensureContainer = (host: Element) => {
+	if (host.querySelector(':scope > [data-toast-container]')) {
 		return;
 	}
 	mount(ToastContainer, {
-		target: document.body,
+		target: host,
 		intro: false
 	});
 };
@@ -35,7 +34,8 @@ export const toast = ({
 	offset?: number | string | { x: number | string; y: number | string };
 	color: string;
 }) => {
-	ensureContainer();
+	const host = Array.from(document.querySelectorAll('dialog[open]')).at(-1) ?? document.body;
+	ensureContainer(host);
 
 	let usedSnippet = snippet;
 	if (message && !snippet) {
@@ -43,9 +43,9 @@ export const toast = ({
 	}
 	let snippetMounter: ReturnType<typeof mount> | undefined;
 
-	const targetSelector = `[data-toast-position="${position}"]`;
+	const targetSelector = `:scope > [data-toast-container] > [data-toast-position="${position}"]`;
 
-	const target = document.querySelector(targetSelector);
+	const target = host.querySelector(targetSelector);
 	if (!target) {
 		log.error('Could not find toast target!');
 		return;

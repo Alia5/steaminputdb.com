@@ -68,17 +68,19 @@ import IcoDelete from '~icons/mdi/trash-can-outline';
 import IcoSpeaker from '~icons/mdi/volume';
 import IcoAudioHaptics from '~icons/mdi/volume-vibrate';
 import IcoWindows from '~icons/mdi/windows';
+import ApproveModal from './ApproveModal.svelte';
 
 let {
 	userReport,
 	displayState = false,
 	displayGame = false,
 	displayUser = false,
-	infoAppIdMap = {},
+	infoAppIdMap = $bindable({}),
 	playerInfoMap = {},
 	displayDeleteButton = false,
 	showDetailsInitial = false,
-	forceDetails = false
+	forceDetails = false,
+	displayApprove = false
 }: {
 	userReport: components['schemas']['UserReport'];
 	displayState?: boolean;
@@ -89,12 +91,15 @@ let {
 	displayDeleteButton?: boolean;
 	showDetailsInitial?: boolean;
 	forceDetails?: boolean;
+	displayApprove?: boolean;
 } = $props();
 
 // svelte-ignore state_referenced_locally
 let showDetails = $state(showDetailsInitial || forceDetails);
 
 const playerInfo = $derived(playerInfoMap[userReport.steam_user_id || 0]);
+
+let approvalId = $state('');
 
 const deleteReport = async (id: string) => {
 	const formData = new FormData();
@@ -245,7 +250,7 @@ const deleteReport = async (id: string) => {
 				</a>
 			{/if}
 			{#if displayGame}
-				<div class="thumb">
+				<div class="thumb" class:small={displayUser}>
 					{#if infoAppIdMap?.[userReport.app_id || 0]}
 						{@const assets = infoAppIdMap[userReport.app_id || 0]!.assets!}
 						{@const srcChosen = assets?.asset_url_format
@@ -391,18 +396,26 @@ const deleteReport = async (id: string) => {
 						>
 					{/if}
 				</div>
-				{#if !forceDetails}
-					<button
+				{#if (displayApprove && userReport.state === 'pending') || !forceDetails}
+					<div
 						style="justify-self: end; margin-top: auto;
-                    margin-left: auto; align-self: end;"
-						type="button"
-						onclick={() => (showDetails = !showDetails)}
-						>{!showDetails ? 'Show' : 'Hide'} Details {#if showDetails}
-							<IcoChevronUp style="width: 1.6em; height: 1.6em;" />
-						{:else}
-							<IcoChevronDown style="width: 1.6em; height: 1.6em;" />
-						{/if}</button
+                    margin-left: auto; align-self: end; display: flex;"
 					>
+						{#if displayApprove && userReport.state === 'pending'}
+							<button type="button" onclick={() => (approvalId = userReport.id)}
+								>Approve / Reject</button
+							>
+						{/if}
+						{#if !forceDetails}
+							<button type="button" onclick={() => (showDetails = !showDetails)}
+								>{!showDetails ? 'Show' : 'Hide'} Details {#if showDetails}
+									<IcoChevronUp style="width: 1.6em; height: 1.6em;" />
+								{:else}
+									<IcoChevronDown style="width: 1.6em; height: 1.6em;" />
+								{/if}</button
+							>
+						{/if}
+					</div>
 				{/if}
 			</div>
 		</div>
@@ -438,7 +451,7 @@ const deleteReport = async (id: string) => {
 	{#if showDetails}
 		<div id="controller-support" transition:slide={{ duration: 196, easing: cubicInOut }}>
 			<div>
-				{#if userReport.glyphs}
+				{#if userReport.glyphs && Object.entries(userReport.glyphs).length}
 					<section id="glyphs" class="info-group">
 						<h3><IconMdiGamepadCircle style="width: 1.4em; height: 1.4em;" /> Glyphs</h3>
 						{#if userReport.glyphs}
@@ -938,6 +951,15 @@ const deleteReport = async (id: string) => {
 	{/if}
 </div>
 
+{#if displayApprove && userReport.state === 'pending'}
+	<ApproveModal
+		bind:reportId={approvalId}
+		userReport={userReport}
+		bind:infoAppIdMap={infoAppIdMap}
+		playerInfoMap={playerInfoMap}
+	/>
+{/if}
+
 <style lang="postcss">
 #report {
 	display: grid;
@@ -1006,6 +1028,10 @@ const deleteReport = async (id: string) => {
 
 				align-self: center;
 
+				&.small {
+					max-width: 14em;
+				}
+
 				& picture,
 				& :global(img) {
 					object-fit: cover;
@@ -1045,7 +1071,7 @@ const deleteReport = async (id: string) => {
 				& a {
 					width: fit-content;
 					height: fit-content;
-					color: var(--text-color);
+					color: var(--text-color-dark);
 					&::after {
 						transform: translateY(-0.5em);
 					}
