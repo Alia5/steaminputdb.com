@@ -1,5 +1,5 @@
 import type { components } from './api/openapi';
-import { SteamInputType, type ControllerSupportRatingValue } from './api/steaminputdbEnums';
+import { ControllerSupportRating, SteamInputType, type ControllerSupportRatingValue } from './api/steaminputdbEnums';
 
 /* Not rated, None, Coal, Bronze, Silver, Gold, Platinum */
 export const controllerSupportCurve = [6.44, 6.44, 4.65, 2.98, 2, 1.61, 1.28];
@@ -47,3 +47,52 @@ export const calculateCombinedRating = (
 
 
 };
+
+const NEWER_REPORT_BIAS = 2;
+
+export const weightedRating = (
+    current: ControllerSupportRatingValue | undefined,
+    reported: ControllerSupportRatingValue | undefined,
+    existingWeight: number
+) => {
+    if (reported === undefined || reported === ControllerSupportRating.None) {
+        return current;
+    }
+    if (current === undefined || current === ControllerSupportRating.None) {
+        return reported;
+    }
+    return Math.round(
+        (current * existingWeight + reported * NEWER_REPORT_BIAS) / (existingWeight + NEWER_REPORT_BIAS)
+    ) as ControllerSupportRatingValue;
+};
+
+export const suggestedRatings = (
+    siDBInfo: components['schemas']['SIDBControllerSupport'] | undefined,
+    report: components['schemas']['UserReport']
+) => {
+    const existingWeight = Math.max(siDBInfo?.approved_user_report_count ?? 0, 1);
+    return {
+        total: weightedRating(
+            siDBInfo?.steaminputdb_rating_total,
+            report.rating.steaminputdb_rating_total,
+            existingWeight
+        ) ?? ControllerSupportRating.None,
+        controllerSupport: weightedRating(
+            siDBInfo?.controller_support_rating,
+            report.rating.controller_support_rating,
+            existingWeight
+        ) ?? ControllerSupportRating.None,
+        mixedInput: weightedRating(
+            siDBInfo?.mixed_input?.rating,
+            report.mixed_input?.rating,
+            existingWeight
+        ),
+        steamInputAPI: weightedRating(
+            siDBInfo?.steaminputapi_support?.rating,
+            report.steaminputapi_support?.rating,
+            existingWeight
+        )
+    };
+};
+
+export type SuggestedRatings = ReturnType<typeof suggestedRatings>;

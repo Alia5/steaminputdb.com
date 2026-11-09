@@ -25,7 +25,7 @@ import SIAPIPlatinum from '#lib/components/ratings/steaminputapi/Platinum.svx';
 import SIAPISilver from '#lib/components/ratings/steaminputapi/Silver.svx';
 import SIAPIStone from '#lib/components/ratings/steaminputapi/Stone.svx';
 import { CONTROLLER_LIST } from '#lib/components/search/controllerlist.svelte';
-import { calculateCombinedRating } from '#lib/rating';
+import { calculateCombinedRating, type SuggestedRatings } from '#lib/rating';
 import { cubicOut } from 'svelte/easing';
 import { slide } from 'svelte/transition';
 
@@ -81,13 +81,15 @@ let {
 	// eslint-disable-next-line no-useless-assignment
 	headerAppInfo = $bindable(),
 	onApply,
-	showPreviewButton = true
+	showPreviewButton = true,
+	suggestedRatings
 }: {
 	appInfo: components['schemas']['AppItem'];
 	editControllerSupport: boolean;
 	headerAppInfo?: components['schemas']['AppItem'];
 	onApply?: (info: components['schemas']['SIDBControllerSupport']) => void;
 	showPreviewButton?: boolean;
+	suggestedRatings?: SuggestedRatings;
 } = $props();
 let steaminputdbInfo = $derived.by(() => {
 	const draft = $state({
@@ -504,7 +506,7 @@ let previewAppInfo = $derived({
 	{/if}
 {/snippet}
 
-{#snippet ratingIcon(rating: ControllerSupportRatingValue, siapi?: bool)}
+{#snippet ratingIcon(rating: ControllerSupportRatingValue, siapi?: boolean)}
 	{#if rating === ControllerSupportRating.Platinum}
 		<RatingPlatinum /> Platinum
 	{:else if rating === ControllerSupportRating.Gold}
@@ -988,6 +990,12 @@ let previewAppInfo = $derived({
 	<aside>
 		<div class="card glass">
 			<h3>Ratings</h3>
+			<p>
+				Ideally, you'd leave the automatically placed rating suggestions
+				<br />as those are the weighted average of all user reports combined
+			</p>
+			<p>Change only if needed or deviating too far from documented tiers</p>
+			<p>You can click on the currently selected rating to revert to suggested values</p>
 			<strong>Total</strong>
 			<fieldset
 				onclickcapture={(e) => {
@@ -999,14 +1007,31 @@ let previewAppInfo = $derived({
 						return;
 					}
 					if (`${steaminputdbInfo.steaminputdb_rating_total}` === target.value) {
-						steaminputdbInfo.steaminputdb_rating_total = ControllerSupportRating.None;
+						steaminputdbInfo.steaminputdb_rating_total =
+							suggestedRatings?.total ?? calculatedTotal;
 					}
 				}}
 			>
 				<div>
-					<span>Calculated:</span>
+					<span
+						>Individual <em
+							style="font-weight: normal; color: var(--text-muted); font-size: 0.9em"
+							>(selected, disregarding reports)</em
+						></span
+					>
 					<span> {@render ratingIcon(calculatedTotal)}</span>
 				</div>
+				{#if suggestedRatings}
+					<div>
+						<span
+							>Combined <em
+								style="font-weight: normal; color: var(--text-muted); font-size: 0.9em"
+								>(all reports)</em
+							></span
+						>
+						<span> {@render ratingIcon(suggestedRatings.total)}</span>
+					</div>
+				{/if}
 				{#each Object.values(ControllerSupportRating)
 					.filter((rating) => rating !== ControllerSupportRating.None)
 					.toReversed() as rating (rating)}
@@ -1068,7 +1093,8 @@ let previewAppInfo = $derived({
 						return;
 					}
 					if (`${steaminputdbInfo.controller_support_rating}` === target.value) {
-						steaminputdbInfo.controller_support_rating = ControllerSupportRating.None;
+						steaminputdbInfo.controller_support_rating =
+							suggestedRatings?.controllerSupport ?? ControllerSupportRating.None;
 					}
 				}}
 			>
@@ -1130,7 +1156,7 @@ let previewAppInfo = $derived({
 						return;
 					}
 					if (`${steaminputdbInfo.mixed_input.rating}` === target.value) {
-						steaminputdbInfo.mixed_input.rating = undefined;
+						steaminputdbInfo.mixed_input.rating = suggestedRatings?.mixedInput;
 					}
 				}}
 			>
@@ -1192,7 +1218,7 @@ let previewAppInfo = $derived({
 						return;
 					}
 					if (`${steaminputdbInfo.steaminputapi_support.rating}` === target.value) {
-						steaminputdbInfo.steaminputapi_support.rating = undefined;
+						steaminputdbInfo.steaminputapi_support.rating = suggestedRatings?.steamInputAPI;
 					}
 				}}
 			>

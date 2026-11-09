@@ -1,9 +1,8 @@
 import type { components } from '#lib/api/openapi.js';
-import { ControllerSupportRating, type ControllerSupportRatingValue } from '#lib/api/steaminputdbEnums.js';
+import { suggestedRatings } from '#lib/rating.js';
 
 const NOTES_SEPARATOR = '\n\n---\n\n';
 const USER_NOTES_PREFIX = '## ⚠️ EDIT USER NOTES ⚠️\n\n';
-const NEWER_REPORT_BIAS = 2;
 
 const joinNotes = (current: string | undefined, reported: string | undefined) => {
     if (!reported?.trim()) {
@@ -13,22 +12,6 @@ const joinNotes = (current: string | undefined, reported: string | undefined) =>
         return `${USER_NOTES_PREFIX}${reported}`;
     }
     return `${current}${NOTES_SEPARATOR}${USER_NOTES_PREFIX}${reported}`;
-};
-
-const weightedRating = (
-    current: ControllerSupportRatingValue | undefined,
-    reported: ControllerSupportRatingValue | undefined,
-    existingWeight: number
-) => {
-    if (reported === undefined || reported === ControllerSupportRating.None) {
-        return current;
-    }
-    if (current === undefined || current === ControllerSupportRating.None) {
-        return reported;
-    }
-    return Math.round(
-        (current * existingWeight + reported * NEWER_REPORT_BIAS) / (existingWeight + NEWER_REPORT_BIAS)
-    ) as ControllerSupportRatingValue;
 };
 
 const withoutDeselected = <T, R extends {
@@ -89,23 +72,11 @@ export const mergeReport = (
     siDBInfo: components['schemas']['SIDBControllerSupport'] | undefined,
     report: components['schemas']['UserReport']
 ): components['schemas']['SIDBControllerSupport'] => {
-    const existingWeight = Math.max(siDBInfo?.approved_user_report_count ?? 0, 1);
+    const suggested = suggestedRatings(siDBInfo, report);
     return {
         approved_user_report_count: siDBInfo?.approved_user_report_count ?? 0,
-        steaminputdb_rating_total:
-            weightedRating(
-                siDBInfo?.steaminputdb_rating_total,
-                report.rating.steaminputdb_rating_total,
-                existingWeight
-            )
-            ?? ControllerSupportRating.None,
-        controller_support_rating:
-            weightedRating(
-                siDBInfo?.controller_support_rating,
-                report.rating.controller_support_rating,
-                existingWeight
-            )
-            ?? ControllerSupportRating.None,
+        steaminputdb_rating_total: suggested.total,
+        controller_support_rating: suggested.controllerSupport,
         controller_support_notes: joinNotes(
             siDBInfo?.controller_support_notes,
             report.general_notes
@@ -144,11 +115,7 @@ export const mergeReport = (
                 ?? siDBInfo?.mixed_input?.type,
             glyph_flicker: report.mixed_input?.glyph_flicker
                 ?? siDBInfo?.mixed_input?.glyph_flicker,
-            rating: weightedRating(
-                siDBInfo?.mixed_input?.rating,
-                report.mixed_input?.rating,
-                existingWeight
-            ),
+            rating: suggested.mixedInput,
             notes: joinNotes(
                 siDBInfo?.mixed_input?.notes,
                 report.mixed_input?.notes
@@ -168,11 +135,7 @@ export const mergeReport = (
                 ?? siDBInfo?.steaminputapi_support?.camera_support,
             pixels_per_360: report.steaminputapi_support?.pixels_per_360
                 || siDBInfo?.steaminputapi_support?.pixels_per_360,
-            rating: weightedRating(
-                siDBInfo?.steaminputapi_support?.rating,
-                report.steaminputapi_support?.rating,
-                existingWeight
-            ),
+            rating: suggested.steamInputAPI,
             notes: joinNotes(
                 siDBInfo?.steaminputapi_support?.notes,
                 report.steaminputapi_support?.notes

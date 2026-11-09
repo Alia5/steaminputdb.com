@@ -51,9 +51,7 @@ const findEyes = () => {
 let form = $state<HTMLFormElement>()!;
 let searchError = $derived(data.searchError);
 let infoAppIdMap = $derived<Record<number, components['schemas']['AppItem']>>(
-	data.appInfo?.app_id
-		? { [data.appInfo.app_id]: data.appInfo as components['schemas']['AppItem'] }
-		: {}
+	data.appInfo?.app_id ? { [data.appInfo.app_id]: data.appInfo as components['schemas']['AppItem'] } : {}
 );
 let formValues = $state(
 	Array.from(page.url.searchParams).reduce((acc, [key, value]) => {

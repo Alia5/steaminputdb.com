@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { components } from '#lib/api/openapi';
 import { ControllerSupportRating, type ControllerSupportRatingValue } from '#lib/api/steaminputdbEnums';
+import { suggestedRatings } from '#lib/rating';
 import { cubicOut } from 'svelte/easing';
 import { slide } from 'svelte/transition';
 import AppInfoHeader from '../../../routes/app/[appid]/AppInfoHeader.svelte';
@@ -495,18 +496,13 @@ let updateInfoBlocker = $derived(
 						}}
 					>
 						<button type="submit" bind:this={approveOnlyButton}> Approve report only </button>
-						<button
-							type="submit"
-							disabled={!!updateInfoBlocker}
+						<button type="submit" disabled={!!updateInfoBlocker}
 							>Approve & Update Game Info</button
 						>
 					</form>
 				</section>
 				{#if updateInfoBlocker}
-					<span
-						id="update-info-blocker"
-						transition:slide={{ duration: 196, easing: cubicOut }}
-					>
+					<span id="update-info-blocker" transition:slide={{ duration: 196, easing: cubicOut }}>
 						{updateInfoBlocker}
 					</span>
 				{/if}
@@ -514,6 +510,7 @@ let updateInfoBlocker = $derived(
 				<ControllerSupportEditor
 					appInfo={mergedAppInfo}
 					showPreviewButton={false}
+					suggestedRatings={suggestedRatings(appInfo?.steaminputdb_info, userReport)}
 					bind:editControllerSupport={editingInfo}
 					onApply={(info) => {
 						mergedSIDBInfo = info;
