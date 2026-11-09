@@ -82,6 +82,12 @@ export const mergeReport = (
             siDBInfo?.controller_support_notes,
             report.general_notes
         ),
+        controller_support_mods: [
+            ...(siDBInfo?.controller_support_mods ?? []),
+            ...(report.controller_support_mods ?? [])
+        ].filter(
+            (mod, idx, mods) => mods.findIndex((otherMod) => otherMod.url === mod.url) === idx
+        ),
         glyphs: {
             autodetect: report.glyphs?.autodetect ?? siDBInfo?.glyphs?.autodetect,
             manual_select: report.glyphs?.manual_select ?? siDBInfo?.glyphs?.manual_select,
@@ -120,12 +126,6 @@ export const mergeReport = (
             notes: joinNotes(
                 siDBInfo?.mixed_input?.notes,
                 report.mixed_input?.notes
-            ),
-            mixed_input_mods: [
-                ...(siDBInfo?.mixed_input?.mixed_input_mods ?? []),
-                ...(report.controller_support_mods ?? [])
-            ].filter(
-                (mod, idx, mods) => mods.findIndex((otherMod) => otherMod.url === mod.url) === idx
             )
         },
         steaminputapi_support: {

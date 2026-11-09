@@ -31,6 +31,7 @@ type UpdateSteamInputDBInfosBody struct {
 	SteamInputDBRatingTotal *models.ControllerSupportRating `json:"steaminputdb_rating_total,omitempty,omitzero"`
 	ControllerSupportRating *models.ControllerSupportRating `json:"controller_support_rating,omitempty,omitzero"`
 	ControllerSupportNotes  *string                         `json:"controller_support_notes,omitempty,omitzero"`
+	ControllerSupportMods   []games.ControllerSupportMod    `json:"controller_support_mods,omitempty,omitzero"`
 	MixedInputInfo          *games.MixedInputInfo           `json:"mixed_input,omitempty,omitzero"`
 	GlyphInfo               *games.GlyphInfo                `json:"glyphs,omitempty,omitzero"`
 	SteamInputAPISupport    *games.SteamInputAPISupport     `json:"steaminputapi_support,omitempty,omitzero"`
@@ -143,7 +144,7 @@ func mapSteamInputDBInfoToAppInfo(appID uint32, info *UpdateSteamInputDBInfosBod
 		createsEmptyMixedInput = createsEmptyMixedInput && mixedInput.MixedInputType == nil
 		createsEmptyMixedInput = createsEmptyMixedInput && mixedInput.GlyphFlicker == nil
 		createsEmptyMixedInput = createsEmptyMixedInput && mixedInput.Notes == ""
-		createsEmptyMixedInput = createsEmptyMixedInput && len(mixedInput.MixedInputModURLs) == 0
+		createsEmptyMixedInput = createsEmptyMixedInput && len(info.ControllerSupportMods) == 0
 		createsEmptyMixedInput = createsEmptyMixedInput && mixedInput.Rating == models.ControllerSupportRatingNone
 		if createsEmptyMixedInput {
 			mixedInput = nil
@@ -156,25 +157,44 @@ func mapSteamInputDBInfoToAppInfo(appID uint32, info *UpdateSteamInputDBInfosBod
 			MixedInputNotes:        mixedInput.Notes,
 			MixedInputRating:       mixedInput.Rating,
 		}
-		if mixedInput.MixedInputModURLs != nil {
-			appInfo.MixedInputInfo.MixedInputModLinks = make(
-				[]*models.MixedInputModLinks,
-				0,
-				len(mixedInput.MixedInputModURLs),
-			)
-			for _, mod := range mixedInput.MixedInputModURLs {
-				uri := strings.TrimSpace(mod.URL)
-				if uri == "" {
-					continue
-				}
-				appInfo.MixedInputInfo.MixedInputModLinks = append(
-					appInfo.MixedInputInfo.MixedInputModLinks,
-					&models.MixedInputModLinks{
-						URI:  uri,
-						Name: strings.TrimSpace(mod.Name),
-					},
-				)
+	}
+
+	mods := info.ControllerSupportMods
+	if mods != nil {
+		createsEmptyMods := dbInfo.MixedInputInfo == nil
+		createsEmptyMods = createsEmptyMods && appInfo.MixedInputInfo == nil
+		createsEmptyMods = createsEmptyMods && len(mods) == 0
+		if createsEmptyMods {
+			mods = nil
+		}
+	}
+	if mods != nil {
+		if appInfo.MixedInputInfo == nil {
+			appInfo.MixedInputInfo = &models.AppMixedInputInfo{}
+			if dbInfo.MixedInputInfo != nil {
+				appInfo.MixedInputInfo.MixedInputSupport = dbInfo.MixedInputInfo.MixedInputSupport
+				appInfo.MixedInputInfo.MixedInputGlyphFlicker = dbInfo.MixedInputInfo.MixedInputGlyphFlicker
+				appInfo.MixedInputInfo.MixedInputNotes = dbInfo.MixedInputInfo.MixedInputNotes
+				appInfo.MixedInputInfo.MixedInputRating = dbInfo.MixedInputInfo.MixedInputRating
 			}
+		}
+		appInfo.MixedInputInfo.MixedInputModLinks = make(
+			[]*models.MixedInputModLinks,
+			0,
+			len(mods),
+		)
+		for _, mod := range mods {
+			uri := strings.TrimSpace(mod.URL)
+			if uri == "" {
+				continue
+			}
+			appInfo.MixedInputInfo.MixedInputModLinks = append(
+				appInfo.MixedInputInfo.MixedInputModLinks,
+				&models.MixedInputModLinks{
+					URI:  uri,
+					Name: strings.TrimSpace(mod.Name),
+				},
+			)
 		}
 	}
 

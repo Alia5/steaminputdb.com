@@ -161,6 +161,7 @@ type SIDBControllerSupport struct {
 	SteamInputDBRatingTotal models.ControllerSupportRating `json:"steaminputdb_rating_total"`
 	ControllerSupportRating models.ControllerSupportRating `json:"controller_support_rating"`
 	ControllerSupportNotes  *string                        `json:"controller_support_notes,omitempty"`
+	ControllerSupportMods   []ControllerSupportMod         `json:"controller_support_mods,omitempty"`
 	MixedInputInfo          *MixedInputInfo                `json:"mixed_input,omitempty"`
 	GlyphInfo               *GlyphInfo                     `json:"glyphs,omitempty"`
 	SteamInputAPISupport    *SteamInputAPISupport          `json:"steaminputapi_support,omitempty"`
@@ -170,14 +171,13 @@ type SIDBControllerSupport struct {
 }
 
 type MixedInputInfo struct {
-	MixedInputType    *models.MixedInputSupportType  `json:"type,omitempty,omitzero" nullable:"true"`
-	GlyphFlicker      *bool                          `json:"glyph_flicker,omitempty,omitzero" nullable:"true"`
-	Notes             string                         `json:"notes,omitzero,omitempty"`
-	MixedInputModURLs []MixedInputMods               `json:"mixed_input_mods,omitempty"`
-	Rating            models.ControllerSupportRating `json:"rating,omitempty,omitzero"`
+	MixedInputType *models.MixedInputSupportType  `json:"type,omitempty,omitzero" nullable:"true"`
+	GlyphFlicker   *bool                          `json:"glyph_flicker,omitempty,omitzero" nullable:"true"`
+	Notes          string                         `json:"notes,omitzero,omitempty"`
+	Rating         models.ControllerSupportRating `json:"rating,omitempty,omitzero"`
 }
 
-type MixedInputMods struct {
+type ControllerSupportMod struct {
 	URL  string `json:"url" format:"url" required:"true"`
 	Name string `json:"name,omitempty,omitzero"`
 }

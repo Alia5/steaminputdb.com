@@ -132,9 +132,9 @@ func MapSteamInputDBInfo(appInfo *appinfo.AppInfoRecord) *SIDBControllerSupport 
 		}
 		mixedInputModLen := len(appInfo.MixedInputInfo.MixedInputModLinks)
 		if mixedInputModLen > 0 {
-			siDBInfo.MixedInputInfo.MixedInputModURLs = make([]MixedInputMods, mixedInputModLen)
+			siDBInfo.ControllerSupportMods = make([]ControllerSupportMod, mixedInputModLen)
 			for i, modLink := range appInfo.MixedInputInfo.MixedInputModLinks {
-				siDBInfo.MixedInputInfo.MixedInputModURLs[i] = MixedInputMods{
+				siDBInfo.ControllerSupportMods[i] = ControllerSupportMod{
 					URL:  modLink.URI,
 					Name: modLink.Name,
 				}

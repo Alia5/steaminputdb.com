@@ -57,13 +57,7 @@ const {
 let steaminputdbInfo = $derived(appInfo?.steaminputdb_info);
 
 const showsCard = $derived(
-	(steaminputdbInfo?.mixed_input &&
-		Object.entries(steaminputdbInfo?.mixed_input ?? {}).filter(([k, v]) => {
-			if (k == 'mixed_input_mods') {
-				return false;
-			}
-			return !!v;
-		})?.length) ||
+	Object.values(steaminputdbInfo?.mixed_input ?? {})?.filter(Boolean)?.length ||
 		steaminputdbInfo?.glyphs ||
 		steaminputdbInfo?.hw_features ||
 		Object.values(steaminputdbInfo?.steaminputapi_support ?? {})?.filter(Boolean)?.length ||
@@ -278,7 +272,7 @@ const controllerListOrder = (type?: string) => {
 
 <section id="controller-support">
 	{@render controllerSupportContent()}
-	{#if showsCard || (steaminputdbInfo?.mixed_input?.mixed_input_mods || []).length}
+	{#if showsCard || (steaminputdbInfo?.controller_support_mods || []).length}
 		<div
 			class="ctrl-support-help"
 			{@attach tooltip({
@@ -546,14 +540,14 @@ const controllerListOrder = (type?: string) => {
         || steaminputdbInfo?.glyphs?.notes
         || steaminputdbInfo?.hw_feature_notes
         || steaminputdbInfo?.steaminputapi_support?.notes
-        || (steaminputdbInfo?.mixed_input?.mixed_input_mods || []).length
+        || (steaminputdbInfo?.controller_support_mods || []).length
         }
 		{@const generalNotes = steaminputdbInfo?.controller_support_notes}
 		{@const mixedInputNotes = steaminputdbInfo?.mixed_input?.notes}
 		{@const glyphNotes = steaminputdbInfo?.glyphs?.notes}
 		{@const hwFeatureNotes = steaminputdbInfo?.hw_feature_notes}
 		{@const steamInputNotes = steaminputdbInfo?.steaminputapi_support?.notes}
-		{@const mixedInputMods = steaminputdbInfo?.mixed_input?.mixed_input_mods ?? []}
+		{@const mixedInputMods = steaminputdbInfo?.controller_support_mods ?? []}
 		<aside id="controller-support-notes" class="card glass">
 			<div class="notes-container scrollable">
 				<div>

@@ -1286,7 +1286,7 @@ let previewAppInfo = $derived({
 
 			<div class="mod-link-list">
 				<strong style="padding-top: 1.5em;">Mixed Input / Controller support Mods </strong>
-				{#each steaminputdbInfo.mixed_input.mixed_input_mods ?? [] as mod, idx (idx)}
+				{#each steaminputdbInfo.controller_support_mods ?? [] as mod, idx (idx)}
 					<div
 						style="display: flex; gap: 0.5em; width: 100%; align-items: center; overflow: hidden; padding-right: 0.25em;"
 					>
@@ -1304,7 +1304,7 @@ let previewAppInfo = $derived({
 							type="button"
 							style="padding: 0.75em;"
 							onclick={() => {
-								steaminputdbInfo.mixed_input.mixed_input_mods?.splice(idx, 1);
+								steaminputdbInfo.controller_support_mods?.splice(idx, 1);
 							}}
 						>
 							<IcoTrash style="width: 1.2em; height: 1.2em;" />
@@ -1348,9 +1348,9 @@ let previewAppInfo = $derived({
 							if (!url) {
 								return;
 							}
-							steaminputdbInfo.mixed_input.mixed_input_mods =
-								steaminputdbInfo.mixed_input.mixed_input_mods ?? [];
-							steaminputdbInfo.mixed_input.mixed_input_mods.push({
+							steaminputdbInfo.controller_support_mods =
+								steaminputdbInfo.controller_support_mods ?? [];
+							steaminputdbInfo.controller_support_mods.push({
 								url,
 								name: nameInput.value.trim()
 							});
