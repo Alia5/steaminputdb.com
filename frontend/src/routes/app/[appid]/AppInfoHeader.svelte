@@ -331,6 +331,11 @@ let {
 								<RatingBronze />
 								<span style="color: #b1865b;">Bronze</span>
 							</div>
+						{:else if appInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Stone}
+							<div>
+								<RatingCoal />
+								<span>Coal</span>
+							</div>
 						{:else if appInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Wood}
 							<div>
 								<RatingNoSupport style="color: firebrick;" />

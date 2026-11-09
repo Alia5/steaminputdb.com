@@ -256,12 +256,12 @@ let updateInfoBlocker = $derived(
 										<div>
 											<span style="color: #b1865b;">Bronze</span>
 										</div>
-									{:else if previewAppInfo?.steaminputdb_info?.steaminputapi_support?.rating === ControllerSupportRating.Stone}
+									{:else if previewAppInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Stone}
 										<RatingCoal />
 										<div>
 											<span>Coal</span>
 										</div>
-									{:else if previewAppInfo?.steaminputdb_info?.steaminputapi_support?.rating === ControllerSupportRating.Wood}
+									{:else if previewAppInfo?.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Wood}
 										<RatingNoSupport style="color: firebrick;" />
 										<div>
 											<span>No controller support</span>

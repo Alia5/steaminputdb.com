@@ -12,6 +12,7 @@ import {
 } from '#lib/api/steaminputdbEnums.js';
 import IcoHaptics from '#lib/assets/icohaptics.svg?component';
 import RatingBronze from '#lib/assets/ratings/RatingBronze.svg?component';
+import RatingCoal from '#lib/assets/ratings/RatingCoal.svg?component';
 import RatingGold from '#lib/assets/ratings/RatingGold.svg?component';
 import RatingNoSupport from '#lib/assets/ratings/RatingNoSupport.svg?component';
 import RatingPlatinum from '#lib/assets/ratings/RatingPlatinum.svg?component';
@@ -535,6 +536,9 @@ afterNavigate(({ shallow, type }) => {
 									{:else if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Bronze}
 										<RatingBronze />
 										<span style="color: #b1865b;">Bronze</span>
+									{:else if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Stone}
+										<RatingCoal />
+										<span>Coal</span>
 									{:else if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Wood}
 										<RatingNoSupport style="color: firebrick;" />
 										<span>No controller support</span>
