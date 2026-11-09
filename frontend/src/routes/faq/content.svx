@@ -104,12 +104,12 @@ Steam should open a preview window for the config, where you can click "Apply" a
 ## Ratings
 
 A report rates a game in up to three categories
-The total rating is a weighted average of them
+A total rating is derived as a weighted average of them
 
+- The final ratings that are shown on a game's page are based on the (time-weighted) median of all user ratings
 - The requirements for the tiers are **not hard**, but chosen as general guidance
-- Final ratings (shown on a game page) are based on the requirements combined with general user ratings
 - A team of curating moderators can knock a game up or down a tier if required  
-  This will **not** affect individual reports, only the rating on an individual game page
+  Moderator edits will **not** affect individual reports, only the rating on an individual game page
 
 The individual subcategories:
 

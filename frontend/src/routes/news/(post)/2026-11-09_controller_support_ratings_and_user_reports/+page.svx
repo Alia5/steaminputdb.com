@@ -1,0 +1,207 @@
+---
+title: Controller support, ratings and user reports
+date: 2026-11-09
+hero: /hero_images/ctrl_supp.png?enhanced&w=600
+lead: SteamInputDB now tracks controller support and rates it, and users can submit reports regarding both
+---
+
+<script>
+
+import Author from '#lib/components/author.svelte';
+
+const ogimgSrc = "/hero_images/ctrl_supp.png";
+
+</script>
+
+<svelte:head>
+<title>{title}</title>
+    <meta property="og:title" content={title} />
+    <meta name="description" content={lead} />
+    <meta property="og:description" content={lead} />
+    <meta property="og:image" content={ogimgSrc} />
+    <meta property="og:type" content="article" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={lead} />
+    <meta name="twitter:image" content={ogimgSrc} />
+ <meta name="twitter:image:alt" content={title} />
+</svelte:head>
+
+
+# {title}
+
+<Author date={new Date(date)} />
+<p class="lead">{lead}</p>
+
+
+<div class="hero">
+    <img src={hero} alt="A screenshot showing the new controller-support and rating section" />
+</div>
+
+---
+
+## Controller support info
+
+It's been a while since my last news post here on SteamInputDB, more than half a year already 🤯
+
+This doesn't mean there haven't been any updates, though.  
+The most obvious, yet unannounced, change since the last news post is the new controller support section that SteamInputDB has featured for a while now.  
+Gyro evangelist [AL2009man](https://steamcommunity.com/id/AL2009man/) and controller nerd [QuizzicalCube](https://steamcommunity.com/id/QuizzicalCube) have been quite busy since then adding and updating **detailed** general controller, Mixed Input and Steam Input API support info for hundreds of Steam games.
+
+
+At the end of October, SteamInputDB also added a game-search function where users can quickly search and filter Steam games by controller, Mixed Input and Steam Input API support.  
+This makes SteamInputDB not only the go-to source for finding any Steam Input configuration on Steam, but also one of the best (imho) sources for quickly finding detailed information on whether a game supports Mixed Input, Native Gyro, Steam Input API and how well it does so and if any mods improving controller support exist.
+
+<enhanced:img src="./game-search.png" alt="Game search with controller support filters" />
+
+However, since the end of September a rating system, similar to what [ProtonDB](https://www.protondb.com/) does, but for controller support, has been teased.  
+Also, information for _hundreds_ of games is far from complete, and relying on a few select individuals to fill in all this information isn't really ideal.
+
+So, to expand on the database, this changes today with the biggest update SteamInputDB has seen yet, introducing:
+
+## User Reports
+
+Any logged-in user can now submit controller support reports to SteamInputDB for any game on Steam.  
+
+The user reports are built from a questionnaire, consisting of (mostly optional) togglable options, including things like glyphs, supported hardware features, Mixed Input and Steam Input API support.  
+However, as not everything can be expressed with simple toggles, there are also free-text fields for any additional info that users might want to be displayed on any game's SteamInputDB page.  
+Additionally, the reports include ratings of general controller, Mixed Input, and Steam Input API support.
+
+To protect against spam, malicious reports and other bad actors, reports will need manual approval from a moderator before being publicly visible.  
+
+<div style="color: var(--text-muted); font-size: 0.9em; margin-top: -0.5em; opacity: 0.9">
+
+This also means SteamInputDB needs active moderators to review reports.  
+So if you are interested in actively helping out, reach out to me via email or join [the Discord](https://discord.gg/hs34MtcHJY).
+
+</div>
+
+## Ratings
+
+A report rates a game in up to three categories: general controller support, Mixed Input, and Steam Input API support.  
+The total rating is a weighted average of all given ratings combined.  
+The final ratings that are shown on a game's page are based on the (time-weighted) median of all user ratings and displayed as tiers from Platinum down to Coal.
+
+You can learn more about the rating tiers and their requirements in the [FAQ](/faq#ratings).  
+
+It is important to note that the requirements for the tiers are **not hard**, but chosen as general guidance, as different genres of games may have different needs.    
+For example, a racing game really does need strong controller support, but might not benefit from Mixed Input at all, whereas a first-person shooter greatly benefits from Mixed Input.
+Thus, and to have an easy way to react to patches, a team of curating moderators can knock a game up or down one or more tiers if required.
+Note that moderator edits will **not** affect individual reports, but **only** the rating displayed on an _individual game page_.
+
+If you want to share any feedback regarding the report system or the ratings, make sure to join [the Discord](https://discord.gg/hs34MtcHJY).
+
+<!-- ## What happens to the data
+
+### Can I query the data programatically without the website?
+
+Yes! SteamInputDB features an API ([SteamInputDB API developer Documentation](https://api.steaminputdb.com/docs)).  
+Please note that not everything visible on the site is exposed through this API and that you need to contact me in order to request an API-Key.  
+
+### Will the controller, Mixed Input or Steam Input ratings be exported somewhere?
+
+Currently, only the API provides access to ratings, no separate export exists.  
+However, in the future regularly scheduled exports to ~~SlopHub~~ [GitHub](https://github.com) might be available.  
+
+### What happens to my data when I submit a report?
+
+All reports are stored in Europe with your Steam ID and as mentioned before, only publicly visible after moderator approval.
+
+You can remove them at anytime, by going to your SteamInputDB profile page and selecting the report.
+Please note that removing a report will not affect the game's overall rating.  
+
+In case you decide you want to remove all of your data, you can select this as an option when logging out.  
+Afterwards, SteamInputDB will not have any data about you or your Steam account anymore.  
+ -->
+
+
+<style lang="postcss">
+
+.primary {
+    color: var(--color-primary);
+}
+
+em {
+    opacity: 0.96;
+}
+
+.hero {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    margin-bottom: 2em;
+    
+    & > :first-child {
+        width: 70%;
+    }
+}
+
+p {
+    white-space: normal;
+    text-align: center;
+}
+
+div.alert {
+	--box-color: orange;
+	--heading-color: color(from orange srgb r g b / 0.33);
+}
+
+a:not(.button) {
+    color: var(--color-primary) !important;
+}
+
+a.button {
+    display: grid;
+    grid-template-columns: auto;
+    grid-auto-flow: row;
+    padding: 0.75em 4em;
+    font-weight: bold;
+    gap: 0.25em;
+    place-items: center;
+    color: var(--text-color) !important;
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+    & > :first-child {
+        font-size: 1.2em;
+    }
+}
+
+code {
+    opacity: 0.85;
+}
+
+.box {
+	display: grid;
+	border-radius: 0.5em;
+	padding: 0;
+	--box-color: color(from var(--text-color) srgb r g b / 0.33);
+	--heading-color: color(from var(--color-primary) srgb r g b / 0.33);
+	border: 1px solid var(--box-color);
+	overflow: hidden;
+	white-space: normal;
+	width: min(100%, 80ch);
+
+	& > :first-child {
+		background-color: var(--heading-color);
+		font-size: 1.1em;
+		padding: 0.5em;
+		border-radius: 0;
+		display: flex;
+		align-items: center;
+		gap: 1ch;
+		& :global(svg) {
+			color: var(--box-color);
+		}
+		width: 100%;
+	}
+	display: grid;
+	& code {
+		text-align: center;
+	}
+	& > :last-child {
+		padding: 1em;
+	}
+}
+
+</style>
