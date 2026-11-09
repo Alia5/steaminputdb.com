@@ -1,7 +1,7 @@
 <script lang="ts">
 import { beforeNavigate } from '$app/navigation';
 import type { SwipeEndEventDetail } from '@svelte-put/swipeable';
-import { tick, type Snippet } from 'svelte';
+import { tick, untrack, type Snippet } from 'svelte';
 import { fade } from 'svelte/transition';
 let {
 	open = $bindable(false),
@@ -11,6 +11,7 @@ let {
 	native = true,
 	canClose = true,
 	onClose = $bindable(() => {}),
+	onOpen,
 	children,
 	...props
 }: {
@@ -20,6 +21,7 @@ let {
 	native?: boolean;
 	canClose?: boolean;
 	onClose?: () => void;
+	onOpen?: () => void;
 	children?: Snippet;
 	'--background'?: string;
 	'--backdrop-filter'?: string;
@@ -42,9 +44,11 @@ export function toggle() {
 	open = !open;
 }
 $effect(() => {
-	if (!open) {
-		onClose();
+	if (open) {
+		untrack(() => onOpen?.());
+		return;
 	}
+	onClose();
 });
 
 $effect(() => {

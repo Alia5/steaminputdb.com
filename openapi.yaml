@@ -1521,6 +1521,65 @@ components:
           minimum: 0
           type: integer
       type: object
+    RatingMedians:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          examples:
+            - http://localhost:8889/schemas/RatingMedians.json
+          format: uri
+          readOnly: true
+          type: string
+        controller_support_median:
+          description: "SteamInputDB controller support rating: 0=None, 1=Wood, 2=Stone, 3=Bronze, 4=Silver, 5=Gold, 6=Platinum"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+          format: int64
+          type: integer
+        mixed_input_median:
+          description: "SteamInputDB controller support rating: 0=None, 1=Wood, 2=Stone, 3=Bronze, 4=Silver, 5=Gold, 6=Platinum"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+          format: int64
+          type: integer
+        steaminputapi_median:
+          description: "SteamInputDB controller support rating: 0=None, 1=Wood, 2=Stone, 3=Bronze, 4=Silver, 5=Gold, 6=Platinum"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+          format: int64
+          type: integer
+        total_median:
+          description: "SteamInputDB controller support rating: 0=None, 1=Wood, 2=Stone, 3=Bronze, 4=Silver, 5=Gold, 6=Platinum"
+          enum:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+          format: int64
+          type: integer
+      type: object
     SIDBControllerSupport:
       additionalProperties: false
       properties:
@@ -3165,6 +3224,45 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorModel"
           description: Error
+  /v1/private/userreport/app/{app_id}/rating-medians:
+    get:
+      description: Median of each rating category over an app's user reports in the given state, unrated values excluded
+      parameters:
+        - in: path
+          name: app_id
+          required: true
+          schema:
+            format: int32
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: state
+          schema:
+            default: approved
+            enum:
+              - pending
+              - approved
+              - denied
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RatingMedians"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      summary: Get user report rating medians
+      tags:
+        - userreport
+        - games
+        - controller support
   /v1/search/:
     post:
       description: |

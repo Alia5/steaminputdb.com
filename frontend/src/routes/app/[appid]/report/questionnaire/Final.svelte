@@ -509,6 +509,7 @@ canContinue = false; // TODO:
 	<div class="notes-container" onfocusin={() => (currentStep = 'notes')}>
 		<h4 id="notes" class={currentStep === 'notes' ? 'active-header' : ''}>Additional Info</h4>
 		<span class="muted">(Optional) Anything else about this game's controller support</span>
+		<strong class="muted">Only fill in if needed</strong>
 		<div class="row muted">
 			<span>Markdown is supported!</span>
 			<a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer"

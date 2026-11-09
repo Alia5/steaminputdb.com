@@ -369,6 +369,8 @@ $effect(() => {
 		<span class="muted"
 			>(Optional) Any extra regarding Mixed Input that cannot be expressed with the above</span
 		>
+		<strong class="muted">Only fill in if needed</strong>
+
 		<div class="row muted">
 			<span>Markdown is supported!</span>
 			<a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer"

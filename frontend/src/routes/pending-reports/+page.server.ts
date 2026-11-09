@@ -119,6 +119,29 @@ export const actions = {
         }
         return r.data;
     },
+    ratingMedians: async ({ request, fetch }) => {
+        const app_id = Number((await request.formData()).get('app_id'));
+        const r = await clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL).GET(
+            '/v1/private/userreport/app/{app_id}/rating-medians',
+            {
+                params: {
+                    path: {
+                        app_id
+                    },
+                    query: {
+                        state: 'approved'
+                    }
+                }
+            }
+        );
+        if (r.error) {
+            log.error('Failed to get rating medians', 'app_id', app_id, 'error', r.error);
+            return fail(r.error.status || 502, {
+                message: r.error.detail || 'Failed to get rating medians'
+            });
+        }
+        return r.data;
+    },
     approveReport: async ({ request, cookies, fetch }) => {
         const formData = await request.formData();
         const id = formData.get('id');

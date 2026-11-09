@@ -52,11 +52,19 @@ type Order struct {
 	Direction OrderDirection
 }
 
+type RatingMedians struct {
+	TotalMedian             *models.ControllerSupportRating
+	ControllerSupportMedian *models.ControllerSupportRating
+	MixedInputMedian        *models.ControllerSupportRating
+	SIAPIMedian             *models.ControllerSupportRating
+}
+
 type DAL interface {
 	Insert(ctx context.Context, report *models.UserReport) (*models.UserReport, error)
 	Get(ctx context.Context, id uuid.UUID) (*models.UserReport, error)
 	Search(ctx context.Context, search UserReportSearch) (*UserReportSearchResult, error)
 	CountApprovedByUser(ctx context.Context, steamID uint64) (int64, error)
+	RatingMedians(ctx context.Context, appID uint32, state models.UserReportState) (*RatingMedians, error)
 	SetState(ctx context.Context, id uuid.UUID, state models.UserReportState, modEvent *models.ModEvent) (*models.UserReport, error)
 	Delete(ctx context.Context, id uuid.UUID, modEvent *models.ModEvent) (*models.UserReport, error)
 }
@@ -183,6 +191,18 @@ func (d *dal) CountApprovedByUser(ctx context.Context, steamID uint64) (int64, e
 		Where("steam_id = ? AND state = ?", steamID, models.UserReportStateApproved).
 		Count(&count).Error
 	return count, err
+}
+
+func (d *dal) RatingMedians(ctx context.Context, appID uint32, state models.UserReportState) (*RatingMedians, error) {
+	medians := &RatingMedians{}
+	err := d.db.WithContext(ctx).Model(&models.UserReport{}).
+		Select("CAST(ROUND(CAST(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY steam_input_db_rating_total) FILTER (WHERE steam_input_db_rating_total > 0) AS NUMERIC)) AS INTEGER) AS total_median, "+
+			"CAST(ROUND(CAST(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY controller_support_rating) FILTER (WHERE controller_support_rating > 0) AS NUMERIC)) AS INTEGER) AS controller_support_median, "+
+			"CAST(ROUND(CAST(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY mixed_input_rating) FILTER (WHERE mixed_input_rating > 0) AS NUMERIC)) AS INTEGER) AS mixed_input_median, "+
+			"CAST(ROUND(CAST(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY si_api_rating) FILTER (WHERE si_api_rating > 0) AS NUMERIC)) AS INTEGER) AS si_api_median").
+		Where("app_id = ? AND state = ?", appID, state).
+		Scan(medians).Error
+	return medians, err
 }
 
 func (d *dal) SetState(ctx context.Context, id uuid.UUID, state models.UserReportState, modEvent *models.ModEvent) (*models.UserReport, error) {

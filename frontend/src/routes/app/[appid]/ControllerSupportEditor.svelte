@@ -25,7 +25,7 @@ import SIAPIPlatinum from '#lib/components/ratings/steaminputapi/Platinum.svx';
 import SIAPISilver from '#lib/components/ratings/steaminputapi/Silver.svx';
 import SIAPIStone from '#lib/components/ratings/steaminputapi/Stone.svx';
 import { CONTROLLER_LIST } from '#lib/components/search/controllerlist.svelte';
-import { calculateCombinedRating, type SuggestedRatings } from '#lib/rating';
+import { calculateCombinedRating, type suggestRatings } from '#lib/rating';
 import { cubicOut } from 'svelte/easing';
 import { slide } from 'svelte/transition';
 
@@ -89,7 +89,7 @@ let {
 	headerAppInfo?: components['schemas']['AppItem'];
 	onApply?: (info: components['schemas']['SIDBControllerSupport']) => void;
 	showPreviewButton?: boolean;
-	suggestedRatings?: SuggestedRatings;
+	suggestedRatings?: ReturnType<typeof suggestRatings>;
 } = $props();
 let steaminputdbInfo = $derived.by(() => {
 	const draft = $state({
@@ -1459,7 +1459,7 @@ let previewAppInfo = $derived({
 			flex-flow: column nowrap;
 			align-items: stretch;
 			gap: 1em;
-			height: stretch;
+			flex: 1 0 auto;
 		}
 		& .mod-link-list {
 			display: grid;
@@ -1649,6 +1649,7 @@ textarea {
 	width: 100%;
 	min-height: 100%;
 	resize: vertical;
+	min-height: 192px;
 }
 
 button {

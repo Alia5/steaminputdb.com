@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { components } from '#lib/api/openapi';
 import { ControllerSupportRating, type ControllerSupportRatingValue } from '#lib/api/steaminputdbEnums';
-import { suggestedRatings } from '#lib/rating';
+import { suggestRatings } from '#lib/rating';
 import { cubicOut } from 'svelte/easing';
 import { slide } from 'svelte/transition';
 import AppInfoHeader from '../../../routes/app/[appid]/AppInfoHeader.svelte';
@@ -26,7 +26,7 @@ import RatingUnknown from '#lib/assets/ratings/RatingUnknown.svg?component';
 import { tooltip } from '#lib/attachments/tooltip.svelte';
 import { log } from '#lib/log';
 import { toast } from '#lib/toaster/toaster.svelte';
-import { enhance } from '$app/forms';
+import { deserialize, enhance } from '$app/forms';
 import { refreshAll } from '$app/navigation';
 import { resolve } from '$app/paths';
 
@@ -53,8 +53,33 @@ let open = $derived(!!reportId);
 
 const appInfo = $derived(infoAppIdMap[userReport.app_id!]!);
 
+let ratingMedians = $state<components['schemas']['RatingMedians']>();
+
+const loadRatingMedians = () => {
+	const fields = new FormData();
+	fields.set('app_id', `${userReport.app_id}`);
+	fetch(`${resolve('/pending-reports')}?/ratingMedians`, {
+		method: 'POST',
+		body: fields
+	})
+		.then(async (response) => {
+			const result = deserialize(await response.text());
+			if (result.type !== 'success') {
+				throw result;
+			}
+			ratingMedians = result.data as components['schemas']['RatingMedians'];
+		})
+		.catch((e) => {
+			log.error('Failed to get rating medians', 'app_id', userReport.app_id, 'error', e);
+			toast({
+				message: 'Failed to load rating medians',
+				color: 'firebrick'
+			});
+		});
+};
+
 let mergedSIDBInfo: components['schemas']['SIDBControllerSupport'] = $derived({
-	...mergeReport(appInfo?.steaminputdb_info, userReport)
+	...mergeReport(appInfo?.steaminputdb_info, userReport, ratingMedians)
 });
 
 let mergedAppInfo: components['schemas']['AppItem'] = $derived.by(() => {
@@ -71,11 +96,13 @@ let showUnmerged = $state(false);
 let previewAppInfo = $derived(showUnmerged ? infoAppIdMap[userReport.app_id!]! : mergedAppInfo);
 
 let updateInfoBlocker = $derived(
-	showUnmerged
-		? 'Merged game info must be displayed'
-		: JSON.stringify(mergedSIDBInfo).includes('EDIT USER NOTES')
-			? 'All "EDIT USER NOTES" headings must be removed from the notes'
-			: undefined
+	ratingMedians === undefined
+		? 'Rating medians are still loading'
+		: showUnmerged
+			? 'Merged game info must be displayed'
+			: JSON.stringify(mergedSIDBInfo).includes('EDIT USER NOTES')
+				? 'All "EDIT USER NOTES" headings must be removed from the notes'
+				: undefined
 );
 </script>
 
@@ -83,10 +110,12 @@ let updateInfoBlocker = $derived(
 	open={open}
 	--backdrop-filter="blur(4px)"
 	bind:dialog={dialog}
+	onOpen={loadRatingMedians}
 	onClose={() => {
 		reportId = undefined;
 		displayReport = true;
 		editingInfo = false;
+		ratingMedians = undefined;
 	}}
 >
 	<div class="wrapper">
@@ -510,7 +539,7 @@ let updateInfoBlocker = $derived(
 				<ControllerSupportEditor
 					appInfo={mergedAppInfo}
 					showPreviewButton={false}
-					suggestedRatings={suggestedRatings(appInfo?.steaminputdb_info, userReport)}
+					suggestedRatings={suggestRatings(ratingMedians, userReport)}
 					bind:editControllerSupport={editingInfo}
 					onApply={(info) => {
 						mergedSIDBInfo = info;
@@ -532,6 +561,9 @@ let updateInfoBlocker = $derived(
 	max-height: 90%;
 	width: 75%;
 	overflow: auto;
+	@media (orientation: portrait) {
+		width: auto;
+	}
 	& > :first-child {
 		display: grid;
 		place-items: center;

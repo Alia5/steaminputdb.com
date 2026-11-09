@@ -10,6 +10,7 @@ func RegisterRoutes(a huma.API, dal db.DAL, userInfoCache *memcache.Cache, appIn
 	SubmitUserReport(a, dal)
 	ListPendingUserReports(a, dal)
 	GetUserReport(a, dal)
+	GetRatingMedians(a, dal)
 	ApproveUserReport(a, dal, userInfoCache, appInfoCache)
 	DenyUserReport(a, dal, userInfoCache, appInfoCache)
 	DeleteUserReport(a, dal, userInfoCache, appInfoCache)

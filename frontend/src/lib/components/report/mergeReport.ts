@@ -1,5 +1,5 @@
 import type { components } from '#lib/api/openapi.js';
-import { suggestedRatings } from '#lib/rating.js';
+import { suggestRatings } from '#lib/rating.js';
 
 const NOTES_SEPARATOR = '\n\n---\n\n';
 const USER_NOTES_PREFIX = '## ⚠️ EDIT USER NOTES ⚠️\n\n';
@@ -70,13 +70,14 @@ const mergeSelection = <T, R extends {
 
 export const mergeReport = (
     siDBInfo: components['schemas']['SIDBControllerSupport'] | undefined,
-    report: components['schemas']['UserReport']
+    report: components['schemas']['UserReport'],
+    ratingMedians: components['schemas']['RatingMedians'] | undefined
 ): components['schemas']['SIDBControllerSupport'] => {
-    const suggested = suggestedRatings(siDBInfo, report);
+    const suggestedRatings = suggestRatings(ratingMedians, report);
     return {
         approved_user_report_count: siDBInfo?.approved_user_report_count ?? 0,
-        steaminputdb_rating_total: suggested.total,
-        controller_support_rating: suggested.controllerSupport,
+        steaminputdb_rating_total: suggestedRatings.total,
+        controller_support_rating: suggestedRatings.controllerSupport,
         controller_support_notes: joinNotes(
             siDBInfo?.controller_support_notes,
             report.general_notes
@@ -115,7 +116,7 @@ export const mergeReport = (
                 ?? siDBInfo?.mixed_input?.type,
             glyph_flicker: report.mixed_input?.glyph_flicker
                 ?? siDBInfo?.mixed_input?.glyph_flicker,
-            rating: suggested.mixedInput,
+            rating: suggestedRatings.mixedInput,
             notes: joinNotes(
                 siDBInfo?.mixed_input?.notes,
                 report.mixed_input?.notes
@@ -135,7 +136,7 @@ export const mergeReport = (
                 ?? siDBInfo?.steaminputapi_support?.camera_support,
             pixels_per_360: report.steaminputapi_support?.pixels_per_360
                 || siDBInfo?.steaminputapi_support?.pixels_per_360,
-            rating: suggested.steamInputAPI,
+            rating: suggestedRatings.steamInputAPI,
             notes: joinNotes(
                 siDBInfo?.steaminputapi_support?.notes,
                 report.steaminputapi_support?.notes

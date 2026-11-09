@@ -48,51 +48,14 @@ export const calculateCombinedRating = (
 
 };
 
-const NEWER_REPORT_BIAS = 2;
-
-export const weightedRating = (
-    current: ControllerSupportRatingValue | undefined,
-    reported: ControllerSupportRatingValue | undefined,
-    existingWeight: number
-) => {
-    if (reported === undefined || reported === ControllerSupportRating.None) {
-        return current;
-    }
-    if (current === undefined || current === ControllerSupportRating.None) {
-        return reported;
-    }
-    return Math.round(
-        (current * existingWeight + reported * NEWER_REPORT_BIAS) / (existingWeight + NEWER_REPORT_BIAS)
-    ) as ControllerSupportRatingValue;
-};
-
-export const suggestedRatings = (
-    siDBInfo: components['schemas']['SIDBControllerSupport'] | undefined,
+export const suggestRatings = (
+    ratingMedians: components['schemas']['RatingMedians'] | undefined,
     report: components['schemas']['UserReport']
-) => {
-    const existingWeight = Math.max(siDBInfo?.approved_user_report_count ?? 0, 1);
-    return {
-        total: weightedRating(
-            siDBInfo?.steaminputdb_rating_total,
-            report.rating.steaminputdb_rating_total,
-            existingWeight
-        ) ?? ControllerSupportRating.None,
-        controllerSupport: weightedRating(
-            siDBInfo?.controller_support_rating,
-            report.rating.controller_support_rating,
-            existingWeight
-        ) ?? ControllerSupportRating.None,
-        mixedInput: weightedRating(
-            siDBInfo?.mixed_input?.rating,
-            report.mixed_input?.rating,
-            existingWeight
-        ),
-        steamInputAPI: weightedRating(
-            siDBInfo?.steaminputapi_support?.rating,
-            report.steaminputapi_support?.rating,
-            existingWeight
-        )
-    };
-};
-
-export type SuggestedRatings = ReturnType<typeof suggestedRatings>;
+) => ({
+    total: ratingMedians?.total_median ?? calculateCombinedRating(report),
+    controllerSupport: ratingMedians?.controller_support_median
+        ?? report.rating.controller_support_rating
+        ?? ControllerSupportRating.None,
+    mixedInput: ratingMedians?.mixed_input_median ?? report.mixed_input?.rating,
+    steamInputAPI: ratingMedians?.steaminputapi_median ?? report.steaminputapi_support?.rating
+});
