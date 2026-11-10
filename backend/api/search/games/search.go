@@ -44,6 +44,16 @@ Without ` + "`steaminputdb_info`" + `-filters, requests bypass SteamInputDBs own
 
 func Handler(ctx context.Context, dal db.DAL, req *SearchAppsRequest) (*SearchAppsResponse, error) {
 
+	if req.Body.Order != nil && req.Body.Order.By == AppOrderByControllerSupportRating {
+		filter := req.Body.Filter.SteamInputDB
+		noFilter := filter == nil || *filter == (SteamInputDBInfoFilter{})
+		if noFilter && strings.TrimSpace(req.Body.QueryText) == "" {
+			req.Body.Filter.SteamInputDB = &SteamInputDBInfoFilter{
+				IsSteamInputDbEnhanced: new(true),
+			}
+		}
+	}
+
 	if req.Body.Filter.SteamInputDB != nil {
 		return searchLocalDB(ctx, dal, req)
 	}
