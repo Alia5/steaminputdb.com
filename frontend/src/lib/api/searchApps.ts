@@ -39,8 +39,8 @@ export const fetchApps = async (
                 raw: false,
                 page: pageNum,
                 order: {
-                    by: (rankby || 'default') as 'default'
-                    // direction: 'desc'
+                    by: (rankby || 'default') as 'default',
+                    direction: rankby === 'controller_support_rating' ? 'desc' : undefined
                 },
                 include: {
                     assets: true,
