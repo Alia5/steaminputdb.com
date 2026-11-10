@@ -11,6 +11,7 @@ import {
 	SteamInputType
 } from '#lib/api/steaminputdbEnums.js';
 import IcoHaptics from '#lib/assets/icohaptics.svg?component';
+import IcoMixedInput from '#lib/assets/mixedinput.svg?component';
 import RatingBronze from '#lib/assets/ratings/RatingBronze.svg?component';
 import RatingCoal from '#lib/assets/ratings/RatingCoal.svg?component';
 import RatingGold from '#lib/assets/ratings/RatingGold.svg?component';
@@ -513,38 +514,147 @@ afterNavigate(({ shallow, type }) => {
 										{/if}
 									{/if}
 								</div>
-								<div
-									class="rating"
-									{@attach tooltip({
-										snippet: controllerSupportRatingHelp,
-										snippetInDefaultBackground: true,
-										autoPlacement: true,
-										outDelay: 200,
-										arrow: true,
-										arrowFollowCursor: true
-									})}
-								>
-									{#if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Platinum}
-										<RatingPlatinum />
-										<span style="color: #afd5e0;">Platinum</span>
-									{:else if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Gold}
-										<RatingGold />
-										<span style="color: #d4a74f;">Gold</span>
-									{:else if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Silver}
-										<RatingSilver />
-										<span style="color: silver;">Silver</span>
-									{:else if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Bronze}
-										<RatingBronze />
-										<span style="color: #b1865b;">Bronze</span>
-									{:else if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Stone}
-										<RatingCoal />
-										<span>Coal</span>
-									{:else if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Wood}
-										<RatingNoSupport style="color: firebrick;" />
-										<span>No controller support</span>
+								<div class="rating">
+									{#if !item.store_url_path}
+										<div>
+											<RatingUnknown />
+											<span>Not yet rated</span>
+										</div>
 									{:else}
-										<RatingUnknown />
-										<span>Not yet rated</span>
+										{#if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Platinum}
+											<div>
+												<RatingPlatinum />
+												<span style="color: #afd5e0;">Platinum</span>
+											</div>
+										{:else if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Gold}
+											<div>
+												<RatingGold />
+												<span style="color: #d4a74f;">Gold</span>
+											</div>
+										{:else if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Silver}
+											<div>
+												<RatingSilver />
+												<span style="color: silver;">Silver</span>
+											</div>
+										{:else if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Bronze}
+											<div>
+												<RatingBronze />
+												<span style="color: #b1865b;">Bronze</span>
+											</div>
+										{:else if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Stone}
+											<div>
+												<RatingCoal />
+												<span>Coal</span>
+											</div>
+										{:else if item.steaminputdb_info?.steaminputdb_rating_total === ControllerSupportRating.Wood}
+											<div>
+												<RatingNoSupport style="color: firebrick;" />
+												<span>No controller support</span>
+											</div>
+										{:else}
+											<div>
+												<RatingUnknown />
+												<span>Not yet rated</span>
+											</div>
+										{/if}
+										<div>
+											{#if item.steaminputdb_info?.controller_support_rating}
+												<div>
+													{#if item.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Platinum}
+														<RatingPlatinum />
+														<IcoXbox
+															style="width: 1.4em; height: 1.4em; color: #afd5e0;"
+														/>
+													{:else if item.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Gold}
+														<RatingGold />
+														<IcoXbox
+															style="width: 1.4em; height: 1.4em; color: #d4a74f;"
+														/>
+													{:else if item.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Silver}
+														<RatingSilver />
+														<IcoXbox
+															style="width: 1.4em; height: 1.4em; color: silver;"
+														/>
+													{:else if item.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Bronze}
+														<RatingBronze />
+														<IcoXbox
+															style="width: 1.4em; height: 1.4em; color: #b1865b;"
+														/>
+													{:else if item.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Stone}
+														<RatingCoal />
+														<IcoXbox style="width: 1.4em; height: 1.4em;" />
+													{:else if item.steaminputdb_info?.controller_support_rating === ControllerSupportRating.Wood}
+														<RatingNoSupport style="color: firebrick;" />
+														<IcoXbox style="width: 1.4em; height: 1.4em;" />
+													{:else}
+														<RatingUnknown />
+														<IcoXbox style="width: 1.4em; height: 1.4em;" />
+													{/if}
+												</div>
+											{/if}
+											{#if item.steaminputdb_info?.mixed_input?.rating}
+												<div>
+													{#if item.steaminputdb_info?.mixed_input?.rating === ControllerSupportRating.Platinum}
+														<RatingPlatinum />
+														<IcoMixedInput
+															style="width: 1.4em; height: 1.4em; color: #afd5e0;"
+														/>
+													{:else if item.steaminputdb_info?.mixed_input?.rating === ControllerSupportRating.Gold}
+														<RatingGold />
+														<IcoMixedInput
+															style="width: 1.4em; height: 1.4em; color: #d4a74f;"
+														/>
+													{:else if item.steaminputdb_info?.mixed_input?.rating === ControllerSupportRating.Silver}
+														<RatingSilver />
+														<IcoMixedInput
+															style="width: 1.4em; height: 1.4em; color: silver;"
+														/>
+													{:else if item.steaminputdb_info?.mixed_input?.rating === ControllerSupportRating.Bronze}
+														<RatingBronze />
+														<IcoMixedInput
+															style="width: 1.4em; height: 1.4em; color: #b1865b;"
+														/>
+													{:else if item.steaminputdb_info?.mixed_input?.rating === ControllerSupportRating.Stone}
+														<RatingCoal />
+														<IcoMixedInput style="width: 1.4em; height: 1.4em;" />
+													{:else if item.steaminputdb_info?.mixed_input?.rating === ControllerSupportRating.Wood}
+														<RatingNoSupport style="color: firebrick;" />
+														<IcoMixedInput style="width: 1.4em; height: 1.4em;" />
+													{/if}
+												</div>
+											{/if}
+											{#if item.steaminputdb_info?.steaminputapi_support?.rating}
+												<div>
+													{#if item.steaminputdb_info?.steaminputapi_support?.rating === ControllerSupportRating.Platinum}
+														<RatingPlatinum />
+														<IcoSIAPI
+															style="width: 1.4em; height: 1.4em; color: #afd5e0;"
+														/>
+													{:else if item.steaminputdb_info?.steaminputapi_support?.rating === ControllerSupportRating.Gold}
+														<RatingGold />
+														<IcoSIAPI
+															style="width: 1.4em; height: 1.4em; color: #d4a74f;"
+														/>
+													{:else if item.steaminputdb_info?.steaminputapi_support?.rating === ControllerSupportRating.Silver}
+														<RatingSilver />
+														<IcoSIAPI
+															style="width: 1.4em; height: 1.4em; color: silver;"
+														/>
+													{:else if item.steaminputdb_info?.steaminputapi_support?.rating === ControllerSupportRating.Bronze}
+														<RatingBronze />
+														<IcoSIAPI
+															style="width: 1.4em; height: 1.4em; color: #b1865b;"
+														/>
+													{:else if item.steaminputdb_info?.steaminputapi_support?.rating === ControllerSupportRating.Stone}
+														<RatingCoal />
+														<IcoSIAPI style="width: 1.4em; height: 1.4em;" />
+													{:else if item.steaminputdb_info?.steaminputapi_support?.rating === ControllerSupportRating.Wood}
+														<RatingNoSupport style="color: firebrick;" />
+														<IcoSIAPI style="width: 1.4em; height: 1.4em;" />
+													{/if}
+												</div>
+											{/if}
+										</div>
 									{/if}
 								</div>
 							</div>
@@ -576,23 +686,6 @@ afterNavigate(({ shallow, type }) => {
 		{/if}
 	</search>
 </main>
-
-{#snippet controllerSupportRatingHelp()}
-	<div
-		style="display: grid; place-items: center; max-width: 80svw; filter: drop-shadow(0 0 0.3rem rgba(0, 0, 0, 0.5));"
-	>
-		<p style="text-align: center; font-size: 1.2em; font-weight: bold; margin-bottom: 0.5em;">
-			Controller support rating
-		</p>
-		<p style="text-align: center;">
-			The controller support rating system is a work and progress and to be determined
-		</p>
-		<p style="text-align: center;">
-			Ratings will be based on a set of criteria including native controller support, SteamInputAPI,
-			glyphs, and mixed input support.
-		</p>
-	</div>
-{/snippet}
 
 {#snippet hwFeature(feature: number)}
 	<span class="feature">
@@ -830,15 +923,68 @@ a {
 }
 
 .rating {
-	display: grid;
-	align-items: end;
 	align-self: center;
-	gap: 0.5em;
 	margin: 0 auto;
-	justify-self: center;
-	height: auto;
-	width: 12ch;
-	text-align: center;
+	height: fit-content;
+	min-width: calc(3 * 2.4em + 2ch);
+	display: grid;
+	place-items: center;
+	color: var(--text-color);
+	& > :first-child {
+		display: grid;
+		place-items: center;
+
+		& > :global(svg) {
+			max-height: 6.66em;
+			width: 6.66em;
+			filter: drop-shadow(1px 2px 2px rgb(0 0 0 / 0.5));
+		}
+		& span {
+			color: var(--text-color-dark);
+			white-space: nowrap;
+			font-size: 1.6em;
+			font-weight: bold;
+			text-align: center;
+			filter: drop-shadow(2px 2px 0px black) drop-shadow(-1px -1px 0px black)
+				drop-shadow(2px 0 1px black) drop-shadow(0 2px 1px black);
+		}
+		& :global(> *) {
+			grid-row: 1 / span 1;
+			grid-column: 1 / span 1;
+		}
+	}
+	& > :nth-child(2) {
+		display: flex;
+		flex-flow: row nowrap;
+		gap: 1ch;
+		align-items: center;
+		justify-content: center;
+
+		& > div {
+			display: grid;
+			place-items: center;
+			color: var(--text-color-dark);
+
+			& :global(> *) {
+				grid-row: 1;
+				grid-column: 1;
+			}
+			& :global(> :last-child) {
+				z-index: 10;
+			}
+		}
+		& :global(svg:first-of-type) {
+			margin-top: 1em;
+			height: 2.4em;
+			width: 2.4em;
+			filter: drop-shadow(1px 2px 2px rgb(0 0 0 / 0.5));
+		}
+		& :global(svg:last-of-type) {
+			margin-top: 1em;
+			filter: drop-shadow(2px 2px 0px rgb(0 0 0 / 0.5)) drop-shadow(-1px -1px 0px black)
+				drop-shadow(1px 0 1px black) drop-shadow(0 1px 1px black);
+		}
+	}
 }
 
 .info {
