@@ -14,6 +14,8 @@ import (
 	"strings"
 	"time"
 
+	_ "embed"
+
 	"github.com/Alia5/steaminputdb.com/api/steam/auth"
 	"github.com/Alia5/steaminputdb.com/config"
 	"github.com/Alia5/steaminputdb.com/db"
@@ -50,6 +52,9 @@ type JWTClaims struct {
 type LoginResponse struct {
 	auth.UserJWTInfo
 }
+
+//go:embed logindesc.md
+var apiDescription string
 
 type Response struct {
 	Body        LoginResponse
@@ -94,7 +99,7 @@ func registerRoutes(a huma.API, dal db.DAL, loginURL string) {
 			Path:        "/v1/steam/login",
 			Tags:        []string{"steam auth"},
 			Summary:     "Log in with Steam",
-			Description: `Authenticate user via Steam OpenID and return JWT token in Cookie`,
+			Description: apiDescription,
 			// Hidden:      os.Getenv("DEV") != "1",
 			Errors: []int{
 				http.StatusUnauthorized, http.StatusBadGateway,
