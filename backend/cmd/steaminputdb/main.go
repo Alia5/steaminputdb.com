@@ -16,6 +16,7 @@ import (
 
 	"github.com/Alia5/steaminputdb.com/api"
 	"github.com/Alia5/steaminputdb.com/api/apikey"
+	"github.com/Alia5/steaminputdb.com/api/ratelimit"
 	"github.com/Alia5/steaminputdb.com/api/steam"
 	"github.com/Alia5/steaminputdb.com/config"
 	"github.com/Alia5/steaminputdb.com/db"
@@ -226,7 +227,12 @@ func main() {
 	})
 
 	hAPI.UseMiddleware(apikey.Middleware(hAPI, dal))
-	api.RegisterAPI(hAPI, dal)
+	rateLimit := ratelimit.Middleware(hAPI, dal)
+	rateLimited := huma.NewGroup(hAPI)
+	rateLimited.UseSimpleModifier(func(op *huma.Operation) {
+		op.Middlewares = append(op.Middlewares, rateLimit)
+	})
+	api.RegisterAPI(rateLimited, dal)
 
 	// use kong for parsing, ignore humas config parser
 	cli := humacli.New(func(h humacli.Hooks, _ *struct{}) {

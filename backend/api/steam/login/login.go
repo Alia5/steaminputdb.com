@@ -95,7 +95,7 @@ func registerRoutes(a huma.API, dal db.DAL, loginURL string) {
 			Tags:        []string{"steam auth"},
 			Summary:     "Log in with Steam",
 			Description: `Authenticate user via Steam OpenID and return JWT token in Cookie`,
-			Hidden:      os.Getenv("DEV") != "1",
+			// Hidden:      os.Getenv("DEV") != "1",
 			Errors: []int{
 				http.StatusUnauthorized, http.StatusBadGateway,
 			},
@@ -248,9 +248,15 @@ func handler(dal db.DAL, loginURL string) func(ctx context.Context, req *OpenIDR
 		}
 
 		if req.Body == nil {
+
+			url := "http://localhost:8889/v1/ping#access_token="
+			if os.Getenv("DEV") != "1" {
+				url = "https://api.steaminputdb.com/v1/ping#access_token="
+			}
+
 			return &Response{
 				Status:      http.StatusFound,
-				URL:         "http://localhost:8889/v1/ping#access_token=" + tokenString,
+				URL:         url + tokenString,
 				TokenCookie: cookie,
 			}, nil
 		}
