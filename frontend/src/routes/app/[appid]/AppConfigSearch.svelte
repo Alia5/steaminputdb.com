@@ -209,8 +209,8 @@ onMount(() => {
 								<span>
 									<span>{@render controllertype({ item })}</span>
 									{#if item.lifetime_playtime_seconds}
-										<span
-											>{formatDistance(
+										<span>
+											{formatDistance(
 												new Date((item.lifetime_playtime_seconds ?? 0) * 1000),
 												new Date(0)
 											)}
@@ -346,7 +346,7 @@ search {
 		left: 0;
 		right: 0;
 		top: 0;
-		height: min(100%, 100dvh);
+		height: max(100%, 100dvh);
 		background: var(--background-noise);
 		z-index: -1;
 		opacity: 0.5;

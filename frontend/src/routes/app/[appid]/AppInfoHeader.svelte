@@ -284,11 +284,11 @@ let {
 							{/if}
 							<li>Total Rating is a weighted average</li>
 						</ul>
-						<span style="margin-top: 0.5em;"
-							>Learn more how <a href={resolve('/faq#ratings')} rel="noopener" target="_blank"
-								>rating tiers</a
-							> work</span
-						>
+						<span style="margin-top: 0.5em;">
+							Learn more how <a href={resolve('/faq#ratings')} rel="noopener" target="_blank">
+								rating tiers
+							</a> work
+						</span>
 					</div>
 				{/snippet}
 				<div
@@ -644,7 +644,6 @@ section.app-header {
 
 			object-fit: cover;
 			object-position: center;
-			width: 100%;
 			box-shadow: 0 0.2em 0.7em 0em var(--shadow-color);
 
 			& img {
@@ -658,7 +657,6 @@ section.app-header {
 			object-fit: cover;
 			object-position: center;
 			overflow: hidden;
-			width: fit-content;
 		}
 
 		& > .info {
