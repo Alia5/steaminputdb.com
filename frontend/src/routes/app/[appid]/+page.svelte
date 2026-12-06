@@ -172,7 +172,7 @@ afterNavigate(() => {
 			<meta name="twitter:image:alt" content="SteamInputDB - {appInfo?.name ?? page.params.appid}" />
 		{/if}
 	{/if}
-	<svelte:element this={"script"} type="application/ld+json">
+	<svelte:element this={'script'} type="application/ld+json">
 		{createAppSchemaJsonLd({
 			appId: page.params.appid ?? '',
 			appName: appInfo?.name ?? page.params.appid ?? '',
@@ -218,6 +218,7 @@ afterNavigate(() => {
 		{/if}
 		<div class="edit-info-buttons">
 			{#if data.userInfo}
+				<strong>Data wrong? Report it!</strong>
 				<a
 					class="button edit-info-button"
 					href={resolve('/app/[appid]/report', {
@@ -226,6 +227,8 @@ afterNavigate(() => {
 				>
 					<IcoReport style="width: 1.2em; height: 1.2em; " />Submit Report
 				</a>
+			{:else}
+				<strong>Data wrong? <a href={resolve('/login')}>Log in</a> and submit a Report!</strong>
 			{/if}
 			{#if isAllowedEditInfo}
 				{#if !editControllerSupport}
@@ -311,6 +314,7 @@ main {
 	gap: 0.5em;
 	justify-content: flex-end;
 	width: 100%;
+	align-items: center;
 
 	& .edit-info-button {
 		font-weight: bold;
