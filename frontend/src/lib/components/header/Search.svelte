@@ -179,13 +179,13 @@ form {
 dialog[open] {
 	--oversize: 50%;
 	--corner-radius: 1em;
+	max-width: 100%;
 	position: absolute;
 	top: 100%;
 	left: 50%;
 	min-height: 2em;
 	translate: -50% 0;
 	width: calc(100% + var(--oversize));
-	max-width: 100dvw;
 	z-index: -10;
 
 	padding-top: 0.5em;
