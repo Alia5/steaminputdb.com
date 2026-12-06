@@ -247,7 +247,7 @@ a {
 	padding: calc(0.5 * var(--gap)) calc(0.5 * var(--gap));
 	column-gap: 1em;
 	row-gap: 0;
-	grid-template-columns: 33% 66%;
+	grid-template-columns: 25% 75%;
 	color: var(--text-color);
 	position: relative;
 	isolation: isolate;
@@ -273,7 +273,7 @@ a {
 	overflow: hidden;
 	white-space: nowrap;
 	&:is(.game) {
-		font-size: 1.5em;
+		font-size: 1.2em;
 		align-self: center;
 	}
 	&:is(.config) {
@@ -323,7 +323,7 @@ a {
 	& > :last-child {
 		display: grid;
 		place-items: center;
-		max-width: 35%;
+		max-width: 20%;
 		padding: 0.5em;
 		height: 100%;
 		filter: drop-shadow(1px 0.1em 2px rgb(0 0 0 / 0.5)) drop-shadow(0 0px 8px rgb(0 0 0 / 0.5));
