@@ -17,7 +17,7 @@ This website is not affiliated with Valve Corporation or Steam.
 We use cookies to keep your session active.  
 
 **How can I verify this is legitimate?**  
-When you click the sign in button, you will be redirected to <https://steamcommunity.com>  
+When you click the sign in button, you will be redirected to [https://steamcommunity.com](https://steamcommunity.com)  
     _(Please verify the URL before entering your credentials)_  
 If you are already signed into Steam, you can simply click `Sign In` without entering your password.  
 SteamInputDB never receives your username or password.  
