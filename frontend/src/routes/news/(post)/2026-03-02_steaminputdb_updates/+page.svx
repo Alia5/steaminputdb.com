@@ -8,6 +8,7 @@ date: 2026-03-02
 
 import Author from '#lib/components/author.svelte';
 const ogimgSrc = "/ogimage.png";
+const { title, lead, date } = metadata;
 
 </script>
 

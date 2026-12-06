@@ -9,6 +9,7 @@ hero: /ogimage.png?enhanced&w=400
 
 import Author from '#lib/components/author.svelte';
 const ogimgSrc = "/ogimage.png";
+const { title, lead, date } = metadata;
 
 </script>
 

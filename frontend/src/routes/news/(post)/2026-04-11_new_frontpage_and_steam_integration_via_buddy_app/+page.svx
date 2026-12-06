@@ -14,7 +14,7 @@ import IcoLinux from '~icons/mdi/linux';
 import IcoSteam from '~icons/mdi/steam';
 
 const ogimgSrc = "/hero_images/hot_configs_and_buddy.png";
-
+const { title, lead, date, hero } = metadata;
 
 </script>
 

@@ -1,15 +1,13 @@
 // import adapter from '@sveltejs/adapter-static';
-import adapter from '@sveltejs/adapter-node';
-
-import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
-import { mdsvex } from "mdsvex";
-import rehypeExternalLinks from 'rehype-external-links';
-import remarkGfm from "remark-gfm";
+import { external_links } from '@mdsvex/plugin-external-links';
 import svg from '@poppanator/sveltekit-svg';
+import adapter from '@sveltejs/adapter-node';
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { playwright } from '@vitest/browser-playwright';
 import { existsSync } from 'fs';
+import { mdsvex } from 'mdsvex';
 import Unfonts from 'unplugin-fonts/vite';
 import Icons from 'unplugin-icons/vite';
 import { defineConfig } from 'vitest/config';
@@ -35,20 +33,18 @@ export default defineConfig({
     },
     plugins: [
         enhancedImages(),
+        mdsvex({
+            smart_punctuation: true,
+            plugins: [external_links({ rel: ['nofollow'], target: '_blank' })]
+        }),
         sveltekit({
             compilerOptions: { runes: true, experimental: { async: true } },
             // pages: '../backend/frontend/dist',
             // assets: '../backend/frontend/dist',
             // fallback: 'index.html'
-            extensions: [".svelte", ".svx"],
+            extensions: ['.svelte', '.svx'],
             preprocess: [
-                vitePreprocess({ style: true }),
-                mdsvex({
-                    remarkPlugins: [[remarkGfm, {}]],
-                    rehypePlugins: [
-                        [rehypeExternalLinks, { rel: ['nofollow'], target: '_blank' }]
-                    ]
-                })
+                vitePreprocess({ style: true })
             ],
             adapter: adapter({})
         }),

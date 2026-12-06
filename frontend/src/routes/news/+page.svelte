@@ -63,8 +63,8 @@ const sortedByDate = Object.entries(articlePages).sort(([, a], [, b]) => {
 				<div style="scale: 0.9;">
 					<Author date={meta.date} author={meta.author} />
 				</div>
-			</div></a
-		>
+			</div>
+		</a>
 	{/each}
 </main>
 
