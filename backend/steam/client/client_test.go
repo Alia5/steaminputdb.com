@@ -8,11 +8,12 @@ import (
 	"fmt"
 	"io"
 	"net"
-	"sync"
+	"net/http/httptest"
 	"syscall"
 	"testing"
 	"time"
 
+	"golang.org/x/net/websocket"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -165,33 +166,10 @@ func TestSteamClient_OutageAndRecoveryOnSameClient(t *testing.T) {
 }
 
 func TestDoReconnectDoesNotDisconnectOnInternalTimeoutCancel(t *testing.T) {
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatalf("listen failed: %v", err)
-	}
-	t.Cleanup(func() { _ = ln.Close() })
-
-	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		conn, err := ln.Accept()
-		if err != nil {
-			return
-		}
-		defer func() { _ = conn.Close() }()
-
-		encryptResult := bytes.NewBuffer(nil)
-		if err := binary.Write(encryptResult, binary.LittleEndian, eResultOK); err != nil {
-			return
-		}
-		if err := writeProtoBodyPacket(conn, EMsg_k_EMsgChannelEncryptResult, encryptResult.Bytes()); err != nil {
-			return
-		}
-
+	cm := httptest.NewServer(websocket.Handler(func(conn *websocket.Conn) {
 		for {
-			payload, err := readFramedPacket(conn)
-			if err != nil {
+			var payload []byte
+			if err := websocket.Message.Receive(conn, &payload); err != nil {
 				return
 			}
 			pkt, err := parsePacket(payload)
@@ -204,12 +182,12 @@ func TestDoReconnectDoesNotDisconnectOnInternalTimeoutCancel(t *testing.T) {
 				}
 			}
 		}
-	}()
-	t.Cleanup(wg.Wait)
+	}))
+	t.Cleanup(cm.Close)
 
 	oldDiscover := discoverCM
 	discoverCM = func(context.Context) (string, error) {
-		return ln.Addr().String(), nil
+		return "ws://" + cm.Listener.Addr().String() + cmWebSocketPath, nil
 	}
 	t.Cleanup(func() { discoverCM = oldDiscover })
 
@@ -234,23 +212,7 @@ func TestDoReconnectDoesNotDisconnectOnInternalTimeoutCancel(t *testing.T) {
 	}
 }
 
-func readFramedPacket(conn net.Conn) ([]byte, error) {
-	var hdr [8]byte
-	if _, err := io.ReadFull(conn, hdr[:]); err != nil {
-		return nil, err
-	}
-	pLen := binary.LittleEndian.Uint32(hdr[:4])
-	if binary.LittleEndian.Uint32(hdr[4:]) != tcpMagic {
-		return nil, errInvalidTCPMagic
-	}
-	payload := make([]byte, pLen)
-	if _, err := io.ReadFull(conn, payload); err != nil {
-		return nil, err
-	}
-	return payload, nil
-}
-
-func writeProtoPacket(conn net.Conn, eMsg EMsg, hdr *CMsgProtoBufHeader, body proto.Message) error {
+func writeProtoPacket(conn *websocket.Conn, eMsg EMsg, hdr *CMsgProtoBufHeader, body proto.Message) error {
 	hdrBytes, err := proto.Marshal(hdr)
 	if err != nil {
 		return err
@@ -268,39 +230,5 @@ func writeProtoPacket(conn net.Conn, eMsg EMsg, hdr *CMsgProtoBufHeader, body pr
 	}
 	payload.Write(hdrBytes)
 	payload.Write(bodyBytes)
-
-	framed := bytes.NewBuffer(nil)
-	if err := binary.Write(framed, binary.LittleEndian, uint32(payload.Len())); err != nil {
-		return err
-	}
-	if err := binary.Write(framed, binary.LittleEndian, tcpMagic); err != nil {
-		return err
-	}
-	framed.Write(payload.Bytes())
-
-	_, err = conn.Write(framed.Bytes())
-	return err
-}
-
-func writeProtoBodyPacket(conn net.Conn, eMsg EMsg, body []byte) error {
-	payload := bytes.NewBuffer(nil)
-	if err := binary.Write(payload, binary.LittleEndian, uint32(eMsg)|protoMask); err != nil {
-		return err
-	}
-	if err := binary.Write(payload, binary.LittleEndian, uint32(0)); err != nil {
-		return err
-	}
-	payload.Write(body)
-
-	framed := bytes.NewBuffer(nil)
-	if err := binary.Write(framed, binary.LittleEndian, uint32(payload.Len())); err != nil {
-		return err
-	}
-	if err := binary.Write(framed, binary.LittleEndian, tcpMagic); err != nil {
-		return err
-	}
-	framed.Write(payload.Bytes())
-
-	_, err := conn.Write(framed.Bytes())
-	return err
+	return websocket.Message.Send(conn, payload.Bytes())
 }

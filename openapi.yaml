@@ -280,6 +280,16 @@ components:
         - small
         - large
       type: object
+    CLocalizationToken:
+      additionalProperties: false
+      properties:
+        language:
+          format: int32
+          minimum: 0
+          type: integer
+        localized_string:
+          type: string
+      type: object
     CPublishedFile_GetDetails_Response:
       additionalProperties: false
       properties:
@@ -307,6 +317,81 @@ components:
           minimum: 0
           type: integer
       title: CPublishedFile_QueryFiles_Response
+      type: object
+    CSeasonPass:
+      additionalProperties: false
+      properties:
+        appid:
+          format: int32
+          minimum: 0
+          type: integer
+        milestones:
+          items:
+            $ref: "#/components/schemas/CSeasonPassMilestone"
+          type:
+            - array
+            - "null"
+      type: object
+    CSeasonPassDateAndDisplay:
+      additionalProperties: false
+      properties:
+        coming_soon_display_type:
+          type: string
+        rtime:
+          format: int32
+          minimum: 0
+          type: integer
+      type: object
+    CSeasonPassMilestone:
+      additionalProperties: false
+      properties:
+        appid:
+          format: int32
+          minimum: 0
+          type: integer
+        backfilled_release:
+          type: boolean
+        coming_soon_appid:
+          format: int32
+          minimum: 0
+          type: integer
+        dates:
+          items:
+            $ref: "#/components/schemas/CSeasonPassDateAndDisplay"
+          type:
+            - array
+            - "null"
+        event_gid:
+          format: int64
+          minimum: 0
+          type: integer
+        image:
+          items:
+            $ref: "#/components/schemas/CLocalizationToken"
+          type:
+            - array
+            - "null"
+        milestone_desc:
+          items:
+            $ref: "#/components/schemas/CLocalizationToken"
+          type:
+            - array
+            - "null"
+        milestone_id:
+          format: int32
+          type: integer
+        rtime_complete:
+          format: int32
+          minimum: 0
+          type: integer
+        shipped:
+          type: boolean
+        title:
+          items:
+            $ref: "#/components/schemas/CLocalizationToken"
+          type:
+            - array
+            - "null"
       type: object
     CStoreBrowse_GetItems_Response:
       additionalProperties: false
@@ -2022,6 +2107,24 @@ components:
             - array
             - "null"
       type: object
+    SteamAward:
+      additionalProperties: false
+      properties:
+        award_year:
+          format: int32
+          type: integer
+        localization:
+          $ref: "#/components/schemas/SteamAward_Localization"
+        voteid:
+          format: int32
+          type: integer
+      type: object
+    SteamAward_Localization:
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+      type: object
     SteamInputAPISupport:
       additionalProperties: false
       properties:
@@ -2236,7 +2339,17 @@ components:
           type: integer
         ignored:
           type: boolean
+        ignored_creator:
+          type: boolean
+        nonpreferred_product_early_access:
+          type: boolean
+        nonpreferred_product_prepurchase:
+          type: boolean
+        nonpreferred_product_software:
+          type: boolean
         nonpreferred_product_type:
+          type: boolean
+        nonpreferred_product_vr:
           type: boolean
         not_in_users_language:
           type: boolean
@@ -2248,12 +2361,33 @@ components:
     StoreGameRating:
       additionalProperties: false
       properties:
+        agency:
+          format: int32
+          type: integer
+        agency_rating:
+          format: int32
+          type: integer
+        banned:
+          type: boolean
+        content_survey_notes:
+          type: string
+        descriptor_images:
+          items:
+            format: int32
+            type: integer
+          type:
+            - array
+            - "null"
         descriptors:
           items:
             type: string
           type:
             - array
             - "null"
+        esrb_online_interactions_not_rated:
+          type: boolean
+        esrb_online_music_not_rated:
+          type: boolean
         image_target:
           type: string
         image_url:
@@ -2265,6 +2399,13 @@ components:
         required_age:
           format: int32
           type: integer
+        survey_interactive_elements:
+          items:
+            format: int32
+            type: integer
+          type:
+            - array
+            - "null"
         type:
           type: string
         use_age_gate:
@@ -2300,9 +2441,11 @@ components:
           type:
             - array
             - "null"
+        extra_details:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails"
         free_weekend:
           $ref: "#/components/schemas/StoreItem_FreeWeekend"
-        full_description:
+        full_description_bbcode:
           type: string
         game_count:
           format: int32
@@ -2310,6 +2453,10 @@ components:
           type: integer
         game_rating:
           $ref: "#/components/schemas/StoreGameRating"
+        gid:
+          format: int64
+          minimum: 0
+          type: integer
         id:
           format: int32
           minimum: 0
@@ -2333,12 +2480,6 @@ components:
             - "null"
         internal_name:
           type: string
-        invalid_purchase_options:
-          items:
-            $ref: "#/components/schemas/StoreItem_PurchaseOption"
-          type:
-            - array
-            - "null"
         is_coming_soon:
           type: boolean
         is_early_access:
@@ -2358,8 +2499,28 @@ components:
             - "null"
         name:
           type: string
+        optin_registration_tags:
+          items:
+            $ref: "#/components/schemas/StoreItem_OptInRegistrationTags"
+          type:
+            - array
+            - "null"
+        package_groups:
+          items:
+            $ref: "#/components/schemas/StoreItem_PackageGroup"
+          type:
+            - array
+            - "null"
         platforms:
           $ref: "#/components/schemas/StoreItem_Platforms"
+        purchase_description_bbcode:
+          type: string
+        purchase_notes:
+          items:
+            $ref: "#/components/schemas/StoreItem_PurchaseNote"
+          type:
+            - array
+            - "null"
         purchase_options:
           items:
             $ref: "#/components/schemas/StoreItem_PurchaseOption"
@@ -2379,6 +2540,8 @@ components:
         store_url_path:
           type: string
         store_url_path_override:
+          type: string
+        store_url_slug:
           type: string
         success:
           format: int32
@@ -2441,6 +2604,10 @@ components:
           format: int32
           minimum: 0
           type: integer
+        salepagegid:
+          format: int64
+          minimum: 0
+          type: integer
         tagid:
           format: int32
           minimum: 0
@@ -2455,12 +2622,22 @@ components:
           type: string
         community_icon:
           type: string
+        creator_home_background:
+          type: string
+        edition_comparison:
+          type: string
         header:
+          type: string
+        header_2x:
           type: string
         hero_capsule:
           type: string
         hero_capsule_2x:
           type: string
+        last_modified:
+          format: int32
+          minimum: 0
+          type: integer
         library_capsule:
           type: string
         library_capsule_2x:
@@ -2471,6 +2648,8 @@ components:
           type: string
         main_capsule:
           type: string
+        main_capsule_2x:
+          type: string
         package_header:
           type: string
         page_background:
@@ -2480,6 +2659,8 @@ components:
         raw_page_background:
           type: string
         small_capsule:
+          type: string
+        small_capsule_2x:
           type: string
       type: object
     StoreItem_BasicInfo:
@@ -2493,6 +2674,30 @@ components:
           type:
             - array
             - "null"
+        featured_creator_home_apps:
+          items:
+            $ref: "#/components/schemas/StoreItem_BasicInfo_FeaturedCreatorHomeApp"
+          type:
+            - array
+            - "null"
+        featured_creator_home_clan_account_ids:
+          items:
+            format: int32
+            minimum: 0
+            type: integer
+          type:
+            - array
+            - "null"
+        featured_creator_home_first_app_reason:
+          format: int32
+          type: integer
+        featured_creator_home_sort:
+          format: int32
+          type: integer
+        first_franchise_clan_account_id:
+          format: int32
+          minimum: 0
+          type: integer
         franchises:
           items:
             $ref: "#/components/schemas/StoreItem_BasicInfo_CreatorHomeLink"
@@ -2517,6 +2722,18 @@ components:
           type: integer
         name:
           type: string
+      type: object
+    StoreItem_BasicInfo_FeaturedCreatorHomeApp:
+      additionalProperties: false
+      properties:
+        appid:
+          format: int32
+          minimum: 0
+          type: integer
+        creator_clan_account_id:
+          format: int32
+          minimum: 0
+          type: integer
       type: object
     StoreItem_Categories:
       additionalProperties: false
@@ -2546,9 +2763,583 @@ components:
             - array
             - "null"
       type: object
+    StoreItem_Demo:
+      additionalProperties: false
+      properties:
+        appid:
+          format: int32
+          minimum: 0
+          type: integer
+        label:
+          type: string
+        show_above_purchase:
+          type: boolean
+      type: object
+    StoreItem_ExtraDetails:
+      additionalProperties: false
+      properties:
+        ai_generation_service:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_AIGeneratedContentService"
+        anticheat:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_Anticheat"
+        cast_and_crew:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_CastAndCrew"
+        content_survey_ai_notes:
+          type: string
+        content_survey_notes:
+          type: string
+        controller_wizard_complete:
+          type: boolean
+        dlc_for_purchase:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_DLCForPurchase"
+        drm_activation_limit:
+          type: string
+        drm_third_party_type:
+          type: string
+        early_access:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_EarlyAccess"
+        episode:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_Episode"
+        eula:
+          items:
+            $ref: "#/components/schemas/StoreItem_ExtraDetails_Eula"
+          type:
+            - array
+            - "null"
+        event_spotlight:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_EventSpotlight"
+        hardware_compatibility:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_HardwareCompatibility"
+        has_community_hub:
+          type: boolean
+        interactive_elements:
+          items:
+            format: int32
+            type: integer
+          type:
+            - array
+            - "null"
+        item_store_eligible:
+          type: boolean
+        item_store_show_featured:
+          type: boolean
+        legal_notice_bbcode:
+          type: string
+        links_and_info:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_LinksAndInfo"
+        master_sub:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_MasterSub"
+        metacritic:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_Metacritic"
+        music_album:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_MusicAlbum"
+        no_mouse_keyboard_support:
+          type: boolean
+        partner_awards_bbcode:
+          type: string
+        points_shop_eligible:
+          type: boolean
+        press_review:
+          items:
+            $ref: "#/components/schemas/StoreItem_ExtraDetails_PressReview"
+          type:
+            - array
+            - "null"
+        public_branch_time_updated:
+          format: int32
+          minimum: 0
+          type: integer
+        refund_checks_ea_playtime:
+          type: boolean
+        running_time_minutes:
+          format: int32
+          minimum: 0
+          type: integer
+        sale_pages:
+          items:
+            $ref: "#/components/schemas/StoreItem_ExtraDetails_SalePage"
+          type:
+            - array
+            - "null"
+        season_pass:
+          $ref: "#/components/schemas/CSeasonPass"
+        seasons:
+          items:
+            $ref: "#/components/schemas/StoreItem_ExtraDetails_Season"
+          type:
+            - array
+            - "null"
+        section:
+          items:
+            $ref: "#/components/schemas/StoreItem_ExtraDetails_PageSection"
+          type:
+            - array
+            - "null"
+        steam_award:
+          items:
+            $ref: "#/components/schemas/SteamAward"
+          type:
+            - array
+            - "null"
+        system_requirements:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_SystemRequirements"
+        user_account_third_party:
+          type: string
+        user_account_third_party_link_to_steam:
+          type: boolean
+        vetted:
+          type: boolean
+        video_extras_note:
+          format: int32
+          type: integer
+      type: object
+    StoreItem_ExtraDetails_AIGeneratedContentService:
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        url:
+          type: string
+      type: object
+    StoreItem_ExtraDetails_Anticheat:
+      additionalProperties: false
+      properties:
+        boot_protection:
+          type: boolean
+        boot_protection_name:
+          type: string
+        kernel_mode:
+          type: boolean
+        name:
+          type: string
+        name_loc:
+          type: string
+        uninstall_completely:
+          type: boolean
+      type: object
+    StoreItem_ExtraDetails_CastAndCrew:
+      additionalProperties: false
+      properties:
+        actors:
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+        directors:
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+        music:
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+        producers:
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+        writers:
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+      type: object
+    StoreItem_ExtraDetails_DLCForPurchase:
+      additionalProperties: false
+      properties:
+        dependencies:
+          items:
+            $ref: "#/components/schemas/StoreItem_ExtraDetails_DLCForPurchase_Dependency"
+          type:
+            - array
+            - "null"
+        dlc:
+          items:
+            $ref: "#/components/schemas/StoreItem_ExtraDetails_DLCForPurchase_DLC"
+          type:
+            - array
+            - "null"
+        dlc_count:
+          format: int32
+          minimum: 0
+          type: integer
+        formatted_total_price:
+          type: string
+        packageid:
+          format: int32
+          minimum: 0
+          type: integer
+      type: object
+    StoreItem_ExtraDetails_DLCForPurchase_DLC:
+      additionalProperties: false
+      properties:
+        appid:
+          format: int32
+          minimum: 0
+          type: integer
+        content_descriptorids:
+          items:
+            format: int32
+            type: integer
+          type:
+            - array
+            - "null"
+        highlight_reason:
+          format: int32
+          type: integer
+        packageid:
+          format: int32
+          minimum: 0
+          type: integer
+      type: object
+    StoreItem_ExtraDetails_DLCForPurchase_Dependency:
+      additionalProperties: false
+      properties:
+        appid:
+          format: int32
+          minimum: 0
+          type: integer
+        packageid:
+          format: int32
+          minimum: 0
+          type: integer
+        required:
+          type: boolean
+      type: object
+    StoreItem_ExtraDetails_EarlyAccess:
+      additionalProperties: false
+      properties:
+        community_bbcode:
+          type: string
+        current_state_bbcode:
+          type: string
+        description_bbcode:
+          type: string
+        full_version_bbcode:
+          type: string
+        how_long_bbcode:
+          type: string
+        pricing_bbcode:
+          type: string
+        why_bbcode:
+          type: string
+      type: object
+    StoreItem_ExtraDetails_Episode:
+      additionalProperties: false
+      properties:
+        hide_details:
+          type: boolean
+        number:
+          type: string
+        type:
+          format: int32
+          type: integer
+      type: object
+    StoreItem_ExtraDetails_Eula:
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        url:
+          type: string
+      type: object
+    StoreItem_ExtraDetails_EventSpotlight:
+      additionalProperties: false
+      properties:
+        announcement_gid:
+          format: int64
+          minimum: 0
+          type: integer
+        clan_account_id:
+          format: int32
+          minimum: 0
+          type: integer
+        event_gid:
+          format: int64
+          minimum: 0
+          type: integer
+      type: object
+    StoreItem_ExtraDetails_HardwareCompatibility:
+      additionalProperties: false
+      properties:
+        steam_deck_blog_url:
+          type: string
+        steam_deck_tests:
+          items:
+            $ref: "#/components/schemas/StoreItem_ExtraDetails_HardwareCompatibility_TestResult"
+          type:
+            - array
+            - "null"
+        steam_frame_tests:
+          items:
+            $ref: "#/components/schemas/StoreItem_ExtraDetails_HardwareCompatibility_TestResult"
+          type:
+            - array
+            - "null"
+        steam_machine_tests:
+          items:
+            $ref: "#/components/schemas/StoreItem_ExtraDetails_HardwareCompatibility_TestResult"
+          type:
+            - array
+            - "null"
+        steam_os_tests:
+          items:
+            $ref: "#/components/schemas/StoreItem_ExtraDetails_HardwareCompatibility_SteamOSTestResult"
+          type:
+            - array
+            - "null"
+      type: object
+    StoreItem_ExtraDetails_HardwareCompatibility_SteamOSTestResult:
+      additionalProperties: false
+      properties:
+        display_type:
+          format: int32
+          type: integer
+        loc_token:
+          type: string
+      type: object
+    StoreItem_ExtraDetails_HardwareCompatibility_TestResult:
+      additionalProperties: false
+      properties:
+        display_type:
+          format: int32
+          type: integer
+        loc_token:
+          type: string
+      type: object
+    StoreItem_ExtraDetails_LinksAndInfo:
+      additionalProperties: false
+      properties:
+        achievement_count:
+          format: int32
+          minimum: 0
+          type: integer
+        achievements_visible:
+          type: boolean
+        available_documents:
+          items:
+            format: int32
+            type: integer
+          type:
+            - array
+            - "null"
+        genreids:
+          items:
+            format: int32
+            minimum: 0
+            type: integer
+          type:
+            - array
+            - "null"
+        health_warning_url:
+          type: string
+        manufacturers:
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+        online_manual_url:
+          type: string
+        privacy_policy_url:
+          type: string
+        stats_url:
+          type: string
+        website:
+          type: string
+      type: object
+    StoreItem_ExtraDetails_MasterSub:
+      additionalProperties: false
+      properties:
+        badge_image:
+          type: string
+        has_purchase_option:
+          type: boolean
+        more_info_page:
+          type: string
+      type: object
+    StoreItem_ExtraDetails_Metacritic:
+      additionalProperties: false
+      properties:
+        always_show:
+          type: boolean
+        score:
+          format: int32
+          minimum: 0
+          type: integer
+        url:
+          type: string
+      type: object
+    StoreItem_ExtraDetails_MusicAlbum:
+      additionalProperties: false
+      properties:
+        artist:
+          type: string
+        composer:
+          type: string
+        label:
+          type: string
+        other_credits:
+          type: string
+        tracks:
+          items:
+            $ref: "#/components/schemas/StoreItem_ExtraDetails_MusicAlbum_Track"
+          type:
+            - array
+            - "null"
+      type: object
+    StoreItem_ExtraDetails_MusicAlbum_Track:
+      additionalProperties: false
+      properties:
+        disc_number:
+          format: int32
+          minimum: 0
+          type: integer
+        duration_seconds:
+          format: int32
+          minimum: 0
+          type: integer
+        name:
+          type: string
+        other_name:
+          type: string
+        track_number:
+          format: int32
+          minimum: 0
+          type: integer
+      type: object
+    StoreItem_ExtraDetails_PageSection:
+      additionalProperties: false
+      properties:
+        banner:
+          format: int32
+          type: integer
+        content_bbcode:
+          type: string
+        label:
+          type: string
+      type: object
+    StoreItem_ExtraDetails_PressReview:
+      additionalProperties: false
+      properties:
+        quote:
+          type: string
+        score:
+          type: string
+        site:
+          type: string
+        url:
+          type: string
+      type: object
+    StoreItem_ExtraDetails_SalePage:
+      additionalProperties: false
+      properties:
+        clan_account_id:
+          format: int32
+          minimum: 0
+          type: integer
+        event_gid:
+          format: int64
+          minimum: 0
+          type: integer
+      type: object
+    StoreItem_ExtraDetails_Season:
+      additionalProperties: false
+      properties:
+        episode_appids:
+          items:
+            format: int32
+            minimum: 0
+            type: integer
+          type:
+            - array
+            - "null"
+        index:
+          format: int32
+          type: integer
+        name:
+          type: string
+      type: object
+    StoreItem_ExtraDetails_SystemRequirements:
+      additionalProperties: false
+      properties:
+        platforms:
+          items:
+            $ref: "#/components/schemas/StoreItem_ExtraDetails_SystemRequirements_PlatformRequirements"
+          type:
+            - array
+            - "null"
+      type: object
+    StoreItem_ExtraDetails_SystemRequirements_PlatformRequirements:
+      additionalProperties: false
+      properties:
+        minimum:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_SystemRequirements_Requirements"
+        platform:
+          format: int32
+          type: integer
+        recommended:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_SystemRequirements_Requirements"
+        requires_64bit:
+          type: boolean
+        requires_apple_silicon:
+          type: boolean
+        unsupported_os_note:
+          format: int32
+          type: integer
+      type: object
+    StoreItem_ExtraDetails_SystemRequirements_Requirements:
+      additionalProperties: false
+      properties:
+        broadband:
+          type: boolean
+        directx:
+          type: string
+        graphics:
+          type: string
+        legacy_bbcode:
+          type: string
+        memory:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_SystemRequirements_Size"
+        notes:
+          type: string
+        os_version:
+          type: string
+        os_version_unsupported:
+          type: boolean
+        processor:
+          type: string
+        sound_card:
+          type: string
+        storage:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_SystemRequirements_Size"
+        storage_hq:
+          $ref: "#/components/schemas/StoreItem_ExtraDetails_SystemRequirements_Size"
+        vr_support:
+          type: string
+      type: object
+    StoreItem_ExtraDetails_SystemRequirements_Size:
+      additionalProperties: false
+      properties:
+        amount:
+          type: string
+        units:
+          type: string
+      type: object
     StoreItem_FreeWeekend:
       additionalProperties: false
       properties:
+        appid:
+          format: int32
+          minimum: 0
+          type: integer
         end_time:
           format: int32
           minimum: 0
@@ -2564,6 +3355,18 @@ components:
       additionalProperties: false
       properties:
         included_apps:
+          items:
+            $ref: "#/components/schemas/StoreItem"
+          type:
+            - array
+            - "null"
+        included_bundles:
+          items:
+            $ref: "#/components/schemas/StoreItem"
+          type:
+            - array
+            - "null"
+        included_creators:
           items:
             $ref: "#/components/schemas/StoreItem"
           type:
@@ -2587,12 +3390,45 @@ components:
         url:
           type: string
       type: object
+    StoreItem_OptInRegistrationTags:
+      additionalProperties: false
+      properties:
+        optin_name:
+          type: string
+        values:
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+      type: object
+    StoreItem_PackageGroup:
+      additionalProperties: false
+      properties:
+        display_type:
+          format: int32
+          type: integer
+        dropdown_description_bbcode:
+          type: string
+        dropdown_title:
+          type: string
+        heading:
+          type: string
+        name:
+          type: string
+      type: object
     StoreItem_Platforms:
       additionalProperties: false
       properties:
         mac:
           type: boolean
         steam_deck_compat_category:
+          format: int32
+          type: integer
+        steam_frame_compat_category:
+          format: int32
+          type: integer
+        steam_machine_compat_category:
           format: int32
           type: integer
         steam_os_compat_category:
@@ -2612,6 +3448,8 @@ components:
           type: boolean
         oculus_rift:
           type: boolean
+        show_optional_vr_mode_notice:
+          type: boolean
         valve_index:
           type: boolean
         vrhmd:
@@ -2620,6 +3458,27 @@ components:
           type: boolean
         windows_mr:
           type: boolean
+      type: object
+    StoreItem_Playtest:
+      additionalProperties: false
+      properties:
+        appid:
+          format: int32
+          minimum: 0
+          type: integer
+        is_open:
+          type: boolean
+      type: object
+    StoreItem_PurchaseNote:
+      additionalProperties: false
+      properties:
+        highlighted:
+          type: boolean
+        text_bbcode:
+          type: string
+        type:
+          format: int32
+          type: integer
       type: object
     StoreItem_PurchaseOption:
       additionalProperties: false
@@ -2636,6 +3495,9 @@ components:
         bundleid:
           format: int32
           type: integer
+        combined_discount_pct:
+          format: int32
+          type: integer
         discount_pct:
           format: int32
           type: integer
@@ -2644,11 +3506,21 @@ components:
           type: integer
         formatted_final_price:
           type: string
+        formatted_lowest_recent_price:
+          type: string
         formatted_original_price:
           type: string
         formatted_price_before_bundle_discount:
           type: string
+        free_to_keep_base_package:
+          format: int32
+          minimum: 0
+          type: integer
         free_to_keep_ends:
+          format: int32
+          minimum: 0
+          type: integer
+        free_with_master_sub_appid:
           format: int32
           minimum: 0
           type: integer
@@ -2658,6 +3530,10 @@ components:
           format: int32
           type: integer
         is_commercial_license:
+          type: boolean
+        is_edition:
+          type: boolean
+        is_free_license:
           type: boolean
         is_free_to_keep:
           type: boolean
@@ -2669,10 +3545,17 @@ components:
         original_price_in_cents:
           format: int64
           type: integer
+        package_group:
+          type: string
         packageid:
           format: int32
           type: integer
         price_before_bundle_discount:
+          format: int64
+          type: integer
+        price_cannot_be_displayed_as_discount:
+          type: boolean
+        price_to_base_discount_on:
           format: int64
           type: integer
         purchase_option_name:
@@ -2698,6 +3581,10 @@ components:
           format: int32
           minimum: 0
           type: integer
+        master_sub_appid:
+          format: int32
+          minimum: 0
+          type: integer
       type: object
     StoreItem_PurchaseOption_RecurrenceInfo:
       additionalProperties: false
@@ -2720,6 +3607,18 @@ components:
           format: int32
           type: integer
       type: object
+    StoreItem_RelatedF2P:
+      additionalProperties: false
+      properties:
+        appid:
+          format: int32
+          minimum: 0
+          type: integer
+        description_text:
+          type: string
+        header_text:
+          type: string
+      type: object
     StoreItem_RelatedItems:
       additionalProperties: false
       properties:
@@ -2731,10 +3630,40 @@ components:
           type:
             - array
             - "null"
+        demos:
+          items:
+            $ref: "#/components/schemas/StoreItem_Demo"
+          type:
+            - array
+            - "null"
+        dlc_parent_appids:
+          items:
+            format: int32
+            minimum: 0
+            type: integer
+          type:
+            - array
+            - "null"
         parent_appid:
           format: int32
           minimum: 0
           type: integer
+        playtests:
+          items:
+            $ref: "#/components/schemas/StoreItem_Playtest"
+          type:
+            - array
+            - "null"
+        provides_engine_appid:
+          items:
+            format: int32
+            minimum: 0
+            type: integer
+          type:
+            - array
+            - "null"
+        related_f2p:
+          $ref: "#/components/schemas/StoreItem_RelatedF2P"
         standalone_demo_appid:
           items:
             format: int32
@@ -2743,10 +3672,20 @@ components:
           type:
             - array
             - "null"
+        standalone_demos:
+          items:
+            $ref: "#/components/schemas/StoreItem_Demo"
+          type:
+            - array
+            - "null"
       type: object
     StoreItem_ReleaseInfo:
       additionalProperties: false
       properties:
+        advance_access_date:
+          format: int32
+          minimum: 0
+          type: integer
         coming_soon_display:
           type: string
         custom_release_date_message:
@@ -2777,6 +3716,14 @@ components:
           format: int32
           minimum: 0
           type: integer
+        release_from_early_access_date:
+          format: int32
+          minimum: 0
+          type: integer
+        release_from_early_access_style:
+          format: int32
+          minimum: 0
+          type: integer
         steam_release_date:
           format: int32
           minimum: 0
@@ -2785,6 +3732,8 @@ components:
     StoreItem_Reviews:
       additionalProperties: false
       properties:
+        counts_all_purchases:
+          type: boolean
         summary_filtered:
           $ref: "#/components/schemas/StoreItem_Reviews_StoreReviewSummary"
         summary_language_specific:
@@ -2827,6 +3776,11 @@ components:
     StoreItem_Screenshots_Screenshot:
       additionalProperties: false
       properties:
+        alt_text:
+          type: string
+        category:
+          format: int32
+          type: integer
         filename:
           type: string
         ordinal:
@@ -2896,6 +3850,8 @@ components:
             - "null"
         all_ages:
           type: boolean
+        captions_manifest:
+          type: string
         microtrailer:
           items:
             $ref: "#/components/schemas/StoreItem_Trailers_VideoSource"
@@ -2905,6 +3861,8 @@ components:
         screenshot_full:
           type: string
         screenshot_medium:
+          type: string
+        screenshot_small:
           type: string
         trailer_480p:
           items:
@@ -2917,6 +3875,10 @@ components:
           type: integer
         trailer_category:
           format: int32
+          type: integer
+        trailer_id:
+          format: int32
+          minimum: 0
           type: integer
         trailer_max:
           items:

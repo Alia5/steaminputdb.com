@@ -2,21 +2,18 @@ package client
 
 import (
 	"bytes"
-	"crypto/aes"
-	"crypto/cipher"
 	"encoding/binary"
 	"errors"
 	"fmt"
-	"io"
 	"net"
-	"sync"
+	"net/url"
 	"time"
 
+	"golang.org/x/net/websocket"
 	"google.golang.org/protobuf/proto"
 )
 
 const (
-	tcpMagic   uint32 = 0x31305456
 	protoMask  uint32 = 0x80000000
 	eMsgMask   uint32 = 0x7FFFFFFF
 	msgHdrSize        = 20
@@ -24,9 +21,8 @@ const (
 )
 
 var (
-	errInvalidTCPMagic = errors.New("invalid tcp magic")
-	errPacketTooShort  = errors.New("packet too short")
-	errHeaderExceeds   = errors.New("proto header exceeds packet")
+	errPacketTooShort = errors.New("packet too short")
+	errHeaderExceeds  = errors.New("proto header exceeds packet")
 )
 
 type packet struct {
@@ -61,69 +57,39 @@ func parsePacket(data []byte) (*packet, error) {
 	return &packet{eMsg: eMsg, header: hdr, body: data[8+hLen:]}, nil
 }
 
+// Steam stopped completing logons on TCP CMs on 2026-12-15 (ClientLogon answers EResult ServiceUnavailable),
+// GetCMListForConnect lists only "websockets" CMs. WebSocket CMs run over TLS, one message per binary frame,
+// without the TCP channel encryption handshake (SteamKit2 WebSocketConnection).
 type connection struct {
-	conn           *net.TCPConn
-	ciph           cipher.Block
-	mu             sync.RWMutex
-	writeMu        sync.Mutex
-	tempSessionKey []byte
-	sessionID      int32
-	steamID        uint64
+	conn      *websocket.Conn
+	sessionID int32
+	steamID   uint64
 }
 
-func dial(addr string, timeout time.Duration) (*connection, error) {
-	conn, err := net.DialTimeout("tcp", addr, timeout)
+func dial(cmURL string, timeout time.Duration) (*connection, error) {
+	location, err := url.Parse(cmURL)
 	if err != nil {
 		return nil, err
 	}
-	return &connection{conn: conn.(*net.TCPConn)}, nil
+	// CMs refuse the handshake with 403 for a wss:// Origin and accept an https:// one.
+	config, err := websocket.NewConfig(cmURL, "https://"+location.Hostname())
+	if err != nil {
+		return nil, err
+	}
+	config.Dialer = &net.Dialer{
+		Timeout: timeout,
+	}
+	conn, err := websocket.DialConfig(config)
+	if err != nil {
+		return nil, err
+	}
+	return &connection{conn: conn}, nil
 }
 
 func (c *connection) read() ([]byte, error) {
-	var hdr [8]byte
-	if _, err := io.ReadFull(c.conn, hdr[:]); err != nil {
-		return nil, err
-	}
-	pLen := binary.LittleEndian.Uint32(hdr[:4])
-	if binary.LittleEndian.Uint32(hdr[4:]) != tcpMagic {
-		return nil, fmt.Errorf("%w: %x", errInvalidTCPMagic, hdr[4:])
-	}
-	buf := make([]byte, pLen)
-	if _, err := io.ReadFull(c.conn, buf); err != nil {
-		return nil, err
-	}
-	c.mu.RLock()
-	defer c.mu.RUnlock()
-	if c.ciph != nil {
-		buf = symmetricDecrypt(c.ciph, buf)
-	}
-	return buf, nil
-}
-
-func (c *connection) write(data []byte) error {
-	c.mu.RLock()
-	if c.ciph != nil {
-		var err error
-		if data, err = symmetricEncrypt(c.ciph, data); err != nil {
-			c.mu.RUnlock()
-			return err
-		}
-	}
-	c.mu.RUnlock()
-	buf := new(bytes.Buffer)
-	_ = binary.Write(buf, binary.LittleEndian, uint32(len(data)))
-	_ = binary.Write(buf, binary.LittleEndian, tcpMagic)
-	buf.Write(data)
-	c.writeMu.Lock()
-	_, err := c.conn.Write(buf.Bytes())
-	c.writeMu.Unlock()
-	return err
-}
-
-func (c *connection) setEncryptionKey(key []byte) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.ciph, _ = aes.NewCipher(key)
+	var payload []byte
+	err := websocket.Message.Receive(c.conn, &payload)
+	return payload, err
 }
 
 func (c *connection) writeProtoMsg(eMsg EMsg, body proto.Message, jobID ...uint64) error {
@@ -153,7 +119,7 @@ func (c *connection) writeProtoMsg(eMsg EMsg, body proto.Message, jobID ...uint6
 	_ = binary.Write(buf, binary.LittleEndian, uint32(len(hdrBytes)))
 	buf.Write(hdrBytes)
 	buf.Write(bodyBytes)
-	return c.write(buf.Bytes())
+	return websocket.Message.Send(c.conn, buf.Bytes())
 }
 
 func (c *connection) close() error { return c.conn.Close() }

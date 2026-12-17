@@ -4,12 +4,10 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
-	"crypto/rand"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"hash/crc32"
 	"io"
 	"log/slog"
 	mrand "math/rand/v2"
@@ -25,30 +23,25 @@ import (
 )
 
 const (
-	ProtocolVersion uint32 = 65580
+	ProtocolVersion uint32 = 65581
 	OSTypeLinux     uint32 = 203
 
-	encryptProtoVersion uint32 = 1
-	encryptKeySize      uint32 = 128
-	sessionKeyLen              = 32
-	eUniversePublic     uint32 = 1
-	eResultOK           int32  = 1
-	defaultHeartbeat    int32  = 5
-	cmListURL                  = "https://api.steampowered.com/ISteamDirectory/GetCMList/v1/?cellId=0"
-	connectAttempts            = 3
-	connectTimeout             = 3 * time.Second
+	eResultOK        int32 = 1
+	defaultHeartbeat int32 = 5
+	cmListURL              = "https://api.steampowered.com/ISteamDirectory/GetCMList/v1/?cellId=0"
+	cmWebSocketPath        = "/cmsocket/"
+	connectAttempts        = 3
+	connectTimeout         = 3 * time.Second
 
 	steamIDAnon       = uint64(1)<<56 | uint64(10)<<52
 	steamIDIndividual = uint64(1)<<56 | uint64(1)<<52 | uint64(1)<<32
 )
 
 var (
-	ErrUnexpectedUniverse = errors.New("unexpected universe")
-	ErrEncryptionFailed   = errors.New("encryption failed")
-	ErrLoginFailed        = errors.New("login failed")
-	ErrNoCMServers        = errors.New("no CM servers returned")
-	ErrDisconnected       = errors.New("disconnected")
-	discoverCM            = getRandomCM
+	ErrLoginFailed  = errors.New("login failed")
+	ErrNoCMServers  = errors.New("no CM servers returned")
+	ErrDisconnected = errors.New("disconnected")
+	discoverCM      = getRandomCM
 )
 
 type Client interface {
@@ -66,12 +59,12 @@ type client struct {
 	cancel      context.CancelFunc
 	mu          sync.Mutex
 	done        chan struct{}
-	encrypted   chan error
 	pending     map[uint64]chan *packet
 	pendingEMsg map[EMsg]chan *packet
 	pendingMu   sync.Mutex
 	nextJobID   atomic.Uint64
 	loggedIn    bool
+	machineID   []byte
 
 	reconnectMu   sync.Mutex
 	autoReconnect atomic.Bool
@@ -82,9 +75,9 @@ type client struct {
 func New() Client {
 	c := &client{
 		done:        make(chan struct{}),
-		encrypted:   make(chan error, 1),
 		pending:     make(map[uint64]chan *packet),
 		pendingEMsg: make(map[EMsg]chan *packet),
+		machineID:   newMachineID(),
 	}
 	c.nextJobID.Store(1)
 	return c
@@ -115,18 +108,17 @@ func (c *client) Connect(ctx context.Context) error {
 func (c *client) connectOnce(ctx context.Context) error {
 	c.mu.Lock()
 	c.done = make(chan struct{})
-	c.encrypted = make(chan error, 1)
 	c.mu.Unlock()
 
 	ctx, cancel := context.WithCancel(ctx)
 
-	addr, err := discoverCM(ctx)
+	cmURL, err := discoverCM(ctx)
 	if err != nil {
 		cancel()
 		return fmt.Errorf("discover CM: %w", err)
 	}
-	slog.Info("connecting to CM", "addr", addr)
-	conn, err := dial(addr, connectTimeout)
+	slog.Info("connecting to CM", "url", cmURL)
+	conn, err := dial(cmURL, connectTimeout)
 	if err != nil {
 		cancel()
 		return fmt.Errorf("dial: %w", err)
@@ -138,19 +130,6 @@ func (c *client) connectOnce(ctx context.Context) error {
 	c.mu.Unlock()
 
 	go c.readLoop(conn)
-	select {
-	case err := <-c.encrypted:
-		if err != nil {
-			c.Disconnect()
-			return err
-		}
-	case <-time.After(connectTimeout):
-		c.Disconnect()
-		return fmt.Errorf("handshake: %w", context.DeadlineExceeded)
-	case <-ctx.Done():
-		c.Disconnect()
-		return ctx.Err()
-	}
 	return nil
 }
 
@@ -171,10 +150,10 @@ func (c *client) Login(ctx context.Context, details LoginDetails) error {
 		ProtocolVersion: new(ProtocolVersion),
 		ClientOsType:    new(OSTypeLinux),
 		ClientLanguage:  &details.Language,
+		MachineId:       c.machineID,
 	}
 	if details.Anonymous {
 		conn.steamID = steamIDAnon
-		req.AnonUserTargetAccountName = new("anonymous")
 	} else {
 		conn.steamID = steamIDIndividual
 		req.AccessToken = &details.RefreshToken
@@ -378,10 +357,6 @@ func (c *client) handlePacket(data []byte) error {
 		return err
 	}
 	switch pkt.eMsg {
-	case EMsg_k_EMsgChannelEncryptRequest:
-		return c.handleEncryptRequest(pkt)
-	case EMsg_k_EMsgChannelEncryptResult:
-		return c.handleEncryptResult(pkt)
 	case EMsg_k_EMsgMulti:
 		return c.handleMulti(pkt)
 	default:
@@ -407,69 +382,6 @@ func (c *client) handlePacket(data []byte) error {
 		} else {
 			slog.Debug("unhandled message", "eMsg", pkt.eMsg, "jobID", jobID)
 		}
-	}
-	return nil
-}
-
-func (c *client) handleEncryptRequest(pkt *packet) error {
-	r := bytes.NewReader(pkt.body)
-	var skip, universe uint32
-	_ = binary.Read(r, binary.LittleEndian, &skip)
-	_ = binary.Read(r, binary.LittleEndian, &universe)
-	if universe != eUniversePublic {
-		return fmt.Errorf("%w: %d", ErrUnexpectedUniverse, universe)
-	}
-	sessionKey := make([]byte, sessionKeyLen)
-	if _, err := rand.Read(sessionKey); err != nil {
-		return err
-	}
-	c.mu.Lock()
-	conn := c.conn
-	if conn == nil {
-		c.mu.Unlock()
-		return ErrDisconnected
-	}
-	conn.tempSessionKey = sessionKey
-	c.mu.Unlock()
-	enc, err := rsaEncryptSessionKey(sessionKey)
-	if err != nil {
-		return err
-	}
-	buf := new(bytes.Buffer)
-	_ = binary.Write(buf, binary.LittleEndian, uint32(EMsg_k_EMsgChannelEncryptResponse))
-	_ = binary.Write(buf, binary.LittleEndian, jobIDNone)
-	_ = binary.Write(buf, binary.LittleEndian, jobIDNone)
-	_ = binary.Write(buf, binary.LittleEndian, encryptProtoVersion)
-	_ = binary.Write(buf, binary.LittleEndian, encryptKeySize)
-	buf.Write(enc)
-	_ = binary.Write(buf, binary.LittleEndian, crc32.ChecksumIEEE(enc))
-	_ = binary.Write(buf, binary.LittleEndian, uint32(0))
-	return conn.write(buf.Bytes())
-}
-
-func (c *client) handleEncryptResult(pkt *packet) error {
-	var result int32
-	_ = binary.Read(bytes.NewReader(pkt.body), binary.LittleEndian, &result)
-	if result != eResultOK {
-		err := fmt.Errorf("%w: %d", ErrEncryptionFailed, result)
-		select {
-		case c.encrypted <- err:
-		default:
-		}
-		return err
-	}
-	c.mu.Lock()
-	conn := c.conn
-	if conn == nil {
-		c.mu.Unlock()
-		return ErrDisconnected
-	}
-	conn.setEncryptionKey(conn.tempSessionKey)
-	conn.tempSessionKey = nil
-	c.mu.Unlock()
-	select {
-	case c.encrypted <- nil:
-	default:
 	}
 	return nil
 }
@@ -525,8 +437,8 @@ type cmListResponse struct {
 	Response cmListResponseData `json:"response"`
 }
 type cmListResponseData struct {
-	ServerList []string `json:"serverlist"`
-	Result     uint32   `json:"result"`
+	ServerListWebsockets []string `json:"serverlist_websockets"`
+	Result               uint32   `json:"result"`
 }
 
 func getRandomCM(ctx context.Context) (string, error) {
@@ -543,8 +455,8 @@ func getRandomCM(ctx context.Context) (string, error) {
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		return "", err
 	}
-	if result.Response.Result != 1 || len(result.Response.ServerList) == 0 {
+	if result.Response.Result != 1 || len(result.Response.ServerListWebsockets) == 0 {
 		return "", ErrNoCMServers
 	}
-	return result.Response.ServerList[mrand.IntN(len(result.Response.ServerList))], nil
+	return "wss://" + result.Response.ServerListWebsockets[mrand.IntN(len(result.Response.ServerListWebsockets))] + cmWebSocketPath, nil
 }
