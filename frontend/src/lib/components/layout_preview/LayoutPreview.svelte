@@ -11,10 +11,17 @@ import LayersAndSets from './layersAndSets.svelte';
 import PresetPreview from './presetPreview.svelte';
 
 import { browser } from '$app/env';
+import hljs from 'highlight.js';
+
 import IconHelp from '~icons/material-symbols/help-outline';
 import IcoDropDown from '~icons/mdi/chevron-down';
 import BPMSelect from '../BPM_Select/BPM_Select.svelte';
 import BPMOption from '../BPM_Select/BPM_option.svelte';
+import { registerVDFLang } from './hljs-vdf';
+
+import darkCode from 'highlight.js/styles/atom-one-dark.min.css?url';
+import lightCode from 'highlight.js/styles/magula.min.css?url';
+import { themeSelection } from '../theme/toggle.svelte';
 
 const {
 	vdfLink
@@ -24,6 +31,10 @@ const {
 
 let vdfPromise = $state<Promise<LayoutFile | undefined>>();
 let parsedVdf = $derived(await vdfPromise);
+let rawVdf = $state<string | undefined>();
+
+registerVDFLang();
+
 onMount(() => {
 	vdfPromise = (async () => {
 		// await new Promise((resolve) => setTimeout(resolve, 5000));
@@ -31,6 +42,7 @@ onMount(() => {
 			return;
 		}
 		const vdf = await fetch(vdfLink).then((resp) => resp.text());
+		rawVdf = vdf;
 		const res = parse<LayoutFile>(vdf);
 		selectedSetName =
 			Object.keys(res.controller_mappings.actions ?? {})[0] ??
@@ -201,38 +213,65 @@ const findModeShiftTriggers = (source: string): string[] => {
 	}
 	return [...triggers];
 };
+
+let previewType = $state<'preview' | 'text'>('preview');
+$effect(() => {
+	if (previewType === 'text') {
+		hljs.highlightAll();
+	}
+});
 </script>
+
+<svelte:head>
+	{#if themeSelection.darkMode}
+		<link rel="stylesheet" type="text/css" href={darkCode} />
+	{:else}
+		<link rel="stylesheet" type="text/css" href={lightCode} />
+	{/if}
+</svelte:head>
 
 <section>
 	<div>
 		<div class="info">
-			<p
-				{@attach tooltip({
-					content:
-						'This Layout preview is not throughly tested\nNo guarantees for correctness or completeness!',
-					outDelay: 200,
-					arrow: true,
+			<div>
+				<p
+					{@attach tooltip({
+						content:
+							'This Layout preview is not throughly tested\nNo guarantees for correctness or completeness!',
+						outDelay: 200,
+						arrow: true,
 
-					arrowFollowCursor: true
-				})}
-			>
-				<em>Beta</em>
-				<IconHelp style="width: 1.6em; height: 1.6em;" />
-			</p>
+						arrowFollowCursor: true
+					})}
+				>
+					<em>Beta</em>
+					<IconHelp style="width: 1.6em; height: 1.6em;" />
+				</p>
+				{#if !isSteamBigPicture}
+					<label for="preview-type">
+						<span>Show</span>
+						<select id="preview-type" name="preview-type" bind:value={previewType}>
+							<option value="preview">Preview</option>
+							<option value="text">Text / VDF</option>
+						</select>
+						<IcoDropDown />
+					</label>
+				{/if}
+			</div>
 			{#if isSteamBigPicture}
 				<BPMSelect name="Controller-Type" bind:value={selectedController}>
 					{#snippet children({ ...rest })}
 						<span>Controller-Type:</span>
 						<BPMOption value="controller_neptune" {...rest}>Steam Deck</BPMOption>
 						<BPMOption value="controller_triton" {...rest}>Steam Controller</BPMOption>
-						<BPMOption value="controller_steamcontroller_gordon" {...rest}
-							>Steam Controller (2015)</BPMOption
-						>
+						<BPMOption value="controller_steamcontroller_gordon" {...rest}>
+							Steam Controller (2015)
+						</BPMOption>
 						<BPMOption value="controller_ps5" {...rest}>DualSense / DualSense Edge</BPMOption>
 						<BPMOption value="controller_ps4" {...rest}>DualShock 4</BPMOption>
-						<BPMOption value="controller_switch_pro" {...rest}
-							>Switch (1/2) Pro / 8BitDo</BPMOption
-						>
+						<BPMOption value="controller_switch_pro" {...rest}>
+							Switch (1/2) Pro / 8BitDo
+						</BPMOption>
 						<BPMOption value="controller_xboxone" {...rest}>XBox One / Elite</BPMOption>
 						<BPMOption value="controller_generic" {...rest}>Other</BPMOption>
 						<IcoDropDown />
@@ -256,47 +295,53 @@ const findModeShiftTriggers = (source: string): string[] => {
 			{/if}
 			<span>Best viewed on Desktop (Landscape)</span>
 		</div>
-		<svelte:boundary>
-			{#if parsedVdf}
-				<LayersAndSets
-					presets={Array.isArray(parsedVdf.controller_mappings.preset)
-						? parsedVdf.controller_mappings.preset
-						: [parsedVdf.controller_mappings.preset]}
-					actionLayers={parsedVdf.controller_mappings.action_layers}
-					actions={parsedVdf.controller_mappings.actions}
-					bind:selectedSetName={selectedSetName}
-				/>
-				{#if selectedPreset}
-					<PresetPreview
-						selectedController={selectedController}
-						parsedVdf={parsedVdf}
-						getInputs={getInputs}
-						getSourceGroups={getSourceGroups}
-						findGyroButton={findGyroButton}
-						findModeShiftTriggers={findModeShiftTriggers}
+		{#if previewType === 'preview'}
+			<svelte:boundary>
+				{#if parsedVdf}
+					<LayersAndSets
+						presets={Array.isArray(parsedVdf.controller_mappings.preset)
+							? parsedVdf.controller_mappings.preset
+							: [parsedVdf.controller_mappings.preset]}
+						actionLayers={parsedVdf.controller_mappings.action_layers}
+						actions={parsedVdf.controller_mappings.actions}
+						bind:selectedSetName={selectedSetName}
 					/>
+					{#if selectedPreset}
+						<PresetPreview
+							selectedController={selectedController}
+							parsedVdf={parsedVdf}
+							getInputs={getInputs}
+							getSourceGroups={getSourceGroups}
+							findGyroButton={findGyroButton}
+							findModeShiftTriggers={findModeShiftTriggers}
+						/>
+					{:else}
+						<div class="no-preview">
+							<p>No Layout selected or found</p>
+						</div>
+					{/if}
 				{:else}
 					<div class="no-preview">
-						<p>No Layout selected or found</p>
+						<Spinner size="min(75dvw, 12em)" />
 					</div>
 				{/if}
-			{:else}
-				<div class="no-preview">
-					<Spinner size="min(75dvw, 12em)" />
-				</div>
-			{/if}
-			{#snippet pending()}
-				<div class="no-preview">
-					<Spinner size="min(75dvw, 12em)" />
-				</div>
-			{/snippet}
-			{#snippet failed()}
-				<div class="no-preview">
-					<p>Whoops, seems we were not able to parse the config file...</p>
-					<!-- <p>{error}</p> -->
-				</div>
-			{/snippet}
-		</svelte:boundary>
+				{#snippet pending()}
+					<div class="no-preview">
+						<Spinner size="min(75dvw, 12em)" />
+					</div>
+				{/snippet}
+				{#snippet failed()}
+					<div class="no-preview">
+						<p>Whoops, seems we were not able to parse the config file...</p>
+						<!-- <p>{error}</p> -->
+					</div>
+				{/snippet}
+			</svelte:boundary>
+		{:else}
+			<div class="vdf-text">
+				<pre><code class="language-vdf">{rawVdf}</code></pre>
+			</div>
+		{/if}
 	</div>
 	<div class="card glass"></div>
 </section>
@@ -350,6 +395,11 @@ section {
 		display: flex;
 		align-items: center;
 		gap: 0.5em;
+		& > :first-child {
+			display: flex;
+			align-items: center;
+			gap: 0.5em;
+		}
 	}
 
 	& > :last-child:is(span) {
@@ -379,7 +429,8 @@ select {
 	}
 }
 
-label[for='controller-type'] {
+label[for='controller-type'],
+label[for='preview-type'] {
 	margin-left: auto;
 	display: grid;
 	grid-template-columns: auto auto;
@@ -425,5 +476,15 @@ label[for='controller-type'] {
 	width: 100%;
 	overflow: hidden;
 	grid-row: 2;
+}
+
+.vdf-text {
+	display: grid;
+	place-items: center;
+	height: fit-content;
+	padding: 0 1em;
+	code {
+		background: transparent;
+	}
 }
 </style>
