@@ -2,6 +2,7 @@
 export { glyphFor };
 export const glyphMaps: Record<string, Record<string, string>> = {
 	controller_steamcontroller_gordon: {
+		button_steam: 'sc_button_steam.svg',
 		left_bumper: 'sc_lb.svg',
 		right_bumper: 'sc_rb.svg',
 		left_trigger: 'sc_lt.svg',
@@ -40,6 +41,7 @@ export const glyphMaps: Record<string, Record<string, string>> = {
 		right_trackpad_doubletap: 'shared_touch_doubletap.svg'
 	},
 	controller_neptune: {
+		button_steam: 'sd_button_steam.svg',
 		left_bumper: 'sd_l1.svg',
 		right_bumper: 'sd_r1.svg',
 		left_trigger: 'sd_l2.svg',
@@ -96,6 +98,9 @@ export const glyphMaps: Record<string, Record<string, string>> = {
 		grip_sense_right: 'sd_rgrip.svg'
 	},
 	controller_ps5: {
+		center_trackpad_touch: 'ps5_trackpad_ring.svg',
+		center_trackpad_click: 'ps5_trackpad_click.svg',
+		button_capture: 'ps_button_mute.svg',
 		left_bumper: 'ps5_l1.svg',
 		right_bumper: 'ps5_r1.svg',
 		left_trigger: 'ps5_l2.svg',
@@ -143,6 +148,8 @@ export const glyphMaps: Record<string, Record<string, string>> = {
 		button_back_right: 'ps_rfn.svg'
 	},
 	controller_ps4: {
+		center_trackpad_touch: 'ps4_trackpad_ring.svg',
+		center_trackpad_click: 'ps4_trackpad_click.svg',
 		left_bumper: 'ps4_l1.svg',
 		right_bumper: 'ps4_r1.svg',
 		left_trigger: 'ps4_l2.svg',
@@ -186,6 +193,7 @@ export const glyphMaps: Record<string, Record<string, string>> = {
 		right_joystick_click: 'shared_r3.svg'
 	},
 	controller_switch_pro: {
+		button_capture: 'switchpro_button_capture.svg',
 		left_bumper: 'switchpro_l.svg',
 		right_bumper: 'switchpro_r.svg',
 		left_trigger: 'switchpro_l2.svg',
@@ -230,6 +238,22 @@ export const glyphMaps: Record<string, Record<string, string>> = {
 		button_escape: 'xbox_button_start.svg'
 	},
 	fallback: {
+		left_stick_deflect: 'empty_Left Stick Deflection',
+		right_stick_deflect: 'empty_Right Stick Deflection',
+		center_trackpad_touch: 'empty_Trackpad Touch',
+		center_trackpad_click: 'empty_Trackpad Click',
+		button_capture: 'empty_Capture',
+		button_quick_access: 'empty_Quick Access',
+		button_macro0: 'empty_Macro 0',
+		button_macro1: 'empty_Macro 1',
+		button_macro2: 'empty_Macro 2',
+		button_macro3: 'empty_Macro 3',
+		button_macro4: 'empty_Macro 4',
+		button_macro5: 'empty_Macro 5',
+		button_macro6: 'empty_Macro 6',
+		button_macro7: 'empty_Macro 7',
+		button_macro1finger: 'empty_Macro 1 Finger',
+		button_macro2finger: 'empty_Macro 2 Finger',
 		left_bumper: 'xbox_lb.svg',
 		right_bumper: 'xbox_rb.svg',
 		left_trigger: 'xbox_lt.svg',

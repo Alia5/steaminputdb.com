@@ -5,7 +5,6 @@ import { SvelteSet } from 'svelte/reactivity';
 import { parse } from 'vdf-parser';
 import Spinner from '../Spinner.svelte';
 import type { ControllerGroup, ControllerPreset, LayoutFile } from './config.types';
-import { defaultGyroButton } from './const';
 import { mergeLayerInputs } from './helper';
 import LayersAndSets from './layersAndSets.svelte';
 import PresetPreview from './presetPreview.svelte';
@@ -98,25 +97,6 @@ const resolveGroups = (source: string, preset: ControllerPreset | undefined) => 
 	return getAllGroupsForSource(source, preset).filter(({ binding }) => !binding.includes('inactive'));
 };
 
-const findGyroButton = (): string | undefined => {
-	const allPresets = !parsedVdf
-		? []
-		: Array.isArray(parsedVdf.controller_mappings.preset)
-			? parsedVdf.controller_mappings.preset
-			: [parsedVdf.controller_mappings.preset];
-	const match = allPresets
-		.flatMap((p) => getAllGroupsForSource('gyro', p))
-		.map(({ group }) => group.settings?.gyro_ratchet_button_mask ?? group.settings?.gyro_button)
-		.find((val) => val != null && val != undefined);
-	if (match != null && match != undefined) {
-		return String(match) === '0' ? defaultGyroButton[selectedController] : String(match);
-	}
-	const hasInactiveGyro = allPresets
-		.flatMap((p) => getAllGroupsForSource('gyro', p))
-		.some(({ binding }) => binding.includes('inactive'));
-	return hasInactiveGyro ? undefined : defaultGyroButton[selectedController];
-};
-
 const getParentPreset = (preset: ControllerPreset) => {
 	if (!parsedVdf) {
 		return;
@@ -148,7 +128,10 @@ const getInputs = (group: string, device: string, preset = selectedPreset) => {
 	return getInputs(group, device, parentPreset);
 };
 
-const getSourceGroups = (source: string, preset = selectedPreset) => {
+const getSourceGroups = (
+	source: string,
+	preset = selectedPreset
+): { group: ControllerGroup; binding: string }[] => {
 	if (!preset) {
 		return [];
 	}
@@ -180,6 +163,14 @@ const getSourceGroups = (source: string, preset = selectedPreset) => {
 	const parentActiveMode = parentGroups.find((g) => !g.binding.includes('modeshift'))?.group.mode;
 	if (layerActiveMode && parentActiveMode && layerActiveMode !== parentActiveMode) {
 		return result.toSorted((a, b) => {
+			const aShift = a.binding.includes('modeshift') ? 1 : 0;
+			const bShift = b.binding.includes('modeshift') ? 1 : 0;
+			return aShift - bShift;
+		});
+	}
+	// gyro groups usually only carry settings, a layer can still change the gyro buttons
+	if (source === 'gyro' && layerActiveMode) {
+		return mergeLayerInputs(result, getSourceGroups(source, parentPreset)).toSorted((a, b) => {
 			const aShift = a.binding.includes('modeshift') ? 1 : 0;
 			const bShift = b.binding.includes('modeshift') ? 1 : 0;
 			return aShift - bShift;
@@ -312,7 +303,6 @@ $effect(() => {
 							parsedVdf={parsedVdf}
 							getInputs={getInputs}
 							getSourceGroups={getSourceGroups}
-							findGyroButton={findGyroButton}
 							findModeShiftTriggers={findModeShiftTriggers}
 						/>
 					{:else}

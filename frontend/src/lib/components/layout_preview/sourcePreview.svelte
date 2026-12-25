@@ -11,7 +11,6 @@ const {
 	selectedController,
 	parsedVdf,
 	getSourceGroups,
-	findGyroButton,
 	findModeShiftTriggers
 }: {
 	source: string;
@@ -22,7 +21,6 @@ const {
 		source: string,
 		preset?: ControllerPreset
 	) => { group: ControllerGroup; binding: string }[];
-	findGyroButton: () => string | undefined;
 	findModeShiftTriggers: (source: string) => string[];
 } = $props();
 
@@ -84,10 +82,9 @@ const groups = $derived(getSourceGroups(source));
 						`Joystick ${group.settings.output_joystick}`}</span
 				>
 			{/if}
-			{#if source === 'gyro' && !isModeshift}
+			{#if source === 'gyro' && !isModeshift && group.mode !== 'disabled'}
 				<GyroPreview
 					group={group}
-					gyroBtn={findGyroButton()}
 					selectedController={selectedController}
 				/>
 			{/if}

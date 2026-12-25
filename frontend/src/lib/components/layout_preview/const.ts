@@ -47,49 +47,110 @@ export const niceInputMap = {
     'dpadRight': 'D-Pad Right'
 } as const;
 
-// best guesses
+// Bits of `gyro_ratchet_button_mask` (Steam: k_eGamepadButtonBitMask_*)
 export const gyroButtonFlags: Record<number, string> = {
-    0: 'right_trackpad_touch',
-    1: 'left_trackpad_touch',
-    2: 'right_stick_touch',
-    3: 'left_stick_touch',
-    4: 'button_diamond_button_a',
+    0: 'right_trigger_click',
+    1: 'left_trigger_click',
+    2: 'right_bumper',
+    3: 'left_bumper',
+    4: 'button_diamond_button_y',
     5: 'button_diamond_button_b',
     6: 'button_diamond_button_x',
-    7: 'button_diamond_button_y',
-    8: 'dpad_north',
-    9: 'dpad_south',
-    10: 'dpad_west',
-    11: 'dpad_east',
-    12: 'right_trackpad_click',
-    13: 'left_trackpad_click',
-    14: 'left_bumper',
-    15: 'left_stick_click',
-    16: 'left_trigger_edge',
-    17: 'left_trigger_click',
-    18: 'right_trigger_edge',
-    19: 'right_trigger_click',
+    7: 'button_diamond_button_a',
+    8: 'dpad_dpad_north',
+    9: 'dpad_dpad_east',
+    10: 'dpad_dpad_west',
+    11: 'dpad_dpad_south',
+    12: 'button_menu',
+    13: 'button_steam',
+    14: 'button_escape',
+    15: 'button_back_left',
+    16: 'button_back_right',
+    17: 'left_trackpad_click',
+    18: 'right_trackpad_click',
+    19: 'left_trackpad_touch',
     20: 'right_trackpad_touch',
-    21: 'right_bumper',
-    22: 'button_escape',
-    23: 'right_stick_deflect',
-    24: 'joystick_deflect',
-    25: 'button_menu',
-    26: 'right_trackpad_touch',
+    22: 'left_joystick_click',
+    24: 'right_trigger_edge',
+    25: 'left_trigger_edge',
+    26: 'right_joystick_click',
+    27: 'center_trackpad_touch',
+    28: 'center_trackpad_click',
+    29: 'button_capture',
     30: 'left_stick_deflect',
+    31: 'right_stick_deflect',
+    32: 'button_macro0',
+    33: 'button_macro1',
+    34: 'button_macro2',
+    35: 'button_macro3',
+    36: 'button_macro4',
+    37: 'button_macro5',
+    38: 'button_macro6',
+    39: 'button_macro7',
     41: 'button_back_left_upper',
     42: 'button_back_right_upper',
-    43: 'button_back_left',
     44: 'button_leftauxcapsense',
     45: 'button_rightauxcapsense',
-    47: 'button_back_right'
+    46: 'left_stick_touch',
+    47: 'right_stick_touch',
+    48: 'button_macro1finger',
+    49: 'button_macro2finger',
+    50: 'button_quick_access'
 };
 
-export const defaultGyroButton: Record<string, string> = {
-    controller_neptune: '5',
-    controller_steamcontroller_gordon: '1',
-    controller_ps4: '1',
-    controller_ps5: '1',
-    controller_ps5_edge: '1'
+// The mask is positional, Nintendo's A/B labels are swapped
+export const gyroButtonFlagOverrides: Record<string, Record<number, string>> = {
+    controller_switch_pro: {
+        5: 'button_diamond_button_a',
+        7: 'button_diamond_button_b'
+    }
 };
 
+// Legacy `gyro_button` is an enum, NOT a mask. Maps its values to mask bits
+export const legacyGyroButtonBits: Record<number, number[]> = {
+    0: [],
+    1: [20],
+    2: [19],
+    3: [18],
+    4: [17],
+    5: [2],
+    6: [3],
+    7: [16],
+    8: [15],
+    9: [0],
+    10: [1],
+    11: [24],
+    12: [25],
+    13: [7],
+    14: [5],
+    15: [6],
+    16: [4],
+    17: [22],
+    18: [26],
+    19: [29],
+    20: [27],
+    21: [46],
+    22: [47],
+    23: [47, 20],
+    24: [42],
+    25: [41],
+    26: [12],
+    27: [14],
+    28: [8],
+    29: [11],
+    30: [10],
+    31: [9],
+    32: [30],
+    33: [31],
+    34: [30, 46],
+    35: [31, 47],
+    36: [30, 46, 19],
+    37: [31, 47, 20]
+};
+
+// Used when a group has no gyro button setting; everything else defaults to always on
+export const defaultGyroButtonBits: Record<string, number[]> = {
+    controller_steamcontroller_gordon: [20],
+    controller_neptune: [20],
+    controller_triton: [20]
+};

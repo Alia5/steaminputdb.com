@@ -1,5 +1,11 @@
-import type { ControllerGroup } from './config.types';
-import { gyroButtonFlags, niceInputMap } from './const';
+import type { ControllerGroup, GroupSettings } from './config.types';
+import {
+    defaultGyroButtonBits,
+    gyroButtonFlagOverrides,
+    gyroButtonFlags,
+    legacyGyroButtonBits,
+    niceInputMap
+} from './const';
 export const niceInputName = (input?: string) => {
     const [type, key] = input?.split(' ') ?? [];
     if (!key || !type) {
@@ -38,32 +44,56 @@ export const mergeLayerInputs = (
         return entry;
     }
     const parentActive = parentGroups.find((pg) => !pg.binding.includes('modeshift'));
-    if (!parentActive || !parentActive.group.inputs) {
+    if (!parentActive) {
         return entry;
     }
-    const layerInputs = entry.group.inputs ?? {};
-    const parentInputs = parentActive.group.inputs;
-    const hasAllParentKeys = Object.keys(parentInputs).every((k) => k in layerInputs);
-    if (hasAllParentKeys) {
-        return entry;
-    }
-    const merged = { ...parentInputs, ...layerInputs };
+    const { group } = entry;
+    const parent = parentActive.group;
     return {
         ...entry,
-        group: { ...entry.group, inputs: merged }
+        group: {
+            ...group,
+            inputs: parent.inputs ? { ...parent.inputs, ...group.inputs } : group.inputs,
+            settings: parent.mode === group.mode
+                ? { ...parent.settings, ...group.settings }
+                : group.settings
+        }
     };
 });
 
-export const decodeGyroButtons = (value: string): string[] => {
-    if (!value){
-        return ['Always On'];
-    }
-    const num = BigInt(value);
-    const names: string[] = [];
+const parseUint = (value: unknown): bigint | undefined => {
+    const str = String(value ?? '').trim();
+    return /^\d+$/.test(str) ? BigInt(str) : undefined;
+};
+
+const maskToBits = (mask: bigint): number[] => {
+    const bits: number[] = [];
     for (let i = 0; i < 64; i++) {
-        if (num & (1n << BigInt(i))) {
-            names.push(gyroButtonFlags[i] ?? `Unknown (bit ${i})`);
+        if (mask & (1n << BigInt(i))) {
+            bits.push(i);
         }
     }
-    return names.length ? names : [`Button ${value}`];
+    return bits;
+};
+
+/** Glyph names of the buttons controlling the gyro; empty if the gyro is always on */
+export const getGyroButtons = (
+    settings: GroupSettings | undefined,
+    controllerType: string
+): string[] => {
+    const mask = parseUint(settings?.gyro_ratchet_button_mask);
+    const legacy = parseUint(settings?.gyro_button);
+    let bits = defaultGyroButtonBits[controllerType] ?? [];
+    if (mask !== undefined) {
+        bits = maskToBits(mask);
+    } else if (legacy !== undefined) {
+        const legacyBits = legacyGyroButtonBits[Number(legacy)];
+        if (!legacyBits) {
+            return [`Unknown (${legacy})`];
+        }
+        bits = legacyBits;
+    }
+    return bits.map((bit) => gyroButtonFlagOverrides[controllerType]?.[bit]
+        ?? gyroButtonFlags[bit]
+        ?? `Unknown (bit ${bit})`);
 };

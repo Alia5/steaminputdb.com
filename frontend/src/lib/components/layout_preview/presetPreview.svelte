@@ -9,7 +9,6 @@ const {
 	parsedVdf,
 	getInputs,
 	getSourceGroups,
-	findGyroButton,
 	findModeShiftTriggers
 }: {
 	selectedController: string;
@@ -19,7 +18,6 @@ const {
 		source: string,
 		preset?: ControllerPreset
 	) => { group: ControllerGroup; binding: string }[];
-	findGyroButton: () => string | undefined;
 	findModeShiftTriggers: (source: string) => string[];
 } = $props();
 
@@ -80,7 +78,6 @@ const optionalDevices: Record<string, Record<string, boolean | undefined>> = {
 		selectedController={selectedController}
 		parsedVdf={parsedVdf}
 		getSourceGroups={getSourceGroups}
-		findGyroButton={findGyroButton}
 		findModeShiftTriggers={findModeShiftTriggers}
 	/>
 	<SourcePreview
@@ -89,7 +86,6 @@ const optionalDevices: Record<string, Record<string, boolean | undefined>> = {
 		selectedController={selectedController}
 		parsedVdf={parsedVdf}
 		getSourceGroups={getSourceGroups}
-		findGyroButton={findGyroButton}
 		findModeShiftTriggers={findModeShiftTriggers}
 	/>
 	<MappingPreview
@@ -157,7 +153,6 @@ const optionalDevices: Record<string, Record<string, boolean | undefined>> = {
 			selectedController={selectedController}
 			parsedVdf={parsedVdf}
 			getSourceGroups={getSourceGroups}
-			findGyroButton={findGyroButton}
 			findModeShiftTriggers={findModeShiftTriggers}
 		/>
 		<SourcePreview
@@ -166,7 +161,6 @@ const optionalDevices: Record<string, Record<string, boolean | undefined>> = {
 			selectedController={selectedController}
 			parsedVdf={parsedVdf}
 			getSourceGroups={getSourceGroups}
-			findGyroButton={findGyroButton}
 			findModeShiftTriggers={findModeShiftTriggers}
 		/>
 	{:else}
@@ -190,7 +184,6 @@ const optionalDevices: Record<string, Record<string, boolean | undefined>> = {
 					selectedController={selectedController}
 					parsedVdf={parsedVdf}
 					getSourceGroups={getSourceGroups}
-					findGyroButton={findGyroButton}
 					findModeShiftTriggers={findModeShiftTriggers}
 				/>
 			{/if}
@@ -200,7 +193,6 @@ const optionalDevices: Record<string, Record<string, boolean | undefined>> = {
 				selectedController={selectedController}
 				parsedVdf={parsedVdf}
 				getSourceGroups={getSourceGroups}
-				findGyroButton={findGyroButton}
 				findModeShiftTriggers={findModeShiftTriggers}
 			/>
 		</div>
@@ -212,7 +204,6 @@ const optionalDevices: Record<string, Record<string, boolean | undefined>> = {
 					selectedController={selectedController}
 					parsedVdf={parsedVdf}
 					getSourceGroups={getSourceGroups}
-					findGyroButton={findGyroButton}
 					findModeShiftTriggers={findModeShiftTriggers}
 				/>
 			</div>
@@ -225,7 +216,6 @@ const optionalDevices: Record<string, Record<string, boolean | undefined>> = {
 					selectedController={selectedController}
 					parsedVdf={parsedVdf}
 					getSourceGroups={getSourceGroups}
-					findGyroButton={findGyroButton}
 					findModeShiftTriggers={findModeShiftTriggers}
 				/>
 			{/if}
@@ -235,7 +225,6 @@ const optionalDevices: Record<string, Record<string, boolean | undefined>> = {
 				selectedController={selectedController}
 				parsedVdf={parsedVdf}
 				getSourceGroups={getSourceGroups}
-				findGyroButton={findGyroButton}
 				findModeShiftTriggers={findModeShiftTriggers}
 			/>
 		</div>
