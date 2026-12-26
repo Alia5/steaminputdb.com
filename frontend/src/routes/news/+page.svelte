@@ -27,14 +27,15 @@ const sortedByDate = Object.entries(articlePages).sort(([, a], [, b]) => {
 </script>
 
 <svelte:head>
-	<title>SteamInputDB - News</title>
-	<meta property="og:title" content="SteamInputDB - News" />
+	<title>News & Updates | SteamInputDB</title>
+	<meta property="og:type" content="website" />
+	<meta property="og:title" content="News & Updates | SteamInputDB" />
 	<meta name="description" content="News, updates and announcements about SteamInputDB" />
 	<meta property="og:description" content="News, updates and announcements about SteamInputDB" />
 	<meta property="og:image" content="https://www.steaminputdb.com/ogimage.png" />
 	<meta property="og:image:alt" content="SteamInputDB preview image" />
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="SteamInputDB - News" />
+	<meta name="twitter:title" content="News & Updates | SteamInputDB" />
 	<meta name="twitter:description" content="News, updates and announcements about SteamInputDB" />
 	<meta name="twitter:image" content="https://www.steaminputdb.com/ogimage.png" />
 	<meta name="twitter:image:alt" content="SteamInputDB preview image" />

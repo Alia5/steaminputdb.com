@@ -97,6 +97,7 @@ onMount(() => {
 		href="/opensearch.xml"
 		title="SteamInputDB"
 	/>
+	<link rel="alternate" type="application/rss+xml" href="/news/rss.xml" title="SteamInputDB News" />
 	<meta property="og:url" content={canonicalUrl} />
 	<meta property="og:site_name" content="SteamInputDB" />
 	<style>

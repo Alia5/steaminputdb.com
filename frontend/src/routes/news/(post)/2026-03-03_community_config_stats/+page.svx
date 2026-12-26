@@ -8,24 +8,9 @@ hero: /ogimage.png?enhanced&w=400
 <script>
 
 import Author from '#lib/components/author.svelte';
-const ogimgSrc = "/ogimage.png";
 const { title, lead, date } = metadata;
 
 </script>
-
-<svelte:head>
-<title>{title}</title>
-    <meta property="og:title" content={title} />
-    <meta name="description" content={lead} />
-    <meta property="og:description" content={lead} />
-    <meta property="og:image" content={ogimgSrc} />
-    <meta property="og:type" content="article" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={lead} />
-    <meta name="twitter:image" content={ogimgSrc} />
- <meta name="twitter:image:alt" content={title} />
-</svelte:head>
 
 # {title}
 

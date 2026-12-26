@@ -12,11 +12,11 @@ export const fetchGames = (fetch: typeof window.fetch) => wrapClientError(
     'Failed to fetch games'
 );
 
-export const xmlResponse = (xml: string) => new Response(
+export const xmlResponse = (xml: string, contentType = 'application/xml') => new Response(
     `<?xml version="1.0" encoding="UTF-8" ?>\n${xml}`,
     {
         headers: {
-            'Content-Type': 'application/xml'
+            'Content-Type': contentType
         }
     }
 );

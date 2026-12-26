@@ -1,8 +1,6 @@
+import { newsPosts } from '#lib/news.js';
 import { SITE_URL, xmlResponse } from '#lib/sitemap.js';
 import type { RequestHandler } from './$types';
-
-const newsPaths = Object.keys(import.meta.glob('/src/routes/news/\\(post\\)/**/+page.svx'))
-    .map((file) => file.replace('/src/routes/news/(post)', '/news').replace('/+page.svx', ''));
 
 const pagePaths = [
     '/',
@@ -12,7 +10,7 @@ const pagePaths = [
     '/buddy-app',
     '/buddy-app/install',
     '/news',
-    ...newsPaths,
+    ...newsPosts.map((post) => post.path),
     '/privacy',
     '/imprint'
 ];

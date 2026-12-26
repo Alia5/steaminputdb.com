@@ -13,24 +13,9 @@ import IcoWindows from '~icons/mdi/windows';
 import IcoLinux from '~icons/mdi/linux';
 import IcoSteam from '~icons/mdi/steam';
 
-const ogimgSrc = "/hero_images/hot_configs_and_buddy.png";
 const { title, lead, date, hero } = metadata;
 
 </script>
-
-<svelte:head>
-<title>{title}</title>
-    <meta property="og:title" content={title} />
-    <meta name="description" content={lead} />
-    <meta property="og:description" content={lead} />
-    <meta property="og:image" content={ogimgSrc} />
-    <meta property="og:type" content="article" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={lead} />
-    <meta name="twitter:image" content={ogimgSrc} />
- <meta name="twitter:image:alt" content={title} />
-</svelte:head>
 
 
 # {title}
