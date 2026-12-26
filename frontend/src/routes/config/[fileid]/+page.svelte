@@ -15,6 +15,17 @@ const fileInfo: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/filedetails'
 const appInfo: components['schemas']['AppItem'] = $derived(page.data.appInfo);
 const creatorInfo: components['schemas']['UserInfoResponse'] | undefined = $derived(page.data.creatorInfo);
 
+const appName = $derived(
+	page.data.nonSteam ? `${fileInfo?.app_id_string}, non-Steam` : (appInfo?.name ?? fileInfo?.app_id_string)
+);
+const pageTitle = $derived(
+	`SteamInputDB - Config: ${fileInfo?.title} (${appName}) by ${creatorInfo?.personaname}`
+);
+const pageDescription = $derived(
+	fileInfo?.description ??
+		`Steam Input configuration ${fileInfo?.title} (${appName}) by ${creatorInfo?.personaname}`
+);
+
 const pageBGURL = $derived.by(() => {
 	if (!appInfo?.assets) {
 		return;
@@ -47,25 +58,12 @@ if (browser) {
 </script>
 
 <svelte:head>
-	<title>SteamInputDB - Config: {fileInfo?.title} ({appInfo?.name}) by {creatorInfo?.personaname}</title>
-	<link rel="canonical" href={page.url.href} />
+	<title>{pageTitle}</title>
 	<meta property="og:site_name" content="SteamInputDB" />
 	<meta property="og:type" content="website" />
-	<meta property="og:url" content={page.url.href} />
-	<meta
-		property="og:title"
-		content="SteamInputDB - Config: {fileInfo?.title} ({appInfo?.name}) by {creatorInfo?.personaname}"
-	/>
-	<meta
-		name="description"
-		content={fileInfo?.description ??
-			`Steam Input configuration ${fileInfo?.title} (${appInfo?.name}) by ${creatorInfo?.personaname}`}
-	/>
-	<meta
-		property="og:description"
-		content={fileInfo?.description ??
-			`Steam Input configuration ${fileInfo?.title} (${appInfo?.name}) by ${creatorInfo?.personaname}`}
-	/>
+	<meta property="og:title" content={pageTitle} />
+	<meta name="description" content={pageDescription} />
+	<meta property="og:description" content={pageDescription} />
 	{#if appInfo?.assets}
 		{@const assets = appInfo?.assets}
 		{@const assetChosen =
@@ -82,15 +80,8 @@ if (browser) {
 		{/if}
 	{/if}
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta
-		name="twitter:title"
-		content="SteamInputDB - Config: {fileInfo?.title} ({appInfo?.name}) by {creatorInfo?.personaname}"
-	/>
-	<meta
-		name="twitter:description"
-		content={fileInfo?.description ??
-			`Steam Input configuration ${fileInfo?.title} (${appInfo?.name}) by ${creatorInfo?.personaname}`}
-	/>
+	<meta name="twitter:title" content={pageTitle} />
+	<meta name="twitter:description" content={pageDescription} />
 </svelte:head>
 
 <main style={pageBGURL ? `--bg: url('${pageBGURL}')` : ''}>

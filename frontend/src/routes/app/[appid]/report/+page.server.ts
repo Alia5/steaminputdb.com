@@ -9,8 +9,8 @@ export const load: PageServerLoad = async ({ params, fetch }) => {
 
     const appid = params.appid;
 
-    const app_id = parseInt(appid, 10);
-    const app_id_valid = !isNaN(app_id) && app_id > 0;
+    const app_id = Number(appid);
+    const app_id_valid = Number.isInteger(app_id) && app_id > 0;
 
 
     const loadRes: {
@@ -76,7 +76,7 @@ export const load: PageServerLoad = async ({ params, fetch }) => {
 
 export const actions = {
     submitUserReport: async ({ request, params, cookies, fetch }) => {
-        const app_id = parseInt(params.appid, 10);
+        const app_id = Number(params.appid);
         const info = (await request.formData()).get('info');
         if (typeof info !== 'string') {
             return fail(400, { message: 'No info in request' });

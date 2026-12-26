@@ -107,7 +107,6 @@ $effect(() => {
 	<title>SteamInputDB | UserProfile {playerInfo?.personaname ?? page.params.userid}</title>
 	<meta property="og:site_name" content="SteamInputDB" />
 	<meta property="og:type" content="website" />
-	<meta property="og:url" content={page.url.href} />
 
 	<meta property="og:title" content="SteamInputDB | {playerInfo?.personaname ?? page.params.userid} " />
 

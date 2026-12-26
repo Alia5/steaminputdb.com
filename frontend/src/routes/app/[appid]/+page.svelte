@@ -28,6 +28,18 @@ let { data }: PageProps = $props();
 let appInfo: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'> | undefined =
 	$derived(data.appInfo);
 
+const appName = $derived(appInfo?.name ?? `${page.params.appid} (non-Steam)`);
+const pageTitle = $derived(
+	appInfo
+		? `${appName} - Steam Input Configs & Controller Support | SteamInputDB`
+		: `${appName} - Steam Input Configs | SteamInputDB`
+);
+const pageDescription = $derived(
+	appInfo
+		? `Steam Input configs, controller layouts and controller support for ${appName} on SteamInputDB, the Steam Input DB.`
+		: `Steam Input configs and controller layouts for ${appName} on SteamInputDB, the Steam Input DB.`
+);
+
 const pageBGURL = $derived.by(() => {
 	if (!appInfo?.assets) {
 		return;
@@ -128,31 +140,15 @@ afterNavigate(() => {
 </script>
 
 <svelte:head>
-	<title>SteamInputDB - {appInfo?.name ?? page.params.appid} | Steam Input configurations</title>
+	<title>{pageTitle}</title>
 	<meta property="og:site_name" content="SteamInputDB" />
 	<meta property="og:type" content="website" />
-	<meta property="og:url" content={page.url.href} />
-	<meta
-		property="og:title"
-		content="SteamInputDB - {appInfo?.name ?? page.params.appid} | Steam Input configurations"
-	/>
-	<meta
-		name="description"
-		content="Search for Steam Input configurations for {appInfo?.name ?? page.params.appid}"
-	/>
-	<meta
-		property="og:description"
-		content="Search for Steam Input configurations for {appInfo?.name ?? page.params.appid}"
-	/>
+	<meta property="og:title" content={pageTitle} />
+	<meta name="description" content={pageDescription} />
+	<meta property="og:description" content={pageDescription} />
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta
-		name="twitter:title"
-		content="SteamInputDB - {appInfo?.name ?? page.params.appid} | Steam Input configurations"
-	/>
-	<meta
-		name="twitter:description"
-		content="Search for Steam Input configurations for {appInfo?.name ?? page.params.appid}"
-	/>
+	<meta name="twitter:title" content={pageTitle} />
+	<meta name="twitter:description" content={pageDescription} />
 	{#if appInfo?.assets}
 		{@const assets = appInfo?.assets}
 		{@const assetChosen =
@@ -175,7 +171,7 @@ afterNavigate(() => {
 	<svelte:element this={'script'} type="application/ld+json">
 		{createAppSchemaJsonLd({
 			appId: page.params.appid ?? '',
-			appName: appInfo?.name ?? page.params.appid ?? '',
+			appName,
 			imageUrl:
 				appInfo?.assets?.asset_url_format &&
 				(appInfo?.assets?.main_capsule ??

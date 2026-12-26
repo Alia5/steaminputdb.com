@@ -9,8 +9,8 @@ export const load: PageServerLoad = async ({ params, fetch }) => {
 
     const appid = params.appid;
 
-    const app_id = parseInt(appid, 10);
-    const app_id_valid = !isNaN(app_id) && app_id > 0;
+    const app_id = Number(appid);
+    const app_id_valid = Number.isInteger(app_id) && app_id > 0;
 
 
     const loadRes: {

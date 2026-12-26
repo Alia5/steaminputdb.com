@@ -17,6 +17,8 @@ import { links } from 'unplugin-fonts/head';
 import '../css/main.pcss';
 const { children } = $props();
 
+const canonicalUrl = $derived(`https://www.steaminputdb.com${page.url.pathname}`);
+
 onNavigate((navigation) => {
 	if (navigation.shallow && navigation.type === 'goto') return;
 
@@ -88,14 +90,14 @@ onMount(() => {
 			<link {...link?.attrs || {}} />
 		{/if}
 	{/each}
-	<link rel="canonical" href={page.url.toString()} />
+	<link rel="canonical" href={canonicalUrl} />
 	<link
 		rel="search"
 		type="application/opensearchdescription+xml"
 		href="/opensearch.xml"
 		title="SteamInputDB"
 	/>
-	<meta property="og:url" content={page.url.toString()} />
+	<meta property="og:url" content={canonicalUrl} />
 	<meta property="og:site_name" content="SteamInputDB" />
 	<style>
 	body,

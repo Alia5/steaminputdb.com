@@ -56,6 +56,10 @@ import { PAGE_SIZE } from '../../../lib/api/searchApps';
 import type { PageProps } from './$types';
 import AppSearchForm from './AppSearchForm.svelte';
 
+const pageTitle = 'Game Search - Controller Compatibility & Mixed Input Support | SteamInputDB';
+const pageDescription =
+	'Search Steam games by controller compatibility, mixed input support, glyphs and Steam Input API support on SteamInputDB, the Steam Input DB.';
+
 let { data }: PageProps = $props();
 
 // svelte-ignore state_referenced_locally
@@ -148,10 +152,10 @@ afterNavigate(({ shallow, type }) => {
 </script>
 
 <svelte:head>
-	<title>SteamInputDB - Game Search</title>
+	<title>{pageTitle}</title>
 	<meta
 		name="keywords"
-		content="Steam Input DB, Steam DB, DB, Steam Deck, Steam Input, Steam controller configs, controller layouts, community database, Steam API, gamepad configurations, controller presets"
+		content="Steam Input DB, Steam DB, DB, Steam Deck, Steam Input, Steam controller configs, controller layouts, controller-compatibility, mixed input compatibility, mixed input database, community database, Steam API, gamepad configurations, controller presets"
 	/>
 	<meta
 		name="robots"
@@ -160,34 +164,24 @@ afterNavigate(({ shallow, type }) => {
 
 	<meta property="og:site_name" content="SteamInputDB" />
 	<meta property="og:type" content="website" />
-	<meta property="og:title" content="SteamInputDB" />
+	<meta property="og:title" content={pageTitle} />
 
-	<meta
-		name="description"
-		content="Search for Steam Games and controller support and mixed input support info"
-	/>
+	<meta name="description" content={pageDescription} />
 
-	<meta
-		property="og:description"
-		content="Search for Steam Games and controller support and mixed input support info"
-	/>
-	<meta property="og:url" content="https://www.steaminputdb.com/" />
+	<meta property="og:description" content={pageDescription} />
 	<meta property="og:image" content="https://www.steaminputdb.com/ogimage.png" />
 	<meta property="og:image:alt" content="SteamInputDB preview image" />
 	<meta name="twitter:card" content="summary_large_image" />
 
-	<meta name="twitter:title" content="SteamInputDB - Game Search" />
+	<meta name="twitter:title" content={pageTitle} />
 
-	<meta
-		name="twitter:description"
-		content="Search for Steam Games and controller support and mixed input support info"
-	/>
+	<meta name="twitter:description" content={pageDescription} />
 
 	<meta name="twitter:image" content="https://www.steaminputdb.com/ogimage.png" />
 
 	<meta name="twitter:image:alt" content="SteamInputDB preview image" />
 
-	<svelte:element this={"script"} type="application/ld+json">
+	<svelte:element this={'script'} type="application/ld+json">
 		{createHomeSchemaJsonLd()}
 	</svelte:element>
 </svelte:head>
@@ -314,30 +308,30 @@ afterNavigate(({ shallow, type }) => {
 												{/each}
 											</div>
 											{#if glyphs.autodetect === true}
-												<span
-													><IconMDIChecked
+												<span>
+													<IconMDIChecked
 														style="width: 1.2em; height: 1.2em; color: green"
-													/> Autodetect</span
-												>
+													/> Autodetect
+												</span>
 											{:else if glyphs.autodetect === false}
-												<span
-													><IcoMdiCross
+												<span>
+													<IcoMdiCross
 														style="width: 1.2em; height: 1.2em; color: firebrick"
-													/> No Autodetect</span
-												>
+													/> No Autodetect
+												</span>
 											{/if}
 											{#if glyphs.manual_select === true}
-												<span
-													><IconMDIChecked
+												<span>
+													<IconMDIChecked
 														style="width: 1.2em; height: 1.2em; color: green"
-													/> Manual Override / Lock</span
-												>
+													/> Manual Override / Lock
+												</span>
 											{:else if glyphs.manual_select === false}
-												<span
-													><IcoMdiCross
+												<span>
+													<IcoMdiCross
 														style="width: 1.2em; height: 1.2em; color: firebrick"
-													/> No Manual Override / Lock</span
-												>
+													/> No Manual Override / Lock
+												</span>
 											{/if}
 										</div>
 									{/if}
@@ -346,43 +340,43 @@ afterNavigate(({ shallow, type }) => {
 										<div>
 											<strong>Mixed Input:</strong>
 											{#if mixedInput.type === MixedInputSupportType.Unsupported}
-												<span
-													><IcoMdiCross
+												<span>
+													<IcoMdiCross
 														style="width: 1.2em; height: 1.2em; color: firebrick"
-													/> Unsupported</span
-												>
+													/> Unsupported
+												</span>
 											{:else if mixedInput.type === MixedInputSupportType.Supported}
-												<span
-													><IconMDIChecked
+												<span>
+													<IconMDIChecked
 														style="width: 1.2em; height: 1.2em; color: green"
-													/> Supported</span
-												>
+													/> Supported
+												</span>
 											{:else if mixedInput.type === MixedInputSupportType.WithMod}
-												<span
-													><IconMDIChecked
+												<span>
+													<IconMDIChecked
 														style="width: 1.2em; height: 1.2em; color: yellowgreen"
-													/> Requires Mod</span
-												>
+													/> Requires Mod
+												</span>
 											{:else if mixedInput.type === MixedInputSupportType.Partial}
-												<span
-													><IcoMdiDash
+												<span>
+													<IcoMdiDash
 														style="width: 1.2em; height: 1.2em; color: orange"
-													/> Partial</span
-												>
+													/> Partial
+												</span>
 											{/if}
 											{#if mixedInput.type !== MixedInputSupportType.Unsupported}
 												{#if mixedInput.glyph_flicker === false}
-													<span
-														><IconMDIChecked
+													<span>
+														<IconMDIChecked
 															style="width: 1.2em; height: 1.2em; color: green"
-														/> Without Glyph Flicker</span
-													>
+														/> Without Glyph Flicker
+													</span>
 												{:else if mixedInput.glyph_flicker === true}
-													<span
-														><IcoMdiCross
+													<span>
+														<IcoMdiCross
 															style="width: 1.2em; height: 1.2em; color: firebrick"
-														/> Glyph Flicker</span
-													>
+														/> Glyph Flicker
+													</span>
 												{/if}
 											{/if}
 										</div>
@@ -393,58 +387,61 @@ afterNavigate(({ shallow, type }) => {
 											<div>
 												<strong>Steam Input API:</strong>
 												{#if siapi.steam_input_type === SteamInputType.None}
-													<span
-														><IcoMdiCross style="width: 1.2em; height: 1.2em;" /> Steam
-														Input unaware</span
-													>
+													<span>
+														<IcoMdiCross style="width: 1.2em; height: 1.2em;" /> Steam
+														Input unaware
+													</span>
 												{:else if siapi.steam_input_type === SteamInputType.VirtualGamepad}
-													<span
-														><IcoMdiDash style="width: 1.2em; height: 1.2em;" /> Steam
-														Virtual Gamepad</span
-													>
+													<span>
+														<IcoMdiDash style="width: 1.2em; height: 1.2em;" /> Steam
+														Virtual Gamepad
+													</span>
 												{:else if siapi.steam_input_type === SteamInputType.NativeAPI}
-													<span
-														><IconMDIChecked
+													<span>
+														<IconMDIChecked
 															style="width: 1.2em; height: 1.2em; color: green"
-														/> Native Steam Input API</span
-													>
+														/> Native Steam Input API
+													</span>
 												{:else if siapi.steam_input_type === SteamInputType.Required}
-													<span
-														><IconMDIChecked
+													<span>
+														<IconMDIChecked
 															style="width: 1.2em; height: 1.2em; color: orange"
-														/> Steam Input Required</span
-													>
+														/> Steam Input Required
+													</span>
 												{/if}
 												{#each siapi.support_tags ?? [] as tag (tag)}
 													{#if tag === SteamInputAPISupportType.InGameActions}
 														<span
 															class="feature"
 															style="background-color: turquoise;"
-															><IcoMdiSetRight
-																style="width: 1.2em; height: 1.2em;"
-															/> In-Game Actions</span
 														>
+															<IcoMdiSetRight
+																style="width: 1.2em; height: 1.2em;"
+															/> In-Game Actions
+														</span>
 													{:else if tag === SteamInputAPISupportType.ActionSets}
 														<span
 															class="feature"
 															style="background-color: yellowgreen;"
-															><IcoActionSets
-																style="width: 1.2em; height: 1.2em;"
-															/> Action Sets</span
 														>
+															<IcoActionSets
+																style="width: 1.2em; height: 1.2em;"
+															/> Action Sets
+														</span>
 													{:else if tag === SteamInputAPISupportType.XInputActions}
 														<span
 															class="feature"
 															style="background-color: lightgreen;"
-															><IcoXbox style="width: 1.2em; height: 1.2em;" /> XInput
-															Style Actions</span
 														>
+															<IcoXbox style="width: 1.2em; height: 1.2em;" /> XInput
+															Style Actions
+														</span>
 													{:else if tag === SteamInputAPISupportType.Discontinued}
-														<span class="feature" style="background-color: red;"
-															><IcoMdiCross
+														<span class="feature" style="background-color: red;">
+															<IcoMdiCross
 																style="width: 1.2em; height: 1.2em;"
-															/> Discontinued</span
-														>
+															/> Discontinued
+														</span>
 													{/if}
 												{/each}
 												{#each siapi.glyphs ?? [] as tag (tag)}
@@ -452,50 +449,51 @@ afterNavigate(({ shallow, type }) => {
 														<span
 															class="feature"
 															style="background-color: #00dfff;"
-															><IcoSIAPI style="width: 1.4em; height: 1.4em;" /> Steam
-															Input API Glyphs</span
 														>
+															<IcoSIAPI style="width: 1.4em; height: 1.4em;" /> Steam
+															Input API Glyphs
+														</span>
 													{:else if tag === AppGlyphTagType.InGameButtons}
 														<span
 															class="feature"
 															style="background-color: #12ff12;"
-															><IconMdiGamepad
-																style="width: 1.2em; height: 1.2em;"
-															/> Steam Input API In-Game Glyphs</span
 														>
+															<IconMdiGamepad
+																style="width: 1.2em; height: 1.2em;"
+															/> Steam Input API In-Game Glyphs
+														</span>
 													{:else if tag === AppGlyphTagType.SteamInputAPITexts}
-														<span class="feature" style="background-color: red;"
-															><IcoMdiDash
+														<span class="feature" style="background-color: red;">
+															<IcoMdiDash
 																style="width: 1.2em; height: 1.2em;"
-															/> Steam Input API Button Text</span
-														>
+															/> Steam Input API Button Text
+														</span>
 													{/if}
 												{/each}
 												{#if siapi.camera_support === SteamInputCameraSupport.None}
-													<span
-														><IcoMdiCross
+													<span>
+														<IcoMdiCross
 															style="width: 1.2em; height: 1.2em; color: red"
-														/> No SIAPI Camera Support</span
-													>
+														/> No SIAPI Camera Support
+													</span>
 												{:else if siapi.camera_support === SteamInputCameraSupport.Partial}
-													<span
-														><IcoMdiDash
+													<span>
+														<IcoMdiDash
 															style="width: 1.2em; height: 1.2em; color: orange"
-														/> Partial SIAPI Camera Support</span
-													>
+														/> Partial SIAPI Camera Support
+													</span>
 												{:else if siapi.camera_support === SteamInputCameraSupport.Full}
-													<span
-														><IconMDIChecked
+													<span>
+														<IconMDIChecked
 															style="width: 1.2em; height: 1.2em; color: green"
-														/> Full SIAPI Camera Support</span
-													>
+														/> Full SIAPI Camera Support
+													</span>
 												{/if}
 												{#if siapi.camera_support && siapi.pixels_per_360}
-													<span
-														><IcoDotsPer360
-															style="width: 1.2em; height: 1.2em;"
-														/> <code>{siapi.pixels_per_360}</code> Pixels Per 360°</span
-													>
+													<span>
+														<IcoDotsPer360 style="width: 1.2em; height: 1.2em;" />
+														<code>{siapi.pixels_per_360}</code> Pixels Per 360°
+													</span>
 												{/if}
 											</div>
 										{/if}

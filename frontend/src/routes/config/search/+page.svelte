@@ -176,7 +176,6 @@ afterNavigate(({ shallow, type }) => {
 		property="og:description"
 		content="Search for Steam Input configurations for Steam and non Steam games"
 	/>
-	<meta property="og:url" content="https://www.steaminputdb.com/" />
 	<meta property="og:image" content="https://www.steaminputdb.com/ogimage.png" />
 	<meta property="og:image:alt" content="SteamInputDB preview image" />
 	<meta name="twitter:card" content="summary_large_image" />
