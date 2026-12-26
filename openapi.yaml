@@ -1159,6 +1159,21 @@ components:
           format: uri
           type: string
       type: object
+    Game:
+      additionalProperties: false
+      properties:
+        app_id:
+          examples:
+            - 440
+          format: int32
+          minimum: 0
+          type: integer
+        steaminputdb_info_updated_at:
+          format: date-time
+          type: string
+      required:
+        - app_id
+      type: object
     GlyphControllerSupport:
       additionalProperties: false
       properties:
@@ -4914,6 +4929,36 @@ paths:
       tags:
         - steam
         - configs
+  /v1/steam/games:
+    get:
+      description: List the app IDs of all Steam games known to SteamInputDB and when their controller support info was last updated
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Game"
+                type:
+                  - array
+                  - "null"
+          description: OK
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "502":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Gateway
+      summary: List all known Steam games
+      tags:
+        - steam
+        - games
   /v1/steam/login:
     get:
       description: |

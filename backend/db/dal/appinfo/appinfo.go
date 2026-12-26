@@ -12,6 +12,7 @@ type DAL interface {
 	Get(ctx context.Context, appID uint32, include AppInfoInclude) (*AppInfoRecord, error)
 	GetList(ctx context.Context, appIDs []uint32, include AppInfoInclude) ([]AppInfoRecord, error)
 	Find(ctx context.Context, search AppInfoSearch) (*AppInfoSearchResult, error)
+	ListGames(ctx context.Context) ([]Game, error)
 
 	Insert(ctx context.Context, appInfo *models.AppInfo) error
 	UpdateBaseInfo(ctx context.Context, appInfo *models.AppInfo) error
@@ -98,6 +99,7 @@ func (d *dal) Insert(ctx context.Context, appInfo *models.AppInfo) error {
 		err := tx.Omit(
 			clause.Associations,
 			"steam_input_db_rating_total", "controller_support_rating", "controller_support_notes", "hw_feature_notes",
+			"steaminputdb_info_updated_at",
 		).Clauses(clause.OnConflict{
 			Columns: []clause.Column{
 				{
@@ -118,6 +120,7 @@ func (d *dal) UpdateBaseInfo(ctx context.Context, appInfo *models.AppInfo) error
 		err := tx.Model(appInfo).Select("*").Omit(
 			clause.Associations,
 			"created_at", "steam_input_db_rating_total", "controller_support_rating", "controller_support_notes", "hw_feature_notes",
+			"steaminputdb_info_updated_at",
 		).Updates(appInfo).Error
 		if err != nil {
 			return err

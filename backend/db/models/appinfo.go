@@ -62,6 +62,8 @@ type AppInfo struct {
 	ControllerSupportRating ControllerSupportRating
 
 	ControllerSupportNotes *string
+
+	SteamInputDBInfoUpdatedAt *time.Time `gorm:"column:steaminputdb_info_updated_at"`
 }
 
 type AppPlatforms struct {

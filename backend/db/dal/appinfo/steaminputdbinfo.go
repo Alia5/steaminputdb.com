@@ -2,6 +2,7 @@ package appinfo
 
 import (
 	"context"
+	"time"
 
 	"github.com/Alia5/steaminputdb.com/db/models"
 	"gorm.io/gorm"
@@ -64,6 +65,12 @@ func (d *dal) UpdateSteamInputDBInfo(ctx context.Context, appInfo *models.AppInf
 			if err != nil {
 				return err
 			}
+		}
+		err = tx.Model(&models.AppInfo{}).
+			Where("app_id = ?", appInfo.AppID).
+			UpdateColumn("steaminputdb_info_updated_at", time.Now()).Error
+		if err != nil {
+			return err
 		}
 		if modEvent != nil {
 			if modEvent.UserSteamID == nil {

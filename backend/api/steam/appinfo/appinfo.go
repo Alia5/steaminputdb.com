@@ -58,6 +58,7 @@ func RegisterRoute(a huma.API, dal db.DAL, sc client.Client, cache *memcache.Cac
 	}
 
 	registerGetAppInfo(a, dal, sc, useMemCache, cache)
+	registerListGames(a, dal)
 	registerPatchSteamInputDBInfos(a, dal, sc, useMemCache, cache)
 
 }

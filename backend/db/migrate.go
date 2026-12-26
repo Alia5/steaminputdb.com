@@ -49,10 +49,38 @@ func migrate(db *gorm.DB) error {
 	}
 
 	if db.Migrator().HasTable("bun_migrations") {
-		return db.Transaction(rebuildFromBun)
+		err = db.Transaction(rebuildFromBun)
+	} else {
+		err = autoMigrate(db)
+	}
+	if err != nil {
+		return err
 	}
 
-	return autoMigrate(db)
+	return backfillSteamInputDBInfoUpdatedAt(db)
+}
+
+func backfillSteamInputDBInfoUpdatedAt(db *gorm.DB) error {
+	res := db.Exec(`
+		UPDATE app_infos SET steaminputdb_info_updated_at = latest.updated_at
+		FROM (
+			SELECT app_id, MAX(updated_at) AS updated_at FROM (
+				SELECT app_id, updated_at FROM app_mixed_input_infos
+				UNION ALL
+				SELECT app_id, updated_at FROM app_steam_input_api_supports
+				UNION ALL
+				SELECT app_id, updated_at FROM app_hw_features
+			) AS steaminputdb_infos
+			GROUP BY app_id
+		) AS latest
+		WHERE latest.app_id = app_infos.app_id AND app_infos.steaminputdb_info_updated_at IS NULL`)
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected > 0 {
+		slog.Info("backfilled column", "table", "app_infos", "column", "steaminputdb_info_updated_at", "rows", res.RowsAffected)
+	}
+	return nil
 }
 
 func renameMixedInputModToURI(db *gorm.DB) error {
