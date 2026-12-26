@@ -16,7 +16,15 @@ const (
 	dbMaxAge           = 24 * time.Hour
 	reconnectTimeout   = 10 * time.Second
 	steamClientTimeout = 10 * time.Second
+
+	bigPictureConfigsAppID       uint32 = 769
+	legacyBigPictureConfigsAppID uint32 = 413090
 )
+
+var specialAppNames = map[uint32]string{
+	bigPictureConfigsAppID:       "Steam Controller Configs - Big Picture Mode",
+	legacyBigPictureConfigsAppID: "Steam Controller Configs - Big Picture (legacy)",
+}
 
 func NewSteamClient() client.Client {
 	sc := client.New()

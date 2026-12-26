@@ -86,8 +86,10 @@ let {
 					</picture>
 				{:else}
 					<!-- KEEP! -->
-					{#if appInfo?.app_id == 413080 || appInfo?.app_id == 769}
+					{#if appInfo?.app_id == 413080}
 						<IcoDesktop />
+					{:else if appInfo}
+						<IcoSteam style="width: 2.5em; height: 2.5em;" />
 					{:else}
 						<Icon icon="mdi:link-variant" width="2.5em" height="2.5em" />
 					{/if}
@@ -305,7 +307,7 @@ let {
 					<IconHelp style="width: 1.6em; height: 1.6em; color: var(--text-muted);" />
 				</div>
 				<div>
-					{#if !appInfo?.store_url_path}
+					{#if !appInfo?.steaminputdb_info}
 						<div>
 							<RatingUnknown />
 							<span>Not yet rated</span>

@@ -162,6 +162,9 @@ func registerGetAppInfo(a huma.API, dal db.DAL, sc client.Client, useMemCache bo
 				appInfo.AppID = req.AppID
 				appInfo.StoreURLPath = ""
 			}
+			if specialAppName, ok := specialAppNames[req.AppID]; ok {
+				appInfo.Name = specialAppName
+			}
 			picsInfo, err := fetchFromSteamClient(c, sc, req.AppID)
 			if err != nil {
 				if strings.Contains(err.Error(), "no PICS info") {

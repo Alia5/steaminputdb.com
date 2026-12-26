@@ -64,9 +64,10 @@ export const load: PageServerLoad = async ({ params, cookies, fetch, url }) => {
                         error: infoResp.error
                     });
             }
-            const data = infoResp.data as ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
+            let data = infoResp.data as ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
             if (!data || !data.name) {
-                infoResp.data = {
+                data = {
+                    ...data,
                     app_id,
                     name: `App ID: ${app_id}`,
                     store_url_path: '',

@@ -17,6 +17,8 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 )
 
+const specialAppType = ""
+
 func RegisterRoutes(a huma.API, dal db.DAL) {
 	huma.Register(
 		a,
@@ -86,6 +88,9 @@ func searchLocalDB(ctx context.Context, dal db.DAL, req *SearchAppsRequest) (*Se
 	}
 	if req.Body.Filter.SteamType.IncludeMods != nil && *req.Body.Filter.SteamType.IncludeMods {
 		steamAppTypes = append(steamAppTypes, "mod")
+	}
+	if req.Body.Filter.SteamType.includesAllTypes() {
+		steamAppTypes = append(steamAppTypes, specialAppType)
 	}
 
 	filter := req.Body.Filter.SteamInputDB
@@ -320,6 +325,40 @@ func searchSteamStoreEnhanced(ctx context.Context, dal db.DAL, req *SearchAppsRe
 		}
 	}
 
+	total := int64(queryResp.Metadata.GetTotalMatchingRecords())
+	if req.Body.Filter.SteamType.includesAllTypes() && strings.TrimSpace(req.Body.QueryText) != "" {
+		specialApps, err := dal.AppInfo().Find(ctx, appinfo.AppInfoSearch{
+			SearchTerm: req.Body.QueryText,
+			Limit:      int(req.Body.Limit),
+			AppInfo: &appinfo.AppInfoFilter{
+				SteamAppTypes: []string{specialAppType},
+			},
+			Include: appinfo.AppInfoInclude{
+				SteamInputDBInfo: req.Body.Include.SteamInputDBInfo,
+			},
+		})
+		if err != nil {
+			return nil, err
+		}
+		for _, specialApp := range specialApps.Items {
+			isStoreResult := slices.ContainsFunc(queryResp.StoreItems, func(storeItem *steamapi.StoreItem) bool {
+				return storeItem.GetAppid() == specialApp.AppID
+			})
+			if isStoreResult {
+				continue
+			}
+			queryResp.StoreItems = append(queryResp.StoreItems, &steamapi.StoreItem{
+				Appid:        &specialApp.AppID,
+				Name:         &specialApp.Name,
+				StoreUrlPath: &specialApp.StoreURLPath,
+			})
+			if req.Body.Include.SteamInputDBInfo {
+				dbAppInfoMap[specialApp.AppID] = specialApp
+			}
+			total++
+		}
+	}
+
 	if req.Body.Order != nil && req.Body.Order.By != AppOrderByDefault {
 		slices.SortStableFunc(
 			queryResp.StoreItems,
@@ -394,7 +433,7 @@ func searchSteamStoreEnhanced(ctx context.Context, dal db.DAL, req *SearchAppsRe
 
 	respBody := ResponseBody{}
 	respBody.Value.Apps = &AppsResponse{
-		Total: int64(queryResp.Metadata.GetTotalMatchingRecords()),
+		Total: total,
 		Items: items,
 	}
 	return &SearchAppsResponse{

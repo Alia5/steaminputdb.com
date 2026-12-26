@@ -515,7 +515,7 @@ afterNavigate(({ shallow, type }) => {
 									{/if}
 								</div>
 								<div class="rating">
-									{#if !item.store_url_path}
+									{#if !item.steaminputdb_info}
 										<div>
 											<RatingUnknown />
 											<span>Not yet rated</span>

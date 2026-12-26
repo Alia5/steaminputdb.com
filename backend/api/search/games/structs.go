@@ -25,6 +25,13 @@ type SteamTypeIncludeFilter struct {
 	IncludeMods  *bool `json:"include_mods,omitempty" default:"false" doc:"Include mods in the search results"`
 }
 
+func (filter SteamTypeIncludeFilter) includesAllTypes() bool {
+	includesGames := filter.IncludeGames == nil || *filter.IncludeGames
+	includesDemos := filter.IncludeDemos != nil && *filter.IncludeDemos
+	includesMods := filter.IncludeMods != nil && *filter.IncludeMods
+	return includesGames && includesDemos && includesMods
+}
+
 type SteamInputDBInfoFilter struct {
 	IsSteamInputDbEnhanced *bool                       `json:"is_steam_input_db_enhanced,omitzero,omitempty" nullable:"true"` // nolint
 	ControllerSupport      *ControllerSupportFilter    `json:"controller_support,omitzero,omitempty"`
