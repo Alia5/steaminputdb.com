@@ -1,5 +1,4 @@
 <script lang="ts">
-import { tooltip } from '#lib/attachments/tooltip.svelte';
 import { onMount } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
 import { parse } from 'vdf-parser';
@@ -12,7 +11,6 @@ import PresetPreview from './presetPreview.svelte';
 import { browser } from '$app/env';
 import hljs from 'highlight.js';
 
-import IconHelp from '~icons/material-symbols/help-outline';
 import IcoDropDown from '~icons/mdi/chevron-down';
 import BPMSelect from '../BPM_Select/BPM_Select.svelte';
 import BPMOption from '../BPM_Select/BPM_option.svelte';
@@ -225,19 +223,7 @@ $effect(() => {
 	<div>
 		<div class="info">
 			<div>
-				<p
-					{@attach tooltip({
-						content:
-							'This Layout preview is not throughly tested\nNo guarantees for correctness or completeness!',
-						outDelay: 200,
-						arrow: true,
-
-						arrowFollowCursor: true
-					})}
-				>
-					<em>Beta</em>
-					<IconHelp style="width: 1.6em; height: 1.6em;" />
-				</p>
+				<p></p>
 				{#if !isSteamBigPicture}
 					<label for="preview-type">
 						<span>Show</span>
