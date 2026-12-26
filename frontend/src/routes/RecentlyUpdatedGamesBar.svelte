@@ -129,8 +129,8 @@ const { games }: { games: components['schemas']['AppItem'][] } = $props();
 		font-size: 1.6em;
 		font-weight: bold;
 		text-align: center;
-		filter: drop-shadow(2px 2px 0px black) drop-shadow(-1px -1px 0px black) drop-shadow(2px 0 1px black)
-			drop-shadow(0 2px 1px black);
+		filter: drop-shadow(1px 1px 0px rgb(0 0 0 / 0.5)) drop-shadow(-1px -1px 0px black)
+			drop-shadow(2px 0 1px black) drop-shadow(0 2px 1px black);
 	}
 }
 
@@ -146,8 +146,7 @@ const { games }: { games: components['schemas']['AppItem'][] } = $props();
 	& > div > :global(svg:last-of-type) {
 		width: 1.4em;
 		height: 1.4em;
-		filter: drop-shadow(2px 2px 0px rgb(0 0 0 / 0.5)) drop-shadow(-1px -1px 0px black)
-			drop-shadow(1px 0 1px black) drop-shadow(0 1px 1px black);
+		filter: drop-shadow(-1px -1px 0px black) drop-shadow(1px 0 1px black) drop-shadow(0 1px 1px black);
 	}
 }
 </style>

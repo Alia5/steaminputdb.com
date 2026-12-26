@@ -109,7 +109,6 @@ a {
 		inset: -1em;
 		background: linear-gradient(180deg, rgba(15, 1, 26, 0.897), transparent 50%, transparent);
 		z-index: -1;
-		mix-blend-mode: multiply;
 	}
 
 	gap: 0.5em;
