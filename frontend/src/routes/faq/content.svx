@@ -11,10 +11,6 @@ import Tabs from '#lib/components/Tabs.svelte';
 
 # FAQ
 
-<div class="box warning">
-<h2>🚧 Work in progress 🚧</h2>
-</div>
-
 ## What is this?
 
 SteamInputDB makes it easier and more convenient to browse, filter, share, and apply community-shared Steam Input controller layouts/configurations.  
@@ -23,7 +19,7 @@ It uses data _directly from Steam_ (via the Steam Web API) to fetch, search, and
 Upload your configuration _directly in Steam_, and it will be immediately available on SteamInputDB!  
 And yes, it works with **non-Steam** games, too! 😎
 
-Additionally, SteamInputDB provides its own rating system and controller, Steam Input API integration, as well as mixed-input support information.
+SteamInputDB also has its own ratings and user reports for controller support, mixed input support, and Steam Input API support, plus links to controller mods.
 
 Think of it as something similar to what [ProtonDB](https://www.protondb.com/) does for Linux gaming compatibility, but for controller support.
 
@@ -76,13 +72,13 @@ It also works for both Steam and non-Steam games.
 
 ### Without Buddy App
 
+#### Semi-Automatic
+
 <div class="box alert">
 <strong>Non-Steam Apps</strong>
 
-Non-Steam apps will have to be renamed **to the exact same name as the _"Shortcut"_ name displayed on this website**  
+Non-Steam apps will have to be renamed **to the exact same name as the _"Shortcut"_ name displayed on this website**
 </div>
-
-#### Semi-Automatic
 
 If you own the game on Steam, simply plug in your controller and click the "Apply Config" button on the config page (on this website)  
 Steam should open a preview window for the config, where you can click "Apply" again to use it  
@@ -91,15 +87,27 @@ Steam should open a preview window for the config, where you can click "Apply" a
 
 #### Manually
 
-1. Create a Steam Input config and save it **or** view a community config for the game
-2. In the [Steam folder](http://pcgamingwiki.com/wiki/Game_data#Steam) (depends on the operating system you're using) go to `[steam folder]/userdata/`  
-    Then you have to choose the directory that corresponds to your user id  
-    If there's only one, open it  
-    Then go to  `[steam folder]/userdata/[your user number]/241100/remote/controller_config`  
-3. Search for the file whose name matches the config you created earlier  
-   It should be in a folder like `[steam folder]/userdata/[your user number]/241100/remote/controller_config/[steam app id]/[name of config]`
-4. Paste the downloaded config or replace the contents of the one that's already there
-5. Start Steam
+1. Download the config with "Download .vdf" on the config page (on this website)
+2. Connect your controller, open the game's controller layout in Steam, and change any small thing
+   That way Steam creates the file you're about to replace, and selects it for the game
+3. Exit Steam completely
+4. In the [Steam folder](http://pcgamingwiki.com/wiki/Game_data#Steam) (depends on the operating system you're using) go to
+   `[steam folder]/steamapps/common/Steam Controller Configs/[your user id]/config/[app id]/`
+5. Open the file for your controller (see below) and replace its contents with the downloaded config
+   Keep the file name as it is!
+6. Start Steam
+
+| File | What it is |
+| --- | --- |
+| `[app id]/controller_[type].vdf` | Your layout for **all** controllers of that type |
+| `[app id]/[serial].vdf` | Your layout for **one specific** controller |
+| `[app id]/[layout name]_[n].vdf` | Layouts you exported as a personal save |
+| `configset_controller_[type].vdf` | Which layout is selected per game, for that type |
+| `configset_[serial].vdf` | The same, for one specific controller |
+
+- **Non-Steam games** use their name instead of the app ID, e.g. `7-zip` or `cemuexe`
+- **Games on a beta branch** use `[app id]-[branch]`
+- The **Steam Controller 2** shares `controller_neptune` with the Steam Deck, unless you give it its own layout
 
 ## Ratings
 

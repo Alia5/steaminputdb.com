@@ -118,12 +118,10 @@ onMount(() => {
 				</p>
 				<br />
 				<p>
-					One of the <strong>most complete</strong> collections of
-					<strong>controller compatibility</strong>, <strong>mixed input support</strong>, and
-					<strong>controller mods</strong>.
+					A <strong>growing</strong> collection of <strong>controller compatibility</strong>,
+					<strong>mixed input support</strong>, and <strong>controller mods</strong>, rated and reported by
+					the community.
 				</p>
-				<br />
-				<p>And yes, it works with <strong>non-Steam</strong> games, too! 😎</p>
 			</section>
 		</div>
 
