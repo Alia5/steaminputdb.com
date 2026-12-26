@@ -12,7 +12,7 @@ export function createHomeSchemaJsonLd() {
                 'name': 'SteamInputDB',
                 'alternateName': ['Steam Input DB', 'SteamInput DB'],
                 'url': 'https://www.steaminputdb.com/',
-                'description': 'Community-driven database of every Steam Input configuration, plus controller compatibility, mixed input support and controller mods for Steam games.',
+                'description': 'Community driven database for everything controller on Steam: every Steam Input configuration, controller compatibility, mixed input support, and mods.',
                 'inLanguage': 'en',
                 'potentialAction': {
                     '@id': searchActionId,
@@ -26,7 +26,7 @@ export function createHomeSchemaJsonLd() {
                 '@type': 'WebPage',
                 'name': 'SteamInputDB',
                 'url': 'https://www.steaminputdb.com/',
-                'description': 'Community-driven database of every Steam Input configuration, plus controller compatibility, mixed input support and controller mods for Steam games.',
+                'description': 'Community driven database for everything controller on Steam: every Steam Input configuration, controller compatibility, mixed input support, and mods.',
                 'isPartOf': {
                     '@id': websiteId
                 },

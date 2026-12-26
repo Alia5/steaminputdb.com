@@ -28,7 +28,7 @@ onMount(() => {
 	<title>SteamInputDB | Steam Input Configurations & Controller Compatibility</title>
 	<meta
 		name="description"
-		content="Community-driven database of every Steam Input configuration, plus controller compatibility, mixed input support and controller mods for Steam games."
+		content="Community driven database for everything controller on Steam: every Steam Input configuration, controller compatibility, mixed input support, and mods."
 	/>
 	<meta
 		name="keywords"
@@ -49,7 +49,7 @@ onMount(() => {
 
 	<meta
 		property="og:description"
-		content="Community-driven database of every Steam Input configuration, plus controller compatibility, mixed input support and controller mods for Steam games."
+		content="Community driven database for everything controller on Steam: every Steam Input configuration, controller compatibility, mixed input support, and mods."
 	/>
 	<meta property="og:url" content="https://www.steaminputdb.com/" />
 	<meta property="og:image" content="https://www.steaminputdb.com/ogimage.png" />
@@ -64,14 +64,14 @@ onMount(() => {
 
 	<meta
 		name="twitter:description"
-		content="Community-driven database of every Steam Input configuration, plus controller compatibility, mixed input support and controller mods for Steam games."
+		content="Community driven database for everything controller on Steam: every Steam Input configuration, controller compatibility, mixed input support, and mods."
 	/>
 
 	<meta name="twitter:image" content="https://www.steaminputdb.com/ogimage.png" />
 
 	<meta name="twitter:image:alt" content="SteamInputDB preview image" />
 
-	<svelte:element this={"script"} type="application/ld+json">
+	<svelte:element this={'script'} type="application/ld+json">
 		{createHomeSchemaJsonLd()}
 	</svelte:element>
 </svelte:head>
@@ -119,8 +119,8 @@ onMount(() => {
 				<br />
 				<p>
 					A <strong>growing</strong> collection of <strong>controller compatibility</strong>,
-					<strong>mixed input support</strong>, and <strong>controller mods</strong>, rated and reported by
-					the community.
+					<strong>mixed input support</strong>, and <strong>controller mods</strong>, rated and
+					reported by the community.
 				</p>
 			</section>
 		</div>
