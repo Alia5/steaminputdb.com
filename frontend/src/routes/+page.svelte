@@ -5,6 +5,7 @@ import { resolve } from '$app/paths';
 import { onMount } from 'svelte';
 import type { PageProps } from './$types';
 import HotTodayBar from './HotTodayBar.svelte';
+import RecentlyUpdatedGamesBar from './RecentlyUpdatedGamesBar.svelte';
 
 const { data }: PageProps = $props();
 
@@ -130,8 +131,13 @@ onMount(() => {
 			<Search />
 		</section> -->
 
+		<section id="recently-updated">
+			<h2>Recently Updated Games</h2>
+			<RecentlyUpdatedGamesBar games={data.recentlyUpdatedGames} />
+		</section>
+
 		<section id="hot">
-			<h2>Hot Today</h2>
+			<h2>Hot Configs Today</h2>
 			<HotTodayBar hotConfigs={data.hotToday} />
 		</section>
 
@@ -251,6 +257,7 @@ p {
 	}
 }
 
+#recently-updated,
 #hot {
 	max-width: 100%;
 	overflow: hidden;

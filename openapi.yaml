@@ -130,6 +130,7 @@ components:
             - name
             - controller_support_rating
             - updated
+            - steaminputdb_info_updated
             - release_date
           type: string
         direction:

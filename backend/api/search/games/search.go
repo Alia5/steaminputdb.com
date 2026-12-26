@@ -159,6 +159,8 @@ func searchLocalDB(ctx context.Context, dal db.DAL, req *SearchAppsRequest) (*Se
 			search.Order.By = appinfo.AppOrderByControllerSupportRating
 		case AppOrderByUpdated:
 			search.Order.By = appinfo.AppOrderByUpdatedAt
+		case AppOrderBySteamInputDBInfoUpdated:
+			search.Order.By = appinfo.AppOrderBySteamInputDBInfoUpdatedAt
 		case AppOrderByReleaseDate:
 			search.Order.By = appinfo.AppOrderBySteamReleaseDate
 		}

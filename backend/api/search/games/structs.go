@@ -90,6 +90,7 @@ const (
 	AppOrderByName                    AppOrderBy = "name"
 	AppOrderByControllerSupportRating AppOrderBy = "controller_support_rating"
 	AppOrderByUpdated                 AppOrderBy = "updated"
+	AppOrderBySteamInputDBInfoUpdated AppOrderBy = "steaminputdb_info_updated"
 	AppOrderByReleaseDate             AppOrderBy = "release_date"
 )
 
@@ -101,7 +102,7 @@ const (
 )
 
 type AppOrder struct {
-	By        AppOrderBy     `json:"by,omitempty,omitzero" default:"default" enum:"default,name,controller_support_rating,updated,release_date" doc:"Ignored for Steam Store results"`
+	By        AppOrderBy     `json:"by,omitempty,omitzero" default:"default" enum:"default,name,controller_support_rating,updated,steaminputdb_info_updated,release_date" doc:"Ignored for Steam Store results"`
 	Direction OrderDirection `json:"direction,omitempty,omitzero" enum:"asc,desc"`
 }
 

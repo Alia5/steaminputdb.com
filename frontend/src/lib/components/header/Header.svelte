@@ -192,7 +192,7 @@ $effect(() => {
 	{#if page.data.userInfo?.steam_input_db_info?.is_admin || page.data.userInfo?.steam_input_db_info?.trusted_mod}
 		<a href={resolve('pending-reports')} onclick={() => modal.close()}>
 			<IconPendingReports style="font-size: 1.4em;" />
-			<span>Pending Reports</span>
+			<span>Reports <sub>(Mod only)</sub> </span>
 		</a>
 	{/if}
 

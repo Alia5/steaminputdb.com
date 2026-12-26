@@ -10,6 +10,44 @@ const HOT_UPDATE_PERIOD_HOURS = 6;
 let lastHotUpdate = 0;
 let hotToday = [] as components['schemas']['ConfigItem'][];
 
+const RECENTLY_UPDATED_GAMES_LIMIT = 8;
+
+const fetchRecentlyUpdatedGames = async (fetch: typeof window.fetch) => {
+    try {
+        const res = await clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL).POST('/v1/search/games', {
+            body: {
+                limit: RECENTLY_UPDATED_GAMES_LIMIT,
+                query_text: '',
+                raw: false,
+                order: {
+                    by: 'steaminputdb_info_updated',
+                    direction: 'desc'
+                },
+                filter: {
+                    steaminputdb_info: {
+                        is_steam_input_db_enhanced: true
+                    }
+                },
+                include: {
+                    assets: true,
+                    info: false,
+                    links: false,
+                    platforms: false,
+                    ratings: false,
+                    release: false,
+                    steaminputdb_info: true
+                }
+            }
+        });
+        if (res.error) {
+            throw res.error;
+        }
+        return (res.data as components['schemas']['AppsResponse']).items ?? [];
+    } catch (e) {
+        log.error('Failed to fetch recently updated games', e);
+        return [];
+    }
+};
 
 export const load: PageServerLoad = async (event) => {
 
@@ -50,7 +88,8 @@ export const load: PageServerLoad = async (event) => {
     }
 
     return {
-        hotToday
+        hotToday,
+        recentlyUpdatedGames: await fetchRecentlyUpdatedGames(event.fetch)
     };
 
 };

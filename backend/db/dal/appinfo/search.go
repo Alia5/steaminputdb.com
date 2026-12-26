@@ -34,11 +34,12 @@ type AppOrder struct {
 type AppOrderBy string
 
 const (
-	AppOrderByDefault                 AppOrderBy = ""
-	AppOrderByName                    AppOrderBy = "name"
-	AppOrderByControllerSupportRating AppOrderBy = "controller_support_rating"
-	AppOrderByUpdatedAt               AppOrderBy = "updated_at"
-	AppOrderBySteamReleaseDate        AppOrderBy = "release_steam_release_date"
+	AppOrderByDefault                   AppOrderBy = ""
+	AppOrderByName                      AppOrderBy = "name"
+	AppOrderByControllerSupportRating   AppOrderBy = "controller_support_rating"
+	AppOrderByUpdatedAt                 AppOrderBy = "updated_at"
+	AppOrderBySteamInputDBInfoUpdatedAt AppOrderBy = "steaminputdb_info_updated_at"
+	AppOrderBySteamReleaseDate          AppOrderBy = "release_steam_release_date"
 )
 
 type OrderDirection string
@@ -247,6 +248,9 @@ func (d *dal) Find(ctx context.Context, search AppInfoSearch) (*AppInfoSearchRes
 			}
 			q = q.Order("COALESCE(app_infos.steam_input_db_rating_total, 0) " + direction)
 		} else {
+			if search.Order.By == AppOrderBySteamInputDBInfoUpdatedAt {
+				q = q.Order("app_infos.steaminputdb_info_updated_at IS NULL")
+			}
 			q = q.Order(
 				clause.OrderByColumn{
 					Column: clause.Column{
