@@ -22,9 +22,39 @@ export const load: PageServerLoad = async ({ params, cookies, fetch, url }) => {
         searchError?:
             { status?: number; message?: string } &
             Record<string, unknown>;
+        steamVersion?: { app_id: number; name: string };
     } = {};
 
     await Promise.all([
+        (async () => {
+            if (app_id_valid) {
+                return;
+            }
+
+            try {
+                const r = await clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL).POST('/v1/search/games', {
+                    body: {
+                        query_text: appid,
+                        limit: 5,
+                        raw: false
+                    },
+                    signal: AbortSignal.timeout(5000)
+                });
+                if (r.error) {
+                    log.error('Failed to search Steam version', 'appid', appid, 'error', r.error);
+                    return;
+                }
+                const games = r.data as ResponseVariantByKey<ResponseData<'POST', '/v1/search/games'>, 'items'>;
+                const steamVersion = games.items?.find(
+                    (game) => game.name?.replace(/[™®©]/g, '').trim().toLowerCase() === appid.trim().toLowerCase()
+                );
+                if (steamVersion?.app_id && steamVersion.name) {
+                    loadRes.steamVersion = { app_id: steamVersion.app_id, name: steamVersion.name };
+                }
+            } catch (err) {
+                log.error('Failed to search Steam version', 'appid', appid, 'error', err);
+            }
+        })(),
         (async () => {
             if (!app_id_valid) {
                 return;

@@ -40,6 +40,7 @@ import IcoSteamDB from '~icons/simple-icons/steamdb';
 let {
 	appInfo,
 	fallbackName,
+	steamVersion,
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	isAllowedEditInfo,
 	// eslint-disable-next-line no-useless-assignment
@@ -49,6 +50,7 @@ let {
 }: {
 	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
 	fallbackName?: string;
+	steamVersion?: { app_id: number; name: string };
 	isAllowedEditInfo?: boolean;
 	editControllerSupport?: boolean;
 	showLinks?: boolean;
@@ -439,6 +441,16 @@ let {
 
 	{#if showLinks}
 		<div class="link-container">
+			{#if steamVersion}
+				<a
+					href={resolve('/app/[appid]', { appid: `${steamVersion.app_id}` })}
+					class="button"
+					style="grid-auto-flow: column;"
+				>
+					<IcoSteam style="width: 1.4em; height: 1.4em;" />
+					<span>Steam version: {steamVersion.name}</span>
+				</a>
+			{/if}
 			{#if appInfo?.store_url_path}
 				<a
 					href={steamStoreUrlBase + appInfo?.store_url_path}

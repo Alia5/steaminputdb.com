@@ -7,7 +7,7 @@ import { tooltip } from '#lib/attachments/tooltip.svelte';
 import ConfigSearchForm from '#lib/components/search/configsearchform.svelte';
 import Spinner from '#lib/components/Spinner.svelte';
 import { log } from '#lib/log.js';
-import { createHomeSchemaJsonLd } from '#lib/schema/home.js';
+import { createSearchSchemaJsonLd } from '#lib/schema/search.js';
 import { configRating } from '#lib/snippets/configRating.svelte';
 import { configurationFeatureList } from '#lib/snippets/configurationfeaturelist.svelte';
 import { controllertype } from '#lib/snippets/controllertype.svelte';
@@ -24,6 +24,10 @@ import { cubicIn, cubicInOut, cubicOut } from 'svelte/easing';
 import { fade, fly, slide } from 'svelte/transition';
 import { PAGE_SIZE } from '../../../lib/api/searchConfigs';
 import type { PageProps } from './$types';
+
+const pageTitle = 'Config Search - Steam Input Configs & Controller Layouts | SteamInputDB';
+const pageDescription =
+	'Search Steam Input configs and controller layouts for Steam and non-Steam games on SteamInputDB, the Steam Input DB.';
 
 let { data }: PageProps = $props();
 
@@ -156,7 +160,7 @@ afterNavigate(({ shallow, type }) => {
 </script>
 
 <svelte:head>
-	<title>SteamInputDB - Config Search</title>
+	<title>{pageTitle}</title>
 	<meta
 		name="keywords"
 		content="Steam Input DB, Steam DB, DB, Steam Deck, Steam Input, Steam controller configs, controller layouts, community database, Steam API, gamepad configurations, controller presets"
@@ -168,31 +172,25 @@ afterNavigate(({ shallow, type }) => {
 
 	<meta property="og:site_name" content="SteamInputDB" />
 	<meta property="og:type" content="website" />
-	<meta property="og:title" content="SteamInputDB" />
+	<meta property="og:title" content={pageTitle} />
 
-	<meta name="description" content="Search for Steam Input configurations for Steam and non Steam games" />
+	<meta name="description" content={pageDescription} />
 
-	<meta
-		property="og:description"
-		content="Search for Steam Input configurations for Steam and non Steam games"
-	/>
+	<meta property="og:description" content={pageDescription} />
 	<meta property="og:image" content="https://www.steaminputdb.com/ogimage.png" />
 	<meta property="og:image:alt" content="SteamInputDB preview image" />
 	<meta name="twitter:card" content="summary_large_image" />
 
-	<meta name="twitter:title" content="SteamInputDB - Config Search" />
+	<meta name="twitter:title" content={pageTitle} />
 
-	<meta
-		name="twitter:description"
-		content="Search for Steam Input configurations for Steam and non Steam games"
-	/>
+	<meta name="twitter:description" content={pageDescription} />
 
 	<meta name="twitter:image" content="https://www.steaminputdb.com/ogimage.png" />
 
 	<meta name="twitter:image:alt" content="SteamInputDB preview image" />
 
 	<svelte:element this={"script"} type="application/ld+json">
-		{createHomeSchemaJsonLd()}
+		{createSearchSchemaJsonLd({ path: '/config/search', name: pageTitle, description: pageDescription })}
 	</svelte:element>
 </svelte:head>
 

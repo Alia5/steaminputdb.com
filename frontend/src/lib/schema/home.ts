@@ -10,6 +10,7 @@ export function createHomeSchemaJsonLd() {
                 '@id': websiteId,
                 '@type': 'WebSite',
                 'name': 'SteamInputDB',
+                'alternateName': ['Steam Input DB', 'SteamInput DB'],
                 'url': 'https://www.steaminputdb.com/',
                 'description': 'Community-driven database of Steam Input configurations using the Steam API.',
                 'inLanguage': 'en',

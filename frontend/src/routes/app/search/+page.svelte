@@ -29,7 +29,7 @@ import IcoTrigger from '#lib/components/layout_preview/glyphs/shared_trigger.svg
 import { CONTROLLER_LIST } from '#lib/components/search/controllerlist.svelte.js';
 import Spinner from '#lib/components/Spinner.svelte';
 import { log } from '#lib/log.js';
-import { createHomeSchemaJsonLd } from '#lib/schema/home.js';
+import { createSearchSchemaJsonLd } from '#lib/schema/search.js';
 import { statusCodeNames } from '#lib/statuscodes.js';
 import { assetUrlBase } from '#lib/steamapi/const.js';
 import { deserialize } from '$app/forms';
@@ -182,7 +182,7 @@ afterNavigate(({ shallow, type }) => {
 	<meta name="twitter:image:alt" content="SteamInputDB preview image" />
 
 	<svelte:element this={'script'} type="application/ld+json">
-		{createHomeSchemaJsonLd()}
+		{createSearchSchemaJsonLd({ path: '/app/search', name: pageTitle, description: pageDescription })}
 	</svelte:element>
 </svelte:head>
 

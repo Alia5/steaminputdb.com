@@ -141,6 +141,9 @@ afterNavigate(() => {
 
 <svelte:head>
 	<title>{pageTitle}</title>
+	{#if !appInfo && !data.searchError && !data.configs?.items?.length}
+		<meta name="robots" content="noindex" />
+	{/if}
 	<meta property="og:site_name" content="SteamInputDB" />
 	<meta property="og:type" content="website" />
 	<meta property="og:title" content={pageTitle} />
@@ -197,6 +200,7 @@ afterNavigate(() => {
 			<AppInfoHeader
 				appInfo={headerAppInfo ?? appInfo}
 				fallbackName={page.params.appid}
+				steamVersion={data.steamVersion}
 				isAllowedEditInfo={isAllowedEditInfo}
 				bind:editControllerSupport={editControllerSupport}
 			/>
