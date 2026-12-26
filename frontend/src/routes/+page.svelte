@@ -24,10 +24,10 @@ onMount(() => {
 </script>
 
 <svelte:head>
-	<title>SteamInputDB | Database of every Steam Input configuration</title>
+	<title>SteamInputDB | Steam Input Configurations & Controller Compatibility</title>
 	<meta
 		name="description"
-		content="Community-driven database of Steam Input configurations using the Steam API."
+		content="Community-driven database of every Steam Input configuration, plus controller compatibility, mixed input support and controller mods for Steam games."
 	/>
 	<meta
 		name="keywords"
@@ -41,11 +41,14 @@ onMount(() => {
 	<meta property="og:site_name" content="SteamInputDB" />
 	<meta property="og:type" content="website" />
 
-	<meta property="og:title" content="SteamInputDB | Database of every Steam Input configuration" />
+	<meta
+		property="og:title"
+		content="SteamInputDB | Steam Input Configurations & Controller Compatibility"
+	/>
 
 	<meta
 		property="og:description"
-		content="SteamInputDB is a database of every Steam Input configuration using the Steam API."
+		content="Community-driven database of every Steam Input configuration, plus controller compatibility, mixed input support and controller mods for Steam games."
 	/>
 	<meta property="og:url" content="https://www.steaminputdb.com/" />
 	<meta property="og:image" content="https://www.steaminputdb.com/ogimage.png" />
@@ -53,11 +56,14 @@ onMount(() => {
 
 	<meta name="twitter:card" content="summary_large_image" />
 
-	<meta name="twitter:title" content="SteamInputDB | Database of every Steam Input configuration" />
+	<meta
+		name="twitter:title"
+		content="SteamInputDB | Steam Input Configurations & Controller Compatibility"
+	/>
 
 	<meta
 		name="twitter:description"
-		content="SteamInputDB is a database of every Steam Input configuration using the Steam API."
+		content="Community-driven database of every Steam Input configuration, plus controller compatibility, mixed input support and controller mods for Steam games."
 	/>
 
 	<meta name="twitter:image" content="https://www.steaminputdb.com/ogimage.png" />
@@ -102,13 +108,18 @@ onMount(() => {
 			</section>
 			<section>
 				<h1>
-					Community driven database of <strong>every</strong> Steam Input configuration on Steam
-					<span>utilizing Steam API</span>
+					Community driven database for <strong>everything</strong> controller on Steam
 				</h1>
 				<p>
-					Providing an easy way to <strong>browse</strong>, <strong>filter</strong>,
-					<strong>share</strong>, and <strong style="color: var(--color-primary)">apply</strong> community-shared
-					Steam Input controller layouts/configurations.
+					<strong>Every</strong> Steam Input configuration: <strong>browse</strong>,
+					<strong>filter</strong>, <strong>share</strong>, and
+					<strong style="color: var(--color-primary)">apply</strong> community-shared controller layouts.
+				</p>
+				<br />
+				<p>
+					One of the <strong>most complete</strong> collections of
+					<strong>controller compatibility</strong>, <strong>mixed input support</strong>, and
+					<strong>controller mods</strong>.
 				</p>
 				<br />
 				<p>And yes, it works with <strong>non-Steam</strong> games, too! 😎</p>
@@ -166,9 +177,6 @@ main > div > :first-child {
 h1 {
 	& strong {
 		color: var(--color-primary);
-	}
-	& span {
-		color: var(--highlight-color);
 	}
 	margin-bottom: 0.5em;
 }
