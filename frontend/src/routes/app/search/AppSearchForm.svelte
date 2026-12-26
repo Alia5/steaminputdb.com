@@ -36,7 +36,9 @@ import {
 } from '#lib/api/steaminputdbEnums.js';
 import IcoHaptics from '#lib/assets/icohaptics.svg?component';
 import RatingBronze from '#lib/assets/ratings/RatingBronze.svg?component';
+import RatingCoal from '#lib/assets/ratings/RatingCoal.svg?component';
 import RatingGold from '#lib/assets/ratings/RatingGold.svg?component';
+import RatingNoSupport from '#lib/assets/ratings/RatingNoSupport.svg?component';
 import RatingPlatinum from '#lib/assets/ratings/RatingPlatinum.svg?component';
 import RatingSilver from '#lib/assets/ratings/RatingSilver.svg?component';
 import RatingUnknown from '#lib/assets/ratings/RatingUnknown.svg?component';
@@ -278,9 +280,7 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 					transition:slide|global={{ duration: 196, easing: cubicInOut }}
 				>
 					<div style="display: flex; gap: 1em; flex-flow: row wrap;">
-						{#each Object.entries(ControllerSupportRating)
-							.filter(([, rating]) => rating !== ControllerSupportRating.Wood && rating !== ControllerSupportRating.Stone)
-							.reverse() as [ratingName, rating] (rating)}
+						{#each Object.entries(ControllerSupportRating).reverse() as [ratingName, rating] (rating)}
 							<label for={`controller-support-rating-${ratingName.toLowerCase()}`}>
 								<input
 									type="radio"
@@ -302,6 +302,12 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 								{:else if rating === ControllerSupportRating.Bronze}
 									<RatingBronze style="width: 1.4em; height: 1.4em;" />
 									<span>Bronze</span>
+								{:else if rating === ControllerSupportRating.Stone}
+									<RatingCoal style="width: 1.4em; height: 1.4em;" />
+									<span>Coal</span>
+								{:else if rating === ControllerSupportRating.Wood}
+									<RatingNoSupport style="width: 1.4em; height: 1.4em; color: firebrick;" />
+									<span>No controller support</span>
 								{:else}
 									<RatingUnknown style="width: 1.4em; height: 1.4em;" />
 									<span>Not yet rated</span>
