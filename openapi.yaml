@@ -5445,6 +5445,18 @@ paths:
             format: int32
             minimum: 0
             type: integer
+        - explode: false
+          in: query
+          name: state
+          schema:
+            default: pending
+            enum:
+              - all
+              - unrejected
+              - pending
+              - approved
+              - denied
+            type: string
       responses:
         "200":
           content:

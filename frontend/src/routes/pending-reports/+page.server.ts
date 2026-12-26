@@ -14,6 +14,7 @@ export const load: PageServerLoad = async ({ parent, cookies, fetch, url }) => {
 
     const loadRes: {
         reports?: ResponseVariantByKey<ResponseData<'GET', '/v1/userreport/pending'>, 'items'>;
+        approvedReports?: ResponseVariantByKey<ResponseData<'GET', '/v1/userreport/pending'>, 'items'>;
         searchError?:
             {
                 status?: number;
@@ -22,24 +23,52 @@ export const load: PageServerLoad = async ({ parent, cookies, fetch, url }) => {
             Record<string, unknown>;
     } = {};
 
-    try {
-        loadRes.reports = await searchPendingReports(fetch, url.searchParams, cookies.get('token'));
-    } catch (e) {
-        log.error('Error fetching reports', 'error', e);
-        if (isHttpError(e)) {
-            loadRes.searchError = {
-                status: e.status || 502,
-                message: e.body?.message || 'Error contacting reports endpoint',
-                error: `${e.body}`
-            };
-        } else {
-            loadRes.searchError = {
-                status: 502,
-                message: 'Error contacting reports endpoint',
-                error: `${e}`
-            };
-        }
-    }
+    await Promise.all([
+        (async () => {
+            try {
+                const searchParams = new URLSearchParams(url.searchParams);
+                searchParams.set('state', 'pending');
+                loadRes.reports = await searchPendingReports(fetch, searchParams, cookies.get('token'));
+            } catch (e) {
+                log.error('Error fetching reports', 'error', e);
+                if (isHttpError(e)) {
+                    loadRes.searchError = {
+                        status: e.status || 502,
+                        message: e.body?.message || 'Error contacting reports endpoint',
+                        error: `${e.body}`
+                    };
+                } else {
+                    loadRes.searchError = {
+                        status: 502,
+                        message: 'Error contacting reports endpoint',
+                        error: `${e}`
+                    };
+                }
+            }
+        })(),
+        (async () => {
+            try {
+                const searchParams = new URLSearchParams(url.searchParams);
+                searchParams.set('state', 'approved');
+                loadRes.approvedReports = await searchPendingReports(fetch, searchParams, cookies.get('token'));
+            } catch (e) {
+                log.error('Error fetching approved reports', 'error', e);
+                if (isHttpError(e)) {
+                    loadRes.searchError = {
+                        status: e.status || 502,
+                        message: e.body?.message || 'Error contacting reports endpoint',
+                        error: `${e.body}`
+                    };
+                } else {
+                    loadRes.searchError = {
+                        status: 502,
+                        message: 'Error contacting reports endpoint',
+                        error: `${e}`
+                    };
+                }
+            }
+        })()
+    ]);
 
     return loadRes;
 };

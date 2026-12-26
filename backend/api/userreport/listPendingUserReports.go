@@ -12,8 +12,9 @@ import (
 )
 
 type ListPendingUserReportsRequest struct {
-	Limit uint32 `query:"limit" default:"20" maximum:"50" min:"1"`
-	Page  uint32 `query:"page" default:"1"`
+	Limit uint32               `query:"limit" default:"20" maximum:"50" min:"1"`
+	Page  uint32               `query:"page" default:"1"`
+	State ListUserReportsState `query:"state" default:"pending" enum:"all,unrejected,pending,approved,denied"`
 }
 
 func ListPendingUserReports(a huma.API, dal db.DAL) {
@@ -47,13 +48,24 @@ This endpoint requires admin/moderator privileges`,
 
 		offset := int(req.Limit * (req.Page - 1))
 
-		result, err := dal.UserReport().Search(ctx, userreport.UserReportSearch{
-			States: []models.UserReportState{
-				models.UserReportStatePending,
-			},
+		searchParams := userreport.UserReportSearch{
 			Limit:  int(req.Limit),
 			Offset: &offset,
-		})
+		}
+		switch req.State {
+		case ListUserReportsStateAll:
+			searchParams.States = nil
+		case ListUserReportsStateUnrejected:
+			searchParams.States = []models.UserReportState{models.UserReportStatePending, models.UserReportStateApproved}
+		case ListUserReportsStatePending:
+			searchParams.States = []models.UserReportState{models.UserReportStatePending}
+		case ListUserReportsStateApproved:
+			searchParams.States = []models.UserReportState{models.UserReportStateApproved}
+		case ListUserReportsStateDenied:
+			searchParams.States = []models.UserReportState{models.UserReportStateDenied}
+		}
+
+		result, err := dal.UserReport().Search(ctx, searchParams)
 		if err != nil {
 			return nil, err
 		}

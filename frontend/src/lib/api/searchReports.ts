@@ -109,6 +109,7 @@ export const searchPendingReports = async (
 ): Promise<ResponseVariantByKey<ResponseData<'GET', '/v1/userreport/pending'>, 'items'>> => {
     const pageParam = params.get('page')?.toString();
     const pageNum = Math.max(1, Number.parseInt(pageParam ?? '1', 10) || 1);
+    const state = params.get('state');
 
     const apiclient = clientWithSvelteFetch(fetch, PUBLIC_API_BASE_URL_LOCAL);
     const r = await apiclient.GET('/v1/userreport/pending', {
@@ -117,7 +118,8 @@ export const searchPendingReports = async (
         },
         params: {
             query: {
-                page: pageNum
+                page: pageNum,
+                state: state?.toString() as 'pending' | undefined
             }
         }
     });
