@@ -94,8 +94,8 @@ import Icon from '@iconify/svelte';
 				</span>
 			</div>
 			<div>
-				<span
-					>{item.votes.up?.toLocaleString(undefined, {
+				<span>
+					{item.votes.up?.toLocaleString(undefined, {
 						notation: 'compact',
 						minimumFractionDigits: 0,
 						maximumFractionDigits: 1
@@ -107,8 +107,8 @@ import Icon from '@iconify/svelte';
 						minimumFractionDigits: 0,
 						maximumFractionDigits: 1
 					})}
-					<Icon icon="mdi:thumb-down" /></span
-				>
+					<Icon icon="mdi:thumb-down" />
+				</span>
 			</div>
 			<i>(Rating from Steam)</i>
 		</div>

@@ -36,9 +36,9 @@ export {
 {#snippet siapiPrompts()}
 	<div class="tooltip-screenshot">
 		<p>
-			The game asks Steam for the glyph image and uses Steam's artwork, <em
-				>the same button icons as in Big Picture Mode.</em
-			>
+			The game asks Steam for the glyph image and uses Steam's artwork, <em>
+				the same button icons as in Big Picture Mode.
+			</em>
 			<br />
 			Prompts match your controller and follow your Steam bindings.
 		</p>
