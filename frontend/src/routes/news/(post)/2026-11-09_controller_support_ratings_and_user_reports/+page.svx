@@ -67,7 +67,7 @@ A report rates a game in up to three categories: general controller support, Mix
 The total rating is a weighted average of all given ratings combined.  
 The final ratings that are shown on a game's page are based on the (time-weighted) median of all user ratings and displayed as tiers from Platinum down to Coal.
 
-You can learn more about the rating tiers and their requirements in the [FAQ](/faq#ratings).  
+You can learn more about the rating tiers and their requirements in the [FAQ](/faq#how-we-rate-controller-support).  
 
 It is important to note that the requirements for the tiers are **not hard**, but chosen as general guidance, as different genres of games may have different needs.    
 For example, a racing game really does need strong controller support, but might not benefit from Mixed Input at all, whereas a first-person shooter greatly benefits from Mixed Input.

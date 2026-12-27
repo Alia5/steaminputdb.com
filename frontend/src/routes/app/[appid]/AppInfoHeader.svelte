@@ -289,7 +289,11 @@ let {
 							<li>Total Rating is a weighted average</li>
 						</ul>
 						<span style="margin-top: 0.5em;">
-							Learn more how <a href={resolve('/faq#ratings')} rel="noopener" target="_blank">
+							Learn more how <a
+								href={resolve('/faq#how-we-rate-controller-support')}
+								rel="noopener"
+								target="_blank"
+							>
 								rating tiers
 							</a> work
 						</span>

@@ -43,73 +43,7 @@ SteamInputDB-Buddy currently features:
   - Optionally uses Steam's built-in browser, so you can stay in Steam while browsing configs 
 
 
-## How to use the configs
-
-### Buddy App
-
-The easiest way to use the configs is to install the official [ <Logo style="width: 1em; height: 1em; vertical-align: middle;" /> SteamInputDB-Buddy App](https://www.steaminputdb.com/buddy-app/install).  
-It provides direct integration into the Steam client, allowing you to apply configurations to any game directly from the website.
-
-If you have it installed and running, you should see an "Apply Config" button on the config page (on this website).  
-Clicking it will open a dialog where you can select which game and which controllers you want to apply the config to.
-
-<div class="box" >
-<strong>Example</strong>
-
-<enhanced:img
-    src="#lib/assets/buddy-app/advanced-apply.png?w=1280;640;400"
-    alt="Advanced apply dialog"
-    style="margin-top: 0.25em;
-    margin-bottom: 0.25em;
-    padding: 0.5em;
-    padding-top: 0;
-    width: 100%;
-    object-fit: contain;" />  
-</div>
-
-The buddy app works in both Desktop and Big Picture mode
-It also works for both Steam and non-Steam games.
-
-### Without Buddy App
-
-#### Semi-Automatic
-
-<div class="box alert">
-<strong>Non-Steam Apps</strong>
-
-Non-Steam apps will have to be renamed **to the exact same name as the _"Shortcut"_ name displayed on this website**
-</div>
-
-If you own the game on Steam, simply plug in your controller and click the "Apply Config" button on the config page (on this website)  
-Steam should open a preview window for the config, where you can click "Apply" again to use it  
-
-**Please note** that Steam often bugs out using this feature, and you _might_ have to _restart Steam_ **and** have a controller plugged in before it works
-
-#### Manually
-
-1. Download the config with "Download .vdf" on the config page (on this website)
-2. Connect your controller, open the game's controller layout in Steam, and change any small thing
-   That way Steam creates the file you're about to replace, and selects it for the game
-3. Exit Steam completely
-4. In the [Steam folder](http://pcgamingwiki.com/wiki/Game_data#Steam) (depends on the operating system you're using) go to
-   `[steam folder]/steamapps/common/Steam Controller Configs/[your user id]/config/[app id]/`
-5. Open the file for your controller (see below) and replace its contents with the downloaded config
-   Keep the file name as it is!
-6. Start Steam
-
-| File | What it is |
-| --- | --- |
-| `[app id]/controller_[type].vdf` | Your layout for **all** controllers of that type |
-| `[app id]/[serial].vdf` | Your layout for **one specific** controller |
-| `[app id]/[layout name]_[n].vdf` | Layouts you exported as a personal save |
-| `configset_controller_[type].vdf` | Which layout is selected per game, for that type |
-| `configset_[serial].vdf` | The same, for one specific controller |
-
-- **Non-Steam games** use their name instead of the app ID, e.g. `7-zip` or `cemuexe`
-- **Games on a beta branch** use `[app id]-[branch]`
-- The **Steam Controller 2** shares `controller_neptune` with the Steam Deck, unless you give it its own layout
-
-## Ratings
+## How we rate controller support
 
 A report rates a game in up to three categories
 A total rating is derived as a weighted average of them
@@ -241,6 +175,72 @@ The individual subcategories:
 />
 </div>
 
+
+## How to use the configs
+
+### Without Buddy App
+
+#### Semi-Automatic
+
+<div class="box alert">
+<strong>Non-Steam Apps</strong>
+
+Non-Steam apps will have to be renamed **to the exact same name as the _"Shortcut"_ name displayed on this website**
+</div>
+
+If you own the game on Steam, simply plug in your controller and click the "Apply Config" button on the config page (on this website)  
+Steam should open a preview window for the config, where you can click "Apply" again to use it  
+
+**Please note** that Steam often bugs out using this feature, and you _might_ have to _restart Steam_ **and** have a controller plugged in before it works
+
+#### Manually
+
+1. Download the config with "Download .vdf" on the config page (on this website)
+2. Connect your controller, open the game's controller layout in Steam, and change any small thing
+   That way Steam creates the file you're about to replace, and selects it for the game
+3. Exit Steam completely
+4. In the [Steam folder](http://pcgamingwiki.com/wiki/Game_data#Steam) (depends on the operating system you're using) go to
+   `[steam folder]/steamapps/common/Steam Controller Configs/[your user id]/config/[app id]/`
+5. Open the file for your controller (see below) and replace its contents with the downloaded config
+   Keep the file name as it is!
+6. Start Steam
+
+| File | What it is |
+| --- | --- |
+| `[app id]/controller_[type].vdf` | Your layout for **all** controllers of that type |
+| `[app id]/[serial].vdf` | Your layout for **one specific** controller |
+| `[app id]/[layout name]_[n].vdf` | Layouts you exported as a personal save |
+| `configset_controller_[type].vdf` | Which layout is selected per game, for that type |
+| `configset_[serial].vdf` | The same, for one specific controller |
+
+- **Non-Steam games** use their name instead of the app ID, e.g. `7-zip` or `cemuexe`
+- **Games on a beta branch** use `[app id]-[branch]`
+- The **Steam Controller 2** shares `controller_neptune` with the Steam Deck, unless you give it its own layout
+
+### With Buddy App
+
+The easiest way to use the configs is to install the official [ <Logo style="width: 1em; height: 1em; vertical-align: middle;" /> SteamInputDB-Buddy App](https://www.steaminputdb.com/buddy-app/install).  
+It provides direct integration into the Steam client, allowing you to apply configurations to any game directly from the website.
+
+If you have it installed and running, you should see an "Apply Config" button on the config page (on this website).  
+Clicking it will open a dialog where you can select which game and which controllers you want to apply the config to.
+
+<div class="box" >
+<strong>Example</strong>
+
+<enhanced:img
+    src="#lib/assets/buddy-app/advanced-apply.png?w=1280;640;400"
+    alt="Advanced apply dialog"
+    style="margin-top: 0.25em;
+    margin-bottom: 0.25em;
+    padding: 0.5em;
+    padding-top: 0;
+    width: 100%;
+    object-fit: contain;" />  
+</div>
+
+The buddy app works in both Desktop and Big Picture mode
+It also works for both Steam and non-Steam games.
 
 ## I don't want my configs to be shown on this site
 
