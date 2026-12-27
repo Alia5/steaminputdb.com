@@ -24,8 +24,10 @@ declare global {
         SteamUIStore?: SteamUIStore;
         __sidb_uimod_button_desktop_cleanup?: () => void;
         __sidb_uimod_button_bpm_cleanup?: () => void;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        __sidbGamepadCallbackClean?: any;
+        __sidb_browser_view_cleanup?: () => void;
+        __sidb_post_message?: (payload: string) => void;
+        __sidb_message_from_parent?: (message: import('$lib/steam_router').BrowserViewMessage) => void;
+        __sidb_message_from_page?: (message: import('$lib/steam_router').BrowserViewMessage) => void;
         appStore: {
             allApps: {
                 appid: number;

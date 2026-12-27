@@ -246,7 +246,7 @@ let updateInfoBlocker = $derived(
 								</ul>
 								<span style="margin-top: 0.5em;">
 									Learn more how <a
-										href={resolve('/faq#ratings')}
+										href={resolve('/faq#how-we-rate-controller-support')}
 										rel="noopener"
 										target="_blank"
 									>

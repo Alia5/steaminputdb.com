@@ -17,6 +17,7 @@ import (
 	"github.com/Alia5/steaminputdb.com/buddy-app/db"
 	"github.com/Alia5/steaminputdb.com/buddy-app/db/models"
 	"github.com/Alia5/steaminputdb.com/buddy-app/steam"
+	browserview "github.com/Alia5/steaminputdb.com/buddy-app/steam/steam_cef/browser_view"
 	"github.com/Alia5/steaminputdb.com/buddy-app/steam/steam_cef/steam_js"
 )
 
@@ -71,9 +72,16 @@ func Run(ctx context.Context, cfg *appconfig.Steam, dal *db.DAL) {
 
 	for ctx.Err() == nil {
 		injectedTabs := map[string]bool{}
+		connections := browserview.NewConnections(cfg, func() bool {
+			return valueOr(loadSettings(ctx, dal).AddBigPictureUIEntries, true)
+		})
+
+		connectionsCtx, disconnectAll := context.WithCancel(ctx)
 
 		err := steamcef.WatchTabs(ctx, steam.CEFConfig(cfg), func(tab steamcef.TabInfo) {
 			onReachable()
+
+			connections.TabChanged(connectionsCtx, tab)
 
 			isModTab := isUIModTab(tab.Title)
 			if injectedTabs[tab.ID] == isModTab {
@@ -92,6 +100,7 @@ func Run(ctx context.Context, cfg *appconfig.Steam, dal *db.DAL) {
 				}
 			}()
 		})
+		disconnectAll()
 		if ctx.Err() != nil {
 			return
 		}

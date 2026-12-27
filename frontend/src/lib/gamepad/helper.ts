@@ -16,11 +16,11 @@ export interface Rect {
 }
 export const ZERO_RECT: Rect = { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 };
 
-export const scrollToEl = (el: HTMLElement) => {
+export const scrollToEl = (el: HTMLElement, behavior: ScrollBehavior = 'smooth') => {
     const prev = el.style.scrollMargin;
     const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
     el.style.scrollMargin = `${headerHeight + 16}px ${SCROLL_MARGIN} ${SCROLL_MARGIN} ${SCROLL_MARGIN}`;
-    el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior });
     el.style.scrollMargin = prev;
 };
 
@@ -151,6 +151,27 @@ const getActiveDialog = (): HTMLElement | undefined =>
     Array.from(document.querySelectorAll<HTMLElement>('dialog[open]:not([data-no-focus-trap])'))
         .filter((d) => d.getBoundingClientRect().width > 0)
         .pop();
+
+const getOpenPopover = (): HTMLElement | undefined =>
+    Array.from(document.querySelectorAll<HTMLElement>('dialog[popover]:popover-open')).pop();
+
+export const closeTopmostDialog = (): boolean => {
+    const popover = getOpenPopover();
+    if (popover) {
+        popover.hidePopover();
+        return true;
+    }
+    const dialog = getActiveDialog();
+    dialog?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+    return !!dialog;
+};
+
+export const nextFocusable = (current: Element | null): HTMLElement | undefined => {
+    const focusable = Array.from(
+        (getOpenPopover() ?? getActiveDialog() ?? document).querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+    ).filter(isVisible);
+    return focusable[focusable.findIndex((el) => el === current) + 1] ?? focusable[0];
+};
 
 const firstFocusable = (root?: HTMLElement): HTMLElement | undefined => {
     const container = root ?? document.documentElement;

@@ -2,8 +2,10 @@ import { log } from '#lib/log.js';
 import {
     TEXT_INPUT_TYPES,
     ZERO_RECT,
-    findBestInDir, initDialogFocusTrap, initGamepadNavFocusable, scrollToEl, setGamepadNavFocused, shouldTextInputConsume
+    closeTopmostDialog, findBestInDir, initDialogFocusTrap, initGamepadNavFocusable, nextFocusable, scrollToEl,
+    setGamepadNavFocused, shouldTextInputConsume
 } from './helper';
+import { STEAM_CLIENT_EVENT, SteamGamepadButton, registerForSteamGamepad, showSteamKeyboard } from './steamGamepad';
 
 const DEFAULT_UPDATE_MS = 16;
 const DEFAULT_AXIS_THRESHOLD = 0.5;
@@ -27,6 +29,14 @@ export type NavDirection = 'up' | 'down' | 'left' | 'right' | undefined;
 export type GamepadNavEvent = Omit<Gamepad, 'buttons' | 'axes'> & {
     direction: NavDirection;
     source?: Event|KeyboardEvent;
+    isRepeat?: boolean;
+};
+
+const STEAM_NAV_DIRECTIONS: Record<number, NavDirection> = {
+    [SteamGamepadButton.DIR_UP]: 'up',
+    [SteamGamepadButton.DIR_DOWN]: 'down',
+    [SteamGamepadButton.DIR_LEFT]: 'left',
+    [SteamGamepadButton.DIR_RIGHT]: 'right'
 };
 
 export type GamepadInputEvent = Omit<Gamepad, 'buttons' | 'axes'> & {
@@ -54,6 +64,7 @@ class gamepadNavigator {
     private skipGamepads = false;
     private selectOpen = false;
     private lastNavTime = 0;
+    private unregisterSteamGamepad: (() => void) | undefined;
 
     public constructor() {
 
@@ -75,6 +86,8 @@ class gamepadNavigator {
             this.enableKeyboardNav = true;
             this.skipGamepads = true;
             clearInterval(this.updateInterval);
+            window.addEventListener(STEAM_CLIENT_EVENT, this.connectSteamGamepad);
+            this.connectSteamGamepad();
         } else {
             this.enableKeyboardNav = false;
             this.skipGamepads = false;
@@ -90,6 +103,53 @@ class gamepadNavigator {
         window.removeEventListener('gamepadconnected', this.onGamepadConnected.bind(this));
         window.removeEventListener('gamepaddisconnected', this.onGamepadDisconnected.bind(this));
         window.removeEventListener('keydown', this.onKeyDown.bind(this));
+        window.removeEventListener(STEAM_CLIENT_EVENT, this.connectSteamGamepad);
+        this.unregisterSteamGamepad?.();
+        this.unregisterSteamGamepad = undefined;
+    }
+
+    private connectSteamGamepad = () => {
+        this.unregisterSteamGamepad?.();
+        this.unregisterSteamGamepad = registerForSteamGamepad(this.onSteamButtonDown);
+    };
+
+    private onSteamButtonDown = (button: number, isRepeat: boolean): boolean => {
+        const direction = STEAM_NAV_DIRECTIONS[button];
+        if (direction) {
+            this.onNavEvent({
+                id: 'steam',
+                timestamp: Date.now(),
+                connected: true,
+                direction,
+                isRepeat
+            } as GamepadNavEvent);
+            return true;
+        }
+        switch (button) {
+            case SteamGamepadButton.OK:
+                this.activateFocused();
+                return true;
+            case SteamGamepadButton.CANCEL:
+                return closeTopmostDialog();
+            case SteamGamepadButton.SECONDARY:
+                closeTopmostDialog();
+                return true;
+            case SteamGamepadButton.OPTIONS: {
+                const next = nextFocusable(document.activeElement);
+                if (next) {
+                    this.focusElement(next, false);
+                }
+                return true;
+            }
+            default:
+                return false;
+        }
+    };
+
+    private focusElement(el: HTMLElement, isRepeat: boolean) {
+        el.focus({ preventScroll: true });
+        scrollToEl(el, isRepeat ? 'instant' : 'smooth');
+        setGamepadNavFocused(el);
     }
 
     public onInput(event: GamepadInputEvent) {
@@ -113,7 +173,7 @@ class gamepadNavigator {
         }
 
         const now = performance.now();
-        if (now - this.lastNavTime < 200) {
+        if (event.id !== 'steam' && now - this.lastNavTime < 200) {
             return;
         }
         this.lastNavTime = now;
@@ -121,7 +181,7 @@ class gamepadNavigator {
         const active = document.activeElement as HTMLElement | null;
         const current = (active && active !== document.body && active !== document.documentElement)
             ? active : undefined;
-        if (shouldTextInputConsume(current, event.direction)) {
+        if (event.id !== 'steam' && shouldTextInputConsume(current, event.direction)) {
             return;
         }
 
@@ -143,20 +203,20 @@ class gamepadNavigator {
         const ref = current?.getBoundingClientRect() ?? ZERO_RECT;
         const next = findBestInDir(event.direction, ref, current);
         if (next) {
-            next.focus({ preventScroll: true });
-            scrollToEl(next);
-            setGamepadNavFocused(next);
-            if (this.skipGamepads && (
-                next.tagName === 'TEXTAREA'
-                || next.isContentEditable
-                || (next.tagName === 'INPUT'
-                    && TEXT_INPUT_TYPES.includes(
-                        (next as HTMLInputElement).type as typeof TEXT_INPUT_TYPES[number]
-                    ))
-            )) {
+            this.focusElement(next, !!event.isRepeat);
+            if (this.skipGamepads && !this.unregisterSteamGamepad && this.isTextInput(next)) {
                 open('steam://sidb/PrimeOSK');
             }
         }
+    }
+
+    private isTextInput(el: HTMLElement) {
+        return el.tagName === 'TEXTAREA'
+            || el.isContentEditable
+            || (el.tagName === 'INPUT'
+                && TEXT_INPUT_TYPES.includes(
+                    (el as HTMLInputElement).type as typeof TEXT_INPUT_TYPES[number]
+                ));
     }
 
     private activateFocused() {
@@ -164,13 +224,10 @@ class gamepadNavigator {
         if (!active || active === document.body || active === document.documentElement) {
             return;
         }
-        if (active.tagName === 'TEXTAREA' || active.isContentEditable) {
-            return;
-        }
-        if (active.tagName === 'INPUT'
-            && TEXT_INPUT_TYPES.includes(
-                (active as HTMLInputElement).type as typeof TEXT_INPUT_TYPES[number]
-            )) {
+        if (this.isTextInput(active)) {
+            if (this.unregisterSteamGamepad) {
+                showSteamKeyboard();
+            }
             return;
         }
         if (active.tagName === 'SELECT') {
@@ -187,6 +244,9 @@ class gamepadNavigator {
             return;
         }
         if (event.key === 'Enter') {
+            if (this.unregisterSteamGamepad) {
+                return;
+            }
             event.preventDefault();
             this.activateFocused();
             return;
