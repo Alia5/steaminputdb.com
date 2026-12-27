@@ -1,13 +1,13 @@
 {
     "name": "steaminputdb-buddy",
-    "version": "0.2.5",
+    "version": "0.3.0",
     "description": "SteamInputDB-Buddy Decky plugin. The Decky plugin serves as alternative installation method of the official SteamInputDB-Buddy app and provides a direct integration of SteamInputDB into the Steam client.",
     "remote_binary_bundling": true,
     "remote_binary": [
         {
             "name": "steaminputdb-buddy",
-            "url": "https://github.com/Alia5/steaminputdb.com/releases/download/v0.2.5/steaminputdb-buddy-linux-amd64",
-            "sha256hash": "2f9cc240ae2aad1c1c25c6ef9e41b670c9197ae1fa584f46bf95f52d161d0ab6"
+            "url": "https://github.com/Alia5/steaminputdb.com/releases/download/v0.3.0/steaminputdb-buddy-linux-amd64",
+            "sha256hash": "1211d6075b12540e1f90f511ab99d3eebed6be502298a7f302caeeb44f21925a"
         }
     ],
     "type": "module",
@@ -31,14 +31,14 @@
         "deck"
     ],
     "author": "SteamInputDB <info@steaminputdb.com>",
-    "license": "GPLv3",
+    "license": "SEE LICENSE IN LICENSE.txt",
     "bugs": {
         "url": "https://github.com/Alia5/steaminputdb.com/issues"
     },
     "homepage": "https://github.com/Alia5/steaminputdb.com#readme",
     "devDependencies": {
         "@decky/rollup": "^1.0.2",
-        "@decky/ui": "^4.11.3",
+        "@decky/ui": "^5.0.4",
         "@rollup/rollup-linux-x64-musl": "^4.60.1",
         "@types/react": "19.1.1",
         "@types/react-dom": "19.1.1",
