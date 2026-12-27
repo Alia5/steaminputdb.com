@@ -136,8 +136,8 @@ let updateInfoBlocker = $derived(
 				<section id="report">
 					<div>
 						<h3>User Report</h3>
-						<button type="button" onclick={() => (displayReport = !displayReport)}
-							>{!displayReport ? 'Display' : 'Hide'} Report
+						<button type="button" onclick={() => (displayReport = !displayReport)}>
+							{!displayReport ? 'Display' : 'Hide'} Report
 							{#if displayReport}
 								<IcoChevronUp style="width: 1.4em; height: 1.4em;" />
 							{:else}
@@ -244,13 +244,15 @@ let updateInfoBlocker = $derived(
 									{/if}
 									<li>Total Rating is a weighted average</li>
 								</ul>
-								<span style="margin-top: 0.5em;"
-									>Learn more how <a
+								<span style="margin-top: 0.5em;">
+									Learn more how <a
 										href={resolve('/faq#ratings')}
 										rel="noopener"
-										target="_blank">rating tiers</a
-									> work</span
-								>
+										target="_blank"
+									>
+										rating tiers
+									</a> work
+								</span>
 							</div>
 						{/snippet}
 						<div
@@ -431,9 +433,9 @@ let updateInfoBlocker = $derived(
 						<div class="card">
 							<div style="display: grid;">
 								<strong>Are you sure you want to reject this report?</strong>
-								<span
-									>You should only reject a report if it contains malicous or troll content</span
-								>
+								<span>
+									You should only reject a report if it contains malicous or troll content
+								</span>
 							</div>
 							<form
 								method="POST"
@@ -475,8 +477,10 @@ let updateInfoBlocker = $derived(
 								type="button"
 								role="menuitem"
 								popovertarget={`reject-${userReport.id}`}
-								popovertargetaction="hide">Cancel</button
+								popovertargetaction="hide"
 							>
+								Cancel
+							</button>
 						</div>
 					</dialog>
 					<form
@@ -525,9 +529,9 @@ let updateInfoBlocker = $derived(
 						}}
 					>
 						<button type="submit" bind:this={approveOnlyButton}> Approve report only </button>
-						<button type="submit" disabled={!!updateInfoBlocker}
-							>Approve & Update Game Info</button
-						>
+						<button type="submit" disabled={!!updateInfoBlocker}>
+							Approve & Update Game Info
+						</button>
 					</form>
 				</section>
 				{#if updateInfoBlocker}

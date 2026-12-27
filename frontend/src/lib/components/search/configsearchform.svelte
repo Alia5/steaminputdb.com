@@ -31,7 +31,7 @@ let {
 	showFeatureFilter = false,
 	showExcludedFeatureFilter = false,
 	form = $bindable(),
-	// eslint-disable-next-line no-useless-assignment
+
 	searchtext = $bindable(),
 	disabled = false,
 	method = 'GET',
@@ -148,9 +148,9 @@ onMount(() => {
 					<BPMOption value="playtime_trend" {...rest}>Playtime trend (30 days)</BPMOption>
 					<BPMOption value="total_playtime" {...rest}>Total playtime</BPMOption>
 					<BPMOption value="avg_playtime_trend" {...rest}>Average playtime trend</BPMOption>
-					<BPMOption value="lifetime_avg_playtime" {...rest}
-						>Average playtime since upload</BPMOption
-					>
+					<BPMOption value="lifetime_avg_playtime" {...rest}>
+						Average playtime since upload
+					</BPMOption>
 					<BPMOption value="playtime_sessions_trend" {...rest}>Sessions trend (30 days)</BPMOption>
 					<BPMOption value="lifetime_playtime_sessions" {...rest}>Lifetime sessions</BPMOption>
 					<IcoChevronDown />
@@ -195,12 +195,13 @@ onMount(() => {
 		onclick={() => {
 			showAdvancedFilters = !showAdvancedFilters;
 		}}
-		>Advanced Filters {#if showAdvancedFilters}
+	>
+		Advanced Filters {#if showAdvancedFilters}
 			<IcoChevronUp style="width: 1.8em; height: 1.8em;" />
 		{:else}
 			<IcoChevronDown style="width: 1.8em; height: 1.8em;" />
-		{/if}</button
-	>
+		{/if}
+	</button>
 	{#if showAdvancedFilters}
 		<fieldset
 			id="controller-type"
@@ -321,21 +322,22 @@ onMount(() => {
 	{/if}
 	{#if showAdvancedFilters}
 		<fieldset id="features" transition:slide={{ duration: 196, easing: cubicInOut }} disabled={disabled}>
-			<legend
-				><button
+			<legend>
+				<button
 					type="button"
 					class="plain"
 					onclick={() => {
 						showFeatureFilter = !showFeatureFilter;
 					}}
-					>Must have features
+				>
+					Must have features
 					{#if showFeatureFilter}
 						<IcoChevronUp style="width: 1.6em; height: 1.6em;" />
 					{:else}
 						<IcoChevronDown style="width: 1.6em; height: 1.6em;" />
 					{/if}
-				</button></legend
-			>
+				</button>
+			</legend>
 			{#if showFeatureFilter}
 				{@render featurefilters(values)}
 			{/if}
@@ -354,14 +356,15 @@ onMount(() => {
 					onclick={() => {
 						showExcludedFeatureFilter = !showExcludedFeatureFilter;
 					}}
-					>Must <strong>not</strong> have features
+				>
+					Must <strong>not</strong> have features
 					{#if showExcludedFeatureFilter}
 						<IcoChevronUp style="width: 1.6em; height: 1.6em;" />
 					{:else}
 						<IcoChevronDown style="width: 1.6em; height: 1.6em;" />
 					{/if}
-				</button></legend
-			>
+				</button>
+			</legend>
 			{#if showExcludedFeatureFilter}
 				{@render featurefilters(values, 'exclude_')}
 			{/if}

@@ -69,8 +69,8 @@ const presetTitle = (presetId: string): string | undefined => {
 		{@const parts = input?.split(' ') ?? []}
 		{@const layerNum = parts[2]}
 		{@const layerTitle = layerNum ? presetTitle(String(Number(layerNum) - 1)) : undefined}
-		<span
-			>{niceInputName(input)}
+		<span>
+			{niceInputName(input)}
 			{#if layerTitle}
 				({layerTitle})
 			{/if}

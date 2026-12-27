@@ -65,9 +65,9 @@ const groups = $derived(getSourceGroups(source));
 				<span><b>{modeLabel}</b></span>
 			{/if}
 			{#if group.settings?.output_trigger}
-				<span class="analog"
-					>{group.settings.output_trigger == '1' ? 'Left' : 'Right'} Analog Trigger</span
-				>
+				<span class="analog">
+					{group.settings.output_trigger == '1' ? 'Left' : 'Right'} Analog Trigger
+				</span>
 			{/if}
 			{#if group.settings?.output_joystick}
 				{@const joystickLabels: Record<string, string> = {
@@ -77,16 +77,13 @@ const groups = $derived(getSourceGroups(source));
 					'3': 'Relative Mouse',
 					'4': 'Mouse Joystick'
 				}}
-				<span
-					>Output: {joystickLabels[group.settings.output_joystick] ??
-						`Joystick ${group.settings.output_joystick}`}</span
-				>
+				<span>
+					Output: {joystickLabels[group.settings.output_joystick] ??
+						`Joystick ${group.settings.output_joystick}`}
+				</span>
 			{/if}
 			{#if source === 'gyro' && !isModeshift && group.mode !== 'disabled'}
-				<GyroPreview
-					group={group}
-					selectedController={selectedController}
-				/>
+				<GyroPreview group={group} selectedController={selectedController} />
 			{/if}
 			{#if !isModeshift}
 				{#each Object.entries(group.inputs ?? {}) as [device, input] (device)}

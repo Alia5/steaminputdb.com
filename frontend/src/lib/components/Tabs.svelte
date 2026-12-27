@@ -17,7 +17,7 @@ let tabContainer = $state<HTMLElement>()!;
 if (activeTab <= 0) {
 	activeTab = Math.max(
 		0,
-		// eslint-disable-next-line svelte/no-unused-svelte-ignore
+
 		// svelte-ignore state_referenced_locally
 		tabs.findIndex(
 			(tab, idx) =>

@@ -212,10 +212,11 @@ const deleteReport = async (id: string) => {
 			{/if}
 			<li>Total Rating is a weighted average</li>
 		</ul>
-		<span style="margin-top: 0.5em;"
-			>Learn more how <a href={resolve('/faq#ratings')} rel="noopener" target="_blank">rating tiers</a
-			>work</span
-		>
+		<span style="margin-top: 0.5em;">
+			Learn more how <a href={resolve('/faq#ratings')} rel="noopener" target="_blank">
+				rating tiers
+			</a>work
+		</span>
 	</div>
 {/snippet}
 
@@ -276,7 +277,8 @@ const deleteReport = async (id: string) => {
 						href={resolve(`/app/[appid]?tab=reports`, {
 							appid: userReport.app_id?.toString() || '0'
 						})}
-						><i>
+					>
+						<i>
 							{#if userReport.app_id}
 								<IcoSteam style="width: 1.2em;" />
 							{:else}
@@ -284,8 +286,8 @@ const deleteReport = async (id: string) => {
 							{/if}
 							{infoAppIdMap?.[userReport.app_id || 0]?.name ??
 								infoAppIdMap?.[userReport.app_id || 0]?.app_id}
-						</i></a
-					>
+						</i>
+					</a>
 				</div>
 			{/if}
 			<div id="ratings">
@@ -342,17 +344,17 @@ const deleteReport = async (id: string) => {
 			<div>
 				{#if displayState}
 					{#if userReport.state === 'denied'}
-						<span
-							><IcoCross
+						<span>
+							<IcoCross
 								style="width: 1.4em; height: 1.4em; color: red; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
-							/>Denied</span
-						>
+							/>Denied
+						</span>
 					{:else if userReport.state !== 'approved'}
-						<span
-							><IcoCross
+						<span>
+							<IcoCross
 								style="width: 1.4em; height: 1.4em; color: orangered; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
-							/>Not yet Approved</span
-						>
+							/>Not yet Approved
+						</span>
 					{/if}
 				{/if}
 
@@ -378,22 +380,22 @@ const deleteReport = async (id: string) => {
 						</span>
 					{/if}
 					{#if userReport.general.remapper_used}
-						<span
-							><IcoAlert
+						<span>
+							<IcoAlert
 								style="width: 1.2em; height: 1.2em; color: orange; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
 							/>Remapper used {#if userReport.general.remapper_name}
 								({userReport.general.remapper_name})
-							{/if}</span
-						>
+							{/if}
+						</span>
 					{/if}
 					{#if userReport.general.custom_firmware_dongle_used}
-						<span
-							><IcoAlert
+						<span>
+							<IcoAlert
 								style="width: 1.2em; height: 1.2em; color: orange; filter: drop-shadow(1px 1px 1px rgb(0 0 0 / 0.67))"
 							/>Custom hardware used {#if userReport.general.custom_firmware_dongle_name}
 								({userReport.general.custom_firmware_dongle_name})
-							{/if}</span
-						>
+							{/if}
+						</span>
 					{/if}
 				</div>
 				{#if (displayApprove && userReport.state === 'pending') || !forceDetails}
@@ -402,18 +404,18 @@ const deleteReport = async (id: string) => {
                     margin-left: auto; align-self: end; display: flex;"
 					>
 						{#if displayApprove && userReport.state === 'pending'}
-							<button type="button" onclick={() => (approvalId = userReport.id)}
-								>Approve / Reject</button
-							>
+							<button type="button" onclick={() => (approvalId = userReport.id)}>
+								Approve / Reject
+							</button>
 						{/if}
 						{#if !forceDetails}
-							<button type="button" onclick={() => (showDetails = !showDetails)}
-								>{!showDetails ? 'Show' : 'Hide'} Details {#if showDetails}
+							<button type="button" onclick={() => (showDetails = !showDetails)}>
+								{!showDetails ? 'Show' : 'Hide'} Details {#if showDetails}
 									<IcoChevronUp style="width: 1.6em; height: 1.6em;" />
 								{:else}
 									<IcoChevronDown style="width: 1.6em; height: 1.6em;" />
-								{/if}</button
-							>
+								{/if}
+							</button>
 						{/if}
 					</div>
 				{/if}
@@ -436,13 +438,17 @@ const deleteReport = async (id: string) => {
 						popovertarget={`delete-${userReport.id}`}
 						onclick={() => {
 							deleteReport(userReport.id);
-						}}>Yes</button
+						}}
 					>
+						Yes
+					</button>
 					<button
 						role="menuitem"
 						popovertarget={`delete-${userReport.id}`}
-						popovertargetaction="hide">Cancel</button
+						popovertargetaction="hide"
 					>
+						Cancel
+					</button>
 				</div>
 			</dialog>
 		{/if}

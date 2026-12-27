@@ -13,7 +13,7 @@ import IcoDropdown from '~icons/mdi/chevron-down';
 
 let {
 	form = $bindable(),
-	// eslint-disable-next-line no-useless-assignment
+
 	appname = $bindable(),
 	disabled = false,
 	method = 'GET',
@@ -107,9 +107,9 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 						<BPMOption value="app_name" {...rest}>Game</BPMOption>
 					{/if}
 					<BPMOption value="rating" {...rest}>Rating</BPMOption>
-					<BPMOption value="controller_support_rating" {...rest}
-						>Controller support rating</BPMOption
-					>
+					<BPMOption value="controller_support_rating" {...rest}>
+						Controller support rating
+					</BPMOption>
 					<BPMOption value="mixed_input_rating" {...rest}>Mixed input rating</BPMOption>
 					<BPMOption value="siapi_rating" {...rest}>Steam Input API rating</BPMOption>
 					<IcoDropdown />

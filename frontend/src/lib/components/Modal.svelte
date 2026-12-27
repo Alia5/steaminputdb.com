@@ -6,7 +6,7 @@ import { fade } from 'svelte/transition';
 let {
 	open = $bindable(false),
 	dialog = $bindable<HTMLDialogElement>(),
-	// eslint-disable-next-line no-useless-assignment
+
 	slide_touch = $bindable(true),
 	native = true,
 	canClose = true,

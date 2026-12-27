@@ -20,19 +20,20 @@ let {
 		{#if actions}
 			{#each Object.entries(actions) as [key, action] (key)}
 				{@const title = action?.title?.startsWith('#') ? key : action?.title}
-				<button data-selected={key === selectedSetName} onclick={() => (selectedSetName = key)}
-					>{title}</button
-				>
+				<button data-selected={key === selectedSetName} onclick={() => (selectedSetName = key)}>
+					{title}
+				</button>
 				{#each Object.entries(actionLayers || {}).filter(([, v]) => {
 					return v.parent_set_name === key;
 				}) as [layer_key, layer] (layer_key)}
 					<button
 						data-selected={layer_key === selectedSetName}
 						onclick={() => (selectedSetName = layer_key)}
-						><Icon icon="mdi:layers-triple" width="1.2em" />
-						{title}:
-						{layer.title?.startsWith('#') ? key : layer.title}</button
 					>
+						<Icon icon="mdi:layers-triple" width="1.2em" />
+						{title}:
+						{layer.title?.startsWith('#') ? key : layer.title}
+					</button>
 				{/each}
 			{/each}
 		{:else}
