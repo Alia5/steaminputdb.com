@@ -24,7 +24,7 @@ let {
 	appInfo,
 	userReportMixedInput = $bindable(),
 	controllerSupportMods = $bindable(),
-	// eslint-disable-next-line no-useless-assignment
+
 	canContinue = $bindable()
 }: {
 	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
@@ -100,9 +100,9 @@ $effect(() => {
 				</ul>
 			</li>
 			<li>
-				<span style="margin-bottom: 0.5em"
-					>Examples of what counts as <strong>not</strong> playable:</span
-				>
+				<span style="margin-bottom: 0.5em">
+					Examples of what counts as <strong>not</strong> playable:
+				</span>
 				<ul>
 					<li>Character movement stutters</li>
 					<li>Input is laggy</li>
@@ -366,16 +366,16 @@ $effect(() => {
 	{/if}
 	<div class="notes-container" onfocusin={() => (currentStep = 'notes')}>
 		<h4 id="notes" class={currentStep === 'notes' ? 'active-header' : ''}>Additional Info</h4>
-		<span class="muted"
-			>(Optional) Any extra regarding Mixed Input that cannot be expressed with the above</span
-		>
+		<span class="muted">
+			(Optional) Any extra regarding Mixed Input that cannot be expressed with the above
+		</span>
 		<strong class="muted">Only fill in if needed</strong>
 
 		<div class="row muted">
 			<span>Markdown is supported!</span>
-			<a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer"
-				>Markdown Cheat Sheet</a
-			>
+			<a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer">
+				Markdown Cheat Sheet
+			</a>
 		</div>
 		<div class="notes">
 			{#if !notesPreview}

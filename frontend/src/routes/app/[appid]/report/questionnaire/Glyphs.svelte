@@ -22,7 +22,7 @@ let {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	userReportGeneral,
 	userReportGlyphs = $bindable(),
-	// eslint-disable-next-line no-useless-assignment
+
 	canContinue = $bindable()
 }: {
 	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
@@ -91,7 +91,7 @@ $effect(() => {
 			notes: glyphData.controllers[`${k}_notes` as keyof GlyphNotes]
 		}));
 });
-// eslint-disable-next-line no-useless-assignment
+
 canContinue = true;
 </script>
 
@@ -341,15 +341,15 @@ canContinue = true;
 	{/if}
 	<div class="notes-container" onfocusin={() => (currentStep = 'notes')}>
 		<h4 id="notes" class={currentStep === 'notes' ? 'active-header' : ''}>Additional Info</h4>
-		<span class="muted"
-			>(Optional) Any extra regarding Glyphs that cannot be expressed with the above</span
-		>
+		<span class="muted">
+			(Optional) Any extra regarding Glyphs that cannot be expressed with the above
+		</span>
 		<strong class="muted">Only fill in if needed</strong>
 		<div class="row muted">
 			<span>Markdown is supported!</span>
-			<a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer"
-				>Markdown Cheat Sheet</a
-			>
+			<a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer">
+				Markdown Cheat Sheet
+			</a>
 		</div>
 		<div class="notes">
 			{#if !notesPreview}
@@ -438,11 +438,11 @@ canContinue = true;
 				</strong>
 			</div>
 			{#if type.includes('generic')}
-				<span class="muted" style="display: flex; align-items: center; gap: 0.5ch"
-					>Non device specific or universal Glyphs like <IcoGenericGlpyh
+				<span class="muted" style="display: flex; align-items: center; gap: 0.5ch">
+					Non device specific or universal Glyphs like <IcoGenericGlpyh
 						style="width: 1.4em; height: 1.4em"
-					/> or <IcoGenericButtonPrompt style="width: 1.4em; height: 1.4em" /></span
-				>
+					/> or <IcoGenericButtonPrompt style="width: 1.4em; height: 1.4em" />
+				</span>
 			{/if}
 
 			<div>

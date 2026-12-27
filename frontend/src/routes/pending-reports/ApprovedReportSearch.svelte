@@ -19,7 +19,7 @@ import type { PageProps } from './$types';
 let {
 	data,
 	loading = $bindable(false),
-	// eslint-disable-next-line no-useless-assignment
+
 	showBackToTop = $bindable(false),
 	playerInfoMap = $bindable(),
 	infoAppIdMap = $bindable(),

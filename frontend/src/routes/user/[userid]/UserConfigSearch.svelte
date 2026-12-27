@@ -27,7 +27,7 @@ import type { PageProps } from './$types';
 let {
 	data,
 	loading = $bindable(false),
-	// eslint-disable-next-line no-useless-assignment
+
 	showBackToTop = $bindable(false),
 	infoAppIdMap,
 	results = $bindable()
@@ -247,8 +247,8 @@ onMount(() => {
 								<span>
 									<span>{@render controllertype({ item })}</span>
 									{#if item.lifetime_playtime_seconds}
-										<span
-											>{formatDistance(
+										<span>
+											{formatDistance(
 												new Date((item.lifetime_playtime_seconds ?? 0) * 1000),
 												new Date(0)
 											)}

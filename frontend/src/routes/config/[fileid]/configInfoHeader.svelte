@@ -70,9 +70,9 @@ const controller = $derived.by(() => {
 				<span>by</span>
 				<div>
 					{#if creatorInfo?.steamid}
-						<a href={resolve(`user/${creatorInfo?.steamid}`)}
-							>{creatorInfo?.personaname || 'Unknown'}</a
-						>
+						<a href={resolve(`user/${creatorInfo?.steamid}`)}>
+							{creatorInfo?.personaname || 'Unknown'}
+						</a>
 					{:else}
 						<span>{creatorInfo?.personaname || 'Unknown'}</span>
 					{/if}
@@ -93,9 +93,9 @@ const controller = $derived.by(() => {
 					<IcoLink style="width: 1.2em; height: 1.2em;" />
 				{/if}
 				<h2>
-					<a href={resolve(`app/${appInfo?.app_id || fileInfo.app_id_string}`)}
-						>{appInfo?.name || fileInfo.app_id_string}</a
-					>
+					<a href={resolve(`app/${appInfo?.app_id || fileInfo.app_id_string}`)}>
+						{appInfo?.name || fileInfo.app_id_string}
+					</a>
 				</h2>
 				<div class="created-date">
 					<span>{format(new Date(fileInfo.time_created), 'PPpp')}</span>
@@ -115,12 +115,12 @@ const controller = $derived.by(() => {
 				<div>
 					<div class="playtime">
 						{#if fileInfo.lifetime_playtime_sessions}
-							<span
-								>{formatDistance(
+							<span>
+								{formatDistance(
 									new Date(fileInfo.lifetime_playtime_seconds * 1000),
 									new Date(0)
-								)}</span
-							>
+								)}
+							</span>
 							<span>combined playtime in</span>
 							<span>{(fileInfo.lifetime_playtime_sessions ?? 0).toLocaleString()}</span>
 							<span>sessions</span>
@@ -135,12 +135,12 @@ const controller = $derived.by(() => {
 								</span>
 							{/if}
 						{:else if fileInfo.playtime_seconds}
-							<span
-								>{formatDistance(
+							<span>
+								{formatDistance(
 									new Date((fileInfo.playtime_seconds ?? 0) * 1000),
 									new Date(0)
-								)}</span
-							>
+								)}
+							</span>
 							<span>combined playtime in</span>
 							<span>{(fileInfo.playtime_sessions ?? 0).toLocaleString()}</span>
 							<span>sessions</span>
@@ -163,8 +163,10 @@ const controller = $derived.by(() => {
 					{#if !appInfo}
 						<p style="text-align: center;">
 							You must have a shortcut in Steam with the exact name "<em
-								style="font-weight: bold;">{fileInfo.app_id_string}</em
-							>"
+								style="font-weight: bold;"
+							>
+								{fileInfo.app_id_string}
+							</em>"
 						</p>
 					{:else}
 						<b>You must own the game</b>
@@ -172,17 +174,15 @@ const controller = $derived.by(() => {
 					<em>Please note that Steam often bugs out when using this feature...</em>
 					<p>In the worst case, you must restart Steam</p>
 					<br />
-					<strong
-						>Alternatively, you should consider installing the
+					<strong>
+						Alternatively, you should consider installing the
 						<a href="https://steaminputdb.com/buddy-app/install">SteamInputDB Buddy App</a>
-						for better and direct Steam integration</strong
-					>
+						for better and direct Steam integration
+					</strong>
 					<br />
-					<code
-						>steam://controllerconfig/{encodeURI(
-							fileInfo.app_id_string ?? ''
-						)}/{fileInfo.file_id}</code
-					>
+					<code>
+						steam://controllerconfig/{encodeURI(fileInfo.app_id_string ?? '')}/{fileInfo.file_id}
+					</code>
 				</div>
 			{/snippet}
 			{#snippet defaultPreviewLinkButton()}

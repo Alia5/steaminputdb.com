@@ -114,8 +114,10 @@ let showDeleteOptions = $state(false);
 						You can delete individual reports <a
 							href={resolve('/user/[userid]', {
 								userid: page.data.userInfo?.steamid || '0'
-							})}>on your profile page</a
+							})}
 						>
+							on your profile page
+						</a>
 					</p>
 				</div>
 			{/if}

@@ -239,33 +239,39 @@ canContinue = false; // TODO:
 					{#if rating === ControllerSupportRating.Platinum}
 						<RatingPlatinum />
 						<div>
-							<strong style="color: #afd5e0; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.67))"
-								>Platinum</strong
+							<strong
+								style="color: #afd5e0; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.67))"
 							>
+								Platinum
+							</strong>
 							<div class="muted rating-description"><ControllerSupportPlatinum /></div>
 						</div>
 					{:else if rating === ControllerSupportRating.Gold}
 						<RatingGold />
 						<div>
-							<strong style="color: #dab062; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.67))"
-								>Gold</strong
+							<strong
+								style="color: #dab062; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.67))"
 							>
+								Gold
+							</strong>
 							<div class="muted rating-description"><ControllerSupportGold /></div>
 						</div>
 					{:else if rating === ControllerSupportRating.Silver}
 						<RatingSilver />
 						<div>
-							<strong style="color: silver; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.67))"
-								>Silver</strong
-							>
+							<strong style="color: silver; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.67))">
+								Silver
+							</strong>
 							<div class="muted rating-description"><ControllerSupportSilver /></div>
 						</div>
 					{:else if rating === ControllerSupportRating.Bronze}
 						<RatingBronze />
 						<div>
-							<strong style="color: #9e7754; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.67))"
-								>Bronze</strong
+							<strong
+								style="color: #9e7754; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.67))"
 							>
+								Bronze
+							</strong>
 							<div class="muted rating-description"><ControllerSupportBronze /></div>
 						</div>
 					{:else if rating === ControllerSupportRating.Stone}
@@ -305,8 +311,9 @@ canContinue = false; // TODO:
 							<div>
 								<strong
 									style="color: #afd5e0; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.67))"
-									>Platinum</strong
 								>
+									Platinum
+								</strong>
 								<div class="muted rating-description"><MixedInputPlatinum /></div>
 							</div>
 						{:else if rating === ControllerSupportRating.Gold}
@@ -314,8 +321,9 @@ canContinue = false; // TODO:
 							<div>
 								<strong
 									style="color: #dab062; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.67))"
-									>Gold</strong
 								>
+									Gold
+								</strong>
 								<div class="muted rating-description"><MixedInputGold /></div>
 							</div>
 						{:else if rating === ControllerSupportRating.Silver}
@@ -323,8 +331,9 @@ canContinue = false; // TODO:
 							<div>
 								<strong
 									style="color: silver; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.67))"
-									>Silver</strong
 								>
+									Silver
+								</strong>
 								<div class="muted rating-description"><MixedInputSilver /></div>
 							</div>
 						{:else if rating === ControllerSupportRating.Bronze}
@@ -332,8 +341,9 @@ canContinue = false; // TODO:
 							<div>
 								<strong
 									style="color: #9e7754; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.67))"
-									>Bronze</strong
 								>
+									Bronze
+								</strong>
 								<div class="muted rating-description"><MixedInputBronze /></div>
 							</div>
 						{:else if rating === ControllerSupportRating.Stone}
@@ -373,8 +383,9 @@ canContinue = false; // TODO:
 							<div>
 								<strong
 									style="color: #afd5e0; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.67))"
-									>Platinum</strong
 								>
+									Platinum
+								</strong>
 								<div class="muted rating-description"><SIAPIPlatinum /></div>
 							</div>
 						{:else if rating === ControllerSupportRating.Gold}
@@ -382,8 +393,9 @@ canContinue = false; // TODO:
 							<div>
 								<strong
 									style="color: #dab062; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.67))"
-									>Gold</strong
 								>
+									Gold
+								</strong>
 								<div class="muted rating-description"><SIAPIGold /></div>
 							</div>
 						{:else if rating === ControllerSupportRating.Silver}
@@ -391,8 +403,9 @@ canContinue = false; // TODO:
 							<div>
 								<strong
 									style="color: silver; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.67))"
-									>Silver</strong
 								>
+									Silver
+								</strong>
 								<div class="muted rating-description"><SIAPISilver /></div>
 							</div>
 						{:else if rating === ControllerSupportRating.Bronze}
@@ -400,8 +413,9 @@ canContinue = false; // TODO:
 							<div>
 								<strong
 									style="color: #9e7754; filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.67))"
-									>Bronze</strong
 								>
+									Bronze
+								</strong>
 								<div class="muted rating-description"><SIAPIBronze /></div>
 							</div>
 						{:else if rating === ControllerSupportRating.Stone}
@@ -512,9 +526,9 @@ canContinue = false; // TODO:
 		<strong class="muted">Only fill in if needed</strong>
 		<div class="row muted">
 			<span>Markdown is supported!</span>
-			<a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer"
-				>Markdown Cheat Sheet</a
-			>
+			<a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer">
+				Markdown Cheat Sheet
+			</a>
 		</div>
 		<div class="notes">
 			{#if !notesPreview}

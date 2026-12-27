@@ -142,7 +142,7 @@ $effect(() => {
 			content="SteamInputDB | UserProfile {playerInfo?.personaname ?? page.params.userid} "
 		/>
 	{/if}
-	<svelte:element this={"script"} type="application/ld+json">
+	<svelte:element this={'script'} type="application/ld+json">
 		{createUserSchemaJsonLd({
 			userId: page.params.userid ?? '',
 			personName: playerInfo?.personaname ?? page.params.userid ?? '',

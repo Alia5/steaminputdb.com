@@ -57,7 +57,7 @@ import IcoAudioHaptics from '~icons/mdi/volume-vibrate';
 let {
 	showAdvancedFilters = true,
 	form = $bindable(),
-	// eslint-disable-next-line no-useless-assignment
+
 	searchtext = $bindable(),
 	disabled = false,
 	method = 'GET',
@@ -165,9 +165,9 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 					{/if}
 					<BPMOption value="default" {...rest}>Relevance</BPMOption>
 					<BPMOption value="name" {...rest}>Name</BPMOption>
-					<BPMOption value="controller_support_rating" {...rest}
-						>Controller support rating</BPMOption
-					>
+					<BPMOption value="controller_support_rating" {...rest}>
+						Controller support rating
+					</BPMOption>
 					<BPMOption value="updated" {...rest}>Last updated</BPMOption>
 					<BPMOption value="release_date" {...rest}>Release date</BPMOption>
 					<IcoDropdown />
@@ -209,8 +209,8 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 				<ChevronUp style="transform: scale(1.6) translateX(4px)" />
 			{:else}
 				<ChevronDown style="transform: scale(1.6) translateX(4px)" />
-			{/if}</button
-		>
+			{/if}
+		</button>
 	</div>
 	{#if typeof showTotalCount === 'number'}
 		<dl transition:fade={{ duration: 196, easing: cubicInOut }}>
@@ -245,14 +245,15 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			}}
 			disabled={disabled}
 		>
-			<legend
-				><button
+			<legend>
+				<button
 					type="button"
 					class="plain"
 					onclick={() => {
 						collapsed['controller-support-rating'] = !collapsed['controller-support-rating'];
 					}}
-					>Controller Support Rating
+				>
+					Controller Support Rating
 					<span
 						{@attach tooltip({
 							snippet: controllerSupportRatingHelp,
@@ -270,8 +271,8 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 					{:else}
 						<ChevronUp style="height: 1.6em; width: 1.6em;" />
 					{/if}
-				</button></legend
-			>
+				</button>
+			</legend>
 
 			{#if !collapsed['controller-support-rating']}
 				<fieldset
@@ -364,14 +365,15 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			}}
 			disabled={disabled}
 		>
-			<legend
-				><button
+			<legend>
+				<button
 					type="button"
 					class="plain"
 					onclick={() => {
 						collapsed['mixed-input'] = !collapsed['mixed-input'];
 					}}
-					>Mixed Input
+				>
+					Mixed Input
 					<span
 						{@attach tooltip({
 							snippet: controllerSupportHelp,
@@ -389,8 +391,8 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 					{:else}
 						<ChevronUp style="height: 1.6em; width: 1.6em;" />
 					{/if}
-				</button></legend
-			>
+				</button>
+			</legend>
 
 			{#if !collapsed['mixed-input']}
 				<fieldset
@@ -576,14 +578,15 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			}}
 			disabled={disabled}
 		>
-			<legend
-				><button
+			<legend>
+				<button
 					type="button"
 					class="plain"
 					onclick={() => {
 						collapsed['controller-support-mods'] = !collapsed['controller-support-mods'];
 					}}
-					>Controller Support Mods
+				>
+					Controller Support Mods
 					<span
 						{@attach tooltip({
 							snippet: controllerSupportHelp,
@@ -601,8 +604,8 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 					{:else}
 						<ChevronUp style="height: 1.6em; width: 1.6em;" />
 					{/if}
-				</button></legend
-			>
+				</button>
+			</legend>
 			{#if !collapsed['controller-support-mods']}
 				<label
 					for="controller-support-mods-true"
@@ -663,14 +666,15 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			}}
 			disabled={disabled}
 		>
-			<legend
-				><button
+			<legend>
+				<button
 					type="button"
 					class="plain"
 					onclick={() => {
 						collapsed['glyphs'] = !collapsed['glyphs'];
 					}}
-					>Glyphs
+				>
+					Glyphs
 					<span
 						{@attach tooltip({
 							snippet: controllerSupportHelp,
@@ -688,8 +692,8 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 					{:else}
 						<ChevronUp style="height: 1.6em; width: 1.6em;" />
 					{/if}
-				</button></legend
-			>
+				</button>
+			</legend>
 
 			{#if !collapsed['glyphs']}
 				<fieldset
@@ -806,14 +810,15 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			}}
 			disabled={disabled}
 		>
-			<legend
-				><button
+			<legend>
+				<button
 					type="button"
 					class="plain"
 					onclick={() => {
 						collapsed['steaminputapi'] = !collapsed['steaminputapi'];
 					}}
-					>Steam Input API
+				>
+					Steam Input API
 					<span
 						{@attach tooltip({
 							snippet: controllerSupportHelp,
@@ -831,8 +836,8 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 					{:else}
 						<ChevronUp style="height: 1.6em; width: 1.6em;" />
 					{/if}
-				</button></legend
-			>
+				</button>
+			</legend>
 
 			{#if !collapsed['steaminputapi']}
 				<fieldset id="siapi-type" transition:slide|global={{ duration: 196, easing: cubicInOut }}>
@@ -1039,14 +1044,15 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			transition:slide={{ duration: 196, easing: cubicInOut }}
 			disabled={disabled}
 		>
-			<legend
-				><button
+			<legend>
+				<button
 					type="button"
 					class="plain"
 					onclick={() => {
 						collapsed['hw-features'] = !collapsed['hw-features'];
 					}}
-					>Hardware Features
+				>
+					Hardware Features
 					<span
 						{@attach tooltip({
 							snippet: controllerSupportHelp,
@@ -1064,8 +1070,8 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 					{:else}
 						<ChevronUp style="height: 1.6em; width: 1.6em;" />
 					{/if}
-				</button></legend
-			>
+				</button>
+			</legend>
 
 			{#if !collapsed['hw-features']}
 				{#each Object.entries(HWFeatureControllerType) as [familyName, family] (family)}
@@ -1115,11 +1121,11 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 									<span>Rumble</span>
 								{:else if feature === HWFeature.HDHaptics}
 									<IcoHaptics style="width: 1.2em; height: 1.2em;" />
-									<span
-										>{family === HWFeatureControllerType.Steam
+									<span>
+										{family === HWFeatureControllerType.Steam
 											? 'Steam Haptics'
-											: 'HD Haptics'}</span
-									>
+											: 'HD Haptics'}
+									</span>
 								{:else if feature === HWFeature.Lightbar}
 									<IcoLightbar style="width: 1.2em; height: 1.2em;" />
 									<span>Lightbar</span>

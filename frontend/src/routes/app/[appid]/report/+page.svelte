@@ -207,7 +207,8 @@ onMount(() => {
 							}
 							window.scrollTo(0, 0);
 						}}
-						><IcoBack style="width: 1.2em; height: 1.2em;" />Back
+					>
+						<IcoBack style="width: 1.2em; height: 1.2em;" />Back
 					</button>
 				{/if}
 				{#if currentStep !== 'final'}
@@ -220,8 +221,10 @@ onMount(() => {
 								currentStep = step;
 							}
 							window.scrollTo(0, 0);
-						}}>Next <IcoNext style="width: 1.2em; height: 1.2em;" /></button
+						}}
 					>
+						Next <IcoNext style="width: 1.2em; height: 1.2em;" />
+					</button>
 				{/if}
 				{#if currentStep === 'final'}
 					<button type="submit" disabled={!canContinue}>Submit</button>

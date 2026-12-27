@@ -76,9 +76,9 @@ import { getModHostNameNice, getModUrlName } from './modsUrlNames';
 
 let {
 	appInfo = $bindable(),
-	// eslint-disable-next-line no-useless-assignment
+
 	editControllerSupport = $bindable<boolean>(false),
-	// eslint-disable-next-line no-useless-assignment
+
 	headerAppInfo = $bindable(),
 	onApply,
 	showPreviewButton = true,
@@ -180,8 +180,9 @@ let previewAppInfo = $derived({
 	{#if preview}
 		<strong
 			style="color: red; font-size: 1.4em; text-align: center; filter: drop-shadow(0 0 0.75rem black);"
-			>Preview Mode</strong
 		>
+			Preview Mode
+		</strong>
 		<ControllerSupport appInfo={previewAppInfo} />
 	{:else}
 		{@render controllerSupportContent()}
@@ -747,8 +748,8 @@ let previewAppInfo = $derived({
 						</fieldset>
 					</div>
 					{#if (steaminputdbInfo.steaminputapi_support?.steam_input_type ?? 0) <= 1}
-						<em style="margin-top: 1em;"
-							>Requires Steam Input Type to be other than <code>Unknown</code> or
+						<em style="margin-top: 1em;">
+							Requires Steam Input Type to be other than <code>Unknown</code> or
 							<code>Steam Input unaware</code>
 						</em>
 					{/if}
@@ -967,8 +968,8 @@ let previewAppInfo = $derived({
 						</label>
 					</fieldset>
 					<div style="gap: 1em;">
-						<span style="display: flex; align-items: center; gap: 0.5ch;"
-							><IcoDotsPer360 style="width: 1.6em; height: 1.6em;" />Pixels Per 360°
+						<span style="display: flex; align-items: center; gap: 0.5ch;">
+							<IcoDotsPer360 style="width: 1.6em; height: 1.6em;" />Pixels Per 360°
 						</span>
 						<input
 							type="text"
@@ -1013,22 +1014,24 @@ let previewAppInfo = $derived({
 				}}
 			>
 				<div>
-					<span
-						>Individual <em
+					<span>
+						Individual <em
 							style="font-weight: normal; color: var(--text-muted); font-size: 0.9em"
-							>(selected, disregarding reports)</em
-						></span
-					>
+						>
+							(selected, disregarding reports)
+						</em>
+					</span>
 					<span> {@render ratingIcon(calculatedTotal)}</span>
 				</div>
 				{#if suggestedRatings}
 					<div>
-						<span
-							>Combined <em
+						<span>
+							Combined <em
 								style="font-weight: normal; color: var(--text-muted); font-size: 0.9em"
-								>(all reports)</em
-							></span
-						>
+							>
+								(all reports)
+							</em>
+						</span>
 						<span> {@render ratingIcon(suggestedRatings.total)}</span>
 					</div>
 				{/if}
@@ -1243,9 +1246,9 @@ let previewAppInfo = $derived({
 		<div class="card glass">
 			<h3 class="additional-info-header">Any extra Information</h3>
 			<span>Markdown is supported!</span>
-			<a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer"
-				>Markdown Cheat Sheet</a
-			>
+			<a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer">
+				Markdown Cheat Sheet
+			</a>
 			<div class="notes-container">
 				<div class="notes">
 					<h3><IcoMixedInput style="width: 1.4em; height: 1.4em;" />Mixed Input</h3>

@@ -33,7 +33,7 @@ let {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	appInfo,
 	userReportSIAPI = $bindable(),
-	// eslint-disable-next-line no-useless-assignment
+
 	canContinue = $bindable()
 }: {
 	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
@@ -41,7 +41,6 @@ let {
 	canContinue: boolean;
 } = $props();
 
-// eslint-disable-next-line no-useless-assignment
 canContinue = true;
 
 type SteamInputAPIData = {
@@ -724,13 +723,13 @@ $effect(() => {
 					<div>
 						<strong>Steam Input API Glyphs:</strong>
 						shows
-						<span
-							>The game asks Steam for the glyph image and uses Steams artwork, <em
-								>the same button icons as in Big Picture Mode.</em
-							>
+						<span>
+							The game asks Steam for the glyph image and uses Steams artwork, <em>
+								the same button icons as in Big Picture Mode.
+							</em>
 						</span>
-						<span style="display: inline-flex; align-items: center; gap: 0.5ch;"
-							>Prompts match your controller and follow your Steam bindings.
+						<span style="display: inline-flex; align-items: center; gap: 0.5ch;">
+							Prompts match your controller and follow your Steam bindings.
 							<div
 								{@attach tooltip({
 									snippet: siapiPrompts,
@@ -744,16 +743,16 @@ $effect(() => {
 								})}
 							>
 								<IconHelp style="width: 1.2em; height: 1.2em; transform: translateY(3px);" />
-							</div></span
-						>
+							</div>
+						</span>
 					</div>
 				</li>
 				<li>
 					<div>
 						<strong>In-Game Glyphs:</strong>
 						<span>The game asks Steam which button is bound but draws its own artwork. </span>
-						<span style="display: inline-flex; align-items: center; gap: 0.5ch;"
-							>Prompts match your controller and follow your Steam bindings, in the games art
+						<span style="display: inline-flex; align-items: center; gap: 0.5ch;">
+							Prompts match your controller and follow your Steam bindings, in the games art
 							style
 							<div
 								{@attach tooltip({
@@ -768,17 +767,17 @@ $effect(() => {
 								})}
 							>
 								<IconHelp style="width: 1.2em; height: 1.2em; transform: translateY(3px);" />
-							</div></span
-						>
+							</div>
+						</span>
 					</div>
 				</li>
 				<li>
 					<div>
 						<strong>Steam Input API Button Text:</strong>
-						<span
-							>The game asks Steam for the button name and shows it as text ("A Button", "Right
-							Trigger") instead of an image.</span
-						>
+						<span>
+							The game asks Steam for the button name and shows it as text ("A Button", "Right
+							Trigger") instead of an image.
+						</span>
 					</div>
 				</li>
 				<li>
@@ -827,16 +826,16 @@ $effect(() => {
 	{/if}
 	<div class="notes-container" onfocusin={() => (currentStep = 'notes')}>
 		<h4 id="notes" class={currentStep === 'notes' ? 'active-header' : ''}>Additional Info</h4>
-		<span class="muted"
-			>(Optional) Any extra regarding Steam Input Support that cannot be expressed with the above</span
-		>
+		<span class="muted">
+			(Optional) Any extra regarding Steam Input Support that cannot be expressed with the above
+		</span>
 		<strong class="muted">Only fill in if needed</strong>
 
 		<div class="row muted">
 			<span>Markdown is supported!</span>
-			<a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer"
-				>Markdown Cheat Sheet</a
-			>
+			<a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer">
+				Markdown Cheat Sheet
+			</a>
 		</div>
 		<div class="notes">
 			{#if !notesPreview}

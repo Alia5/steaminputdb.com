@@ -189,7 +189,7 @@ afterNavigate(({ shallow, type }) => {
 
 	<meta name="twitter:image:alt" content="SteamInputDB preview image" />
 
-	<svelte:element this={"script"} type="application/ld+json">
+	<svelte:element this={'script'} type="application/ld+json">
 		{createSearchSchemaJsonLd({ path: '/config/search', name: pageTitle, description: pageDescription })}
 	</svelte:element>
 </svelte:head>

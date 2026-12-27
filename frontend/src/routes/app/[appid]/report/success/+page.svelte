@@ -95,9 +95,9 @@ onMount(() => {
 			<h1>Thank you for your report!</h1>
 			<p>A moderator must approve your report before it is published.</p>
 			<div class="button-row">
-				<a href={resolve('/app/[appid]', { appid: page.params.appid! })} class="button"
-					>Go back to the games page</a
-				>
+				<a href={resolve('/app/[appid]', { appid: page.params.appid! })} class="button">
+					Go back to the games page
+				</a>
 				{#if page.data.steamId}
 					<a href={resolve(`user/${page.data.steamId}`)} class="button">Go to your profile</a>
 				{/if}

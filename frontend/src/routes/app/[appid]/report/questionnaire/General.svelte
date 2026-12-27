@@ -14,7 +14,7 @@ let {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	appInfo,
 	userReportGeneral = $bindable(),
-	// eslint-disable-next-line no-useless-assignment
+
 	canContinue = $bindable()
 }: {
 	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;

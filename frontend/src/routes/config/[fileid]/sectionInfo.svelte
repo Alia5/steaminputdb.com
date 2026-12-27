@@ -48,8 +48,10 @@ import { format, formatDistance, formatDistanceToNow, formatDuration, intervalTo
 						{@attach selectAllHandler(
 							`outline: 1px solid transparent;
                                         background: rgb(128 128 128 / 0.10);`
-						)}>{fileInfo.file_url}</code
+						)}
 					>
+						{fileInfo.file_url}
+					</code>
 				</dd>
 			{/if}
 			{#if fileInfo.file_name}
@@ -59,8 +61,10 @@ import { format, formatDistance, formatDistanceToNow, formatDuration, intervalTo
 						{@attach selectAllHandler(
 							`outline: 1px solid transparent;
                                         background: rgb(128 128 128 / 0.10);`
-						)}>{fileInfo.file_name}</code
+						)}
 					>
+						{fileInfo.file_name}
+					</code>
 				</dd>
 			{/if}
 			{#if fileInfo.file_size}
@@ -145,22 +149,19 @@ import { format, formatDistance, formatDistanceToNow, formatDuration, intervalTo
 				{#if fileInfo.playtime_seconds || fileInfo.lifetime_playtime_seconds}
 					<div class="playtime">
 						{#if fileInfo.playtime_seconds}
-							<span
-								>{formatDistance(
-									new Date(fileInfo.playtime_seconds * 1000),
-									new Date(0)
-								)}</span
-							>
+							<span>
+								{formatDistance(new Date(fileInfo.playtime_seconds * 1000), new Date(0))}
+							</span>
 							<span>combined playtime in</span>
 							<span>{fileInfo.playtime_sessions ?? 0}</span> <span>sessions</span>
 							<i>(all users - last 14 days)</i>
 						{:else}
-							<span
-								>{formatDistance(
+							<span>
+								{formatDistance(
 									new Date((fileInfo.lifetime_playtime_seconds ?? 0) * 1000),
 									new Date(0)
-								)}</span
-							>
+								)}
+							</span>
 							<span>combined playtime in</span>
 							<span>{fileInfo.lifetime_playtime_sessions ?? 0}</span> <span>sessions</span>
 							<i>(all users - since upload)</i>

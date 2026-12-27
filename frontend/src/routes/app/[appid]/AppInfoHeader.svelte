@@ -43,7 +43,7 @@ let {
 	steamVersion,
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	isAllowedEditInfo,
-	// eslint-disable-next-line no-useless-assignment
+
 	editControllerSupport = $bindable<boolean>(false),
 	showLinks = $bindable<boolean>(true),
 	showRating = $bindable<boolean>(true)

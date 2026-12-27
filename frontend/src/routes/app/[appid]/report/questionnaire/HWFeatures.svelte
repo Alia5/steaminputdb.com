@@ -35,7 +35,7 @@ let {
 	appInfo,
 	userReportGeneral,
 	userReportHWFeatures = $bindable(),
-	// eslint-disable-next-line no-useless-assignment
+
 	canContinue = $bindable()
 }: {
 	appInfo?: ResponseVariantByKey<ResponseData<'GET', '/v1/steam/appinfo/{app_id}'>, 'app_id'>;
@@ -44,7 +44,6 @@ let {
 	canContinue: boolean;
 } = $props();
 
-// eslint-disable-next-line no-useless-assignment
 canContinue = true;
 
 // TODO: once cross step data is available: show families of the controllers ticked in the General step first,
@@ -115,8 +114,8 @@ $effect(() => {
 					<strong>PlayStation:</strong>
 					<div style="display: grid;">
 						<span> Some games require you to "Disable Steam Input" first</span>
-						<span style="display: inline-flex; align-items: center; gap: 0.5ch;"
-							>You can do this in Steams game properties
+						<span style="display: inline-flex; align-items: center; gap: 0.5ch;">
+							You can do this in Steams game properties
 							<div
 								{@attach tooltip({
 									snippet: steamInputDisableImage,
@@ -136,10 +135,10 @@ $effect(() => {
 				</div>
 			</li>
 			<li>
-				<strong
-					>If something is already set in "Common", don't set it again for specific controller
-					families</strong
-				>
+				<strong>
+					If something is already set in "Common", don't set it again for specific controller
+					families
+				</strong>
 			</li>
 		</ul>
 	</div>
@@ -242,16 +241,16 @@ $effect(() => {
 	</svelte:boundary>
 	<div class="notes-container" onfocusin={() => (currentStep = 'notes')}>
 		<h4 id="notes" class={currentStep === 'notes' ? 'active-header' : ''}>Additional Info</h4>
-		<span class="muted"
-			>(Optional) Any extra regarding Hardware Features that cannot be expressed with the above</span
-		>
+		<span class="muted">
+			(Optional) Any extra regarding Hardware Features that cannot be expressed with the above
+		</span>
 		<strong class="muted">Only fill in if needed</strong>
 
 		<div class="row muted">
 			<span>Markdown is supported!</span>
-			<a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer"
-				>Markdown Cheat Sheet</a
-			>
+			<a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer">
+				Markdown Cheat Sheet
+			</a>
 		</div>
 		<div class="notes">
 			{#if !notesPreview}
@@ -371,10 +370,10 @@ $effect(() => {
 				{/if}
 			</div>
 			{#if HWFeature[feature] === HWFeature.MotionInputs}
-				<span class="muted"
-					>The game itself uses motion inputs for things other than the camera, e.g. steering,
-					throwing, puzzles</span
-				>
+				<span class="muted">
+					The game itself uses motion inputs for things other than the camera, e.g. steering,
+					throwing, puzzles
+				</span>
 			{:else if HWFeature[feature] === HWFeature.NativeGyroCamera}
 				<span class="muted">Camera or aiming can be controlled via gyro</span>
 			{:else if HWFeature[feature] === HWFeature.HDHaptics}
