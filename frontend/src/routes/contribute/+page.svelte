@@ -4,17 +4,26 @@ import { resolve } from '$app/paths';
 import type { PageProps } from './$types';
 import Content from './content.svx';
 
+const pageTitle = 'Contribute - Submit Controller Support Reports | SteamInputDB';
+const pageDescription =
+	'Played a Steam game with a controller? Submit a report and rate its controller, Mixed Input and Steam Input API support on SteamInputDB, the Steam Input DB.';
+
 let { data }: PageProps = $props();
 </script>
 
 <svelte:head>
-	<title>SteamInputDB - Contribute</title>
-	<meta property="og:title" content="SteamInputDB - Contribute" />
-	<meta name="description" content="TODO" />
-	<meta property="og:description" content="TODO" />
+	<title>{pageTitle}</title>
+	<meta property="og:type" content="website" />
+	<meta property="og:title" content={pageTitle} />
+	<meta name="description" content={pageDescription} />
+	<meta property="og:description" content={pageDescription} />
+	<meta property="og:image" content="https://www.steaminputdb.com/ogimage-new.png" />
+	<meta property="og:image:alt" content="SteamInputDB preview image" />
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="SteamInputDB - Contribute" />
-	<meta name="twitter:description" content="TODO" />
+	<meta name="twitter:title" content={pageTitle} />
+	<meta name="twitter:description" content={pageDescription} />
+	<meta name="twitter:image" content="https://www.steaminputdb.com/ogimage-new.png" />
+	<meta name="twitter:image:alt" content="SteamInputDB preview image" />
 </svelte:head>
 
 <main>
