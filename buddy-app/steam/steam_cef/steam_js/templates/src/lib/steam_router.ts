@@ -25,6 +25,7 @@ export interface SteamRouter {
     WindowStore: {
         GamepadUIMainWindowInstance: {
             NavigateToSteamWeb?: (url: string, name: string, newTab: boolean) => void;
+            GetStoreBrowser: () => unknown;
             m_StoreBrowser: {
                 m_fnGoBackOverride?: () => boolean;
                 m_bCanGoBackward: boolean;

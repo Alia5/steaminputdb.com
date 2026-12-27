@@ -65,7 +65,7 @@ const registerControllerForwarding = (
                 Router.WindowStore.GamepadUIMainWindowInstance
                     .m_StoreBrowser.m_gamepadBridge.m_NavigationController
                     ?.m_ActiveContext?.m_activeBrowserView)
-                    !== 'MainBrowser'
+                !== 'MainBrowser'
             ) {
                 return;
             }
@@ -127,11 +127,6 @@ const registerControllerForwarding = (
     window.__sidbGamepadCallbackClean = unreg;
 };
 
-export const unregisterControllerForwarding = () => {
-    window.__sidbGamepadCallbackClean?.unregister?.();
-    window.__sidbGamepadCallbackClean = undefined;
-};
-
 const steamWebOpener = (Router: SteamRouter) => {
     const mainWindow = Router.WindowStore.GamepadUIMainWindowInstance;
     if (!mainWindow.NavigateToSteamWeb) {
@@ -140,6 +135,7 @@ const steamWebOpener = (Router: SteamRouter) => {
 
     return (url: string) => {
         try {
+            mainWindow.GetStoreBrowser();
             mainWindow.NavigateToSteamWeb!(url, 'sidb', true);
             setGameInputSupportLevel(String(BrowserInputSupport.Full), Router);
             mainWindow.m_StoreBrowser.m_browserView.on('finished-request', () => {

@@ -1,4 +1,4 @@
-const SIDB_URL = 'https://steaminputdb.com';
+const SIDB_URL = 'http://localhost:5173';
 
 export const sidbURLForCurrentApp = () => {
     try {
