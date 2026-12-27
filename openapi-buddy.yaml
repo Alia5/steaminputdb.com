@@ -587,6 +587,8 @@ components:
           type: boolean
         desktopUseSteamBrowser:
           type: boolean
+        showInTray:
+          type: boolean
         steamWaitTimeout:
           format: duration
           type: string
@@ -692,6 +694,8 @@ paths:
                 autoStart:
                   type: boolean
                 desktopUseSteamBrowser:
+                  type: boolean
+                showInTray:
                   type: boolean
                 steamWaitTimeout:
                   format: duration

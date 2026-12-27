@@ -1,4 +1,3 @@
-// Package tray provides the cross-platform system tray integration.
 package tray
 
 import (
@@ -10,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"sync"
 	"time"
 
 	"fyne.io/systray"
@@ -30,54 +30,96 @@ var trayIconICO []byte
 //go:embed icon.png
 var trayIconPNG []byte
 
+type menu struct {
+	showUI    *systray.MenuItem
+	autoStart *systray.MenuItem
+	exit      *systray.MenuItem
+}
+
+var (
+	mu    sync.Mutex
+	run   func(hide <-chan struct{})
+	hide  chan struct{}
+	ended chan struct{}
+	items *menu
+)
+
 func Run(ctx context.Context, dal *db.DAL, cfg *config.Steam, shutdown func()) {
-	go systray.Run(func() {
-		runtime.LockOSThread()
+	mu.Lock()
+	run = func(hide <-chan struct{}) {
+		runTray(ctx, hide, dal, cfg, shutdown)
+	}
+	mu.Unlock()
 
-		if runtime.GOOS == "windows" {
-			systray.SetIcon(trayIconICO)
-		} else {
-			systray.SetIcon(trayIconPNG)
+	settings, err := dal.Settings.Get(ctx)
+	if err != nil {
+		slog.Error("Failed to get settings", "error", err)
+	}
+	SetVisible(err != nil || *settings.ShowInTray)
+}
+
+func SetVisible(visible bool) {
+	mu.Lock()
+	defer mu.Unlock()
+	if run == nil || visible == (hide != nil) {
+		return
+	}
+	if !visible {
+		close(hide)
+		hide = nil
+		return
+	}
+	previous := ended
+	hide, ended = make(chan struct{}), make(chan struct{})
+	go func(hide <-chan struct{}, ended chan<- struct{}) {
+		defer close(ended)
+		if previous != nil {
+			<-previous
 		}
-		systray.SetTooltip("SteamInputDB Buddy")
+		run(hide)
+	}(hide, ended)
+}
 
-		isAutoRun, err := install.AutoStart()
-		if err != nil {
-			slog.Error("Failed to get auto-start status", "error", err)
+func runTray(ctx context.Context, hide <-chan struct{}, dal *db.DAL, cfg *config.Steam, shutdown func()) {
+	runtime.LockOSThread()
+	defer func() {
+		if r := recover(); r != nil {
+			slog.Error("Tray icon failed", "error", r)
 		}
+	}()
 
-		infoStr := fmt.Sprintf("SteamInputDB Buddy - %s", version.Version)
-		versionItem := systray.AddMenuItem(infoStr, infoStr)
-		versionItem.Disable()
+	uiURL := defaultBuddyUIHost
+	if os.Getenv("DEV") != "" {
+		uiURL = devBuddyUIHost
+	}
+	uiURL += "buddy-app/"
 
-		systray.AddSeparator()
-		showUIItem := systray.AddMenuItem("Show UI", "Open SteamInputDB Buddy UI")
-		systray.AddSeparator()
-		autoStartItem := systray.AddMenuItemCheckbox("Run at startup", "", isAutoRun)
-		systray.AddSeparator()
-
-		exitItem := systray.AddMenuItem("Quit", "Exit SteamInputDB Buddy")
-
-		uiURL := defaultBuddyUIHost
-		if os.Getenv("DEV") != "" {
-			uiURL = devBuddyUIHost
+	resetQuit()
+	systray.Run(func() {
+		if items == nil || runtime.GOOS == "windows" {
+			items = buildMenu()
 		}
-		uiURL += "buddy-app/"
 		go func() {
 			for {
 				select {
 				case <-ctx.Done():
 					return
-				case <-showUIItem.ClickedCh:
+				case <-hide:
+					if runtime.GOOS == "windows" {
+						systray.ResetMenu()
+					}
+					systray.Quit()
+					return
+				case <-items.showUI.ClickedCh:
 					openBrowser(dal, cfg, uiURL)
-				case <-autoStartItem.ClickedCh:
+				case <-items.autoStart.ClickedCh:
 					enabled := toggleAutoRun()
 					if enabled {
-						autoStartItem.Check()
+						items.autoStart.Check()
 					} else {
-						autoStartItem.Uncheck()
+						items.autoStart.Uncheck()
 					}
-				case <-exitItem.ClickedCh:
+				case <-items.exit.ClickedCh:
 					systray.Quit()
 					shutdown()
 					return
@@ -85,6 +127,33 @@ func Run(ctx context.Context, dal *db.DAL, cfg *config.Steam, shutdown func()) {
 			}
 		}()
 	}, func() {})
+}
+
+func buildMenu() *menu {
+	if runtime.GOOS == "windows" {
+		systray.SetIcon(trayIconICO)
+	} else {
+		systray.SetIcon(trayIconPNG)
+	}
+	systray.SetTooltip("SteamInputDB Buddy")
+
+	isAutoRun, err := install.AutoStart()
+	if err != nil {
+		slog.Error("Failed to get auto-start status", "error", err)
+	}
+
+	infoStr := fmt.Sprintf("SteamInputDB Buddy - %s", version.Version)
+	versionItem := systray.AddMenuItem(infoStr, infoStr)
+	versionItem.Disable()
+
+	m := &menu{}
+	systray.AddSeparator()
+	m.showUI = systray.AddMenuItem("Show UI", "Open SteamInputDB Buddy UI")
+	systray.AddSeparator()
+	m.autoStart = systray.AddMenuItemCheckbox("Run at startup", "", isAutoRun)
+	systray.AddSeparator()
+	m.exit = systray.AddMenuItem("Quit", "Exit SteamInputDB Buddy")
+	return m
 }
 
 func openBrowser(dal *db.DAL, cfg *config.Steam, url string) {

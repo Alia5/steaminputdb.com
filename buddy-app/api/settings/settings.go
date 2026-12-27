@@ -15,6 +15,7 @@ import (
 	"github.com/Alia5/steaminputdb.com/buddy-app/db/models"
 	"github.com/Alia5/steaminputdb.com/buddy-app/install"
 	uimods "github.com/Alia5/steaminputdb.com/buddy-app/steam/steam_cef/steam_js/ui_mods"
+	"github.com/Alia5/steaminputdb.com/buddy-app/tray"
 	"github.com/danielgtaylor/huma/v2"
 )
 
@@ -24,6 +25,7 @@ type settingsBody struct {
 	SteamWaitTimeout       *duration `json:"steamWaitTimeout,omitempty" format:"duration"`
 	DesktopUseSteamBrowser *bool     `json:"desktopUseSteamBrowser,omitempty"`
 	AutoStart              *bool     `json:"autoStart,omitempty"`
+	ShowInTray             *bool     `json:"showInTray,omitempty"`
 }
 
 type getResponse struct {
@@ -64,6 +66,7 @@ func RegisterRoutes(a huma.API, dal *db.DAL, cfg *appconfig.Config) {
 					DesktopUseSteamBrowser: s.DesktopUseSteamBrowser,
 					SteamWaitTimeout:       (*duration)(s.SteamWaitTimeout),
 					AutoStart:              &autoStart,
+					ShowInTray:             s.ShowInTray,
 				},
 			}, nil
 		},
@@ -94,6 +97,7 @@ func RegisterRoutes(a huma.API, dal *db.DAL, cfg *appconfig.Config) {
 				AddDesktopUIEntries:    req.Body.AddDesktopUIEntries,
 				AddBigPictureUIEntries: req.Body.AddBigPictureUIEntries,
 				DesktopUseSteamBrowser: req.Body.DesktopUseSteamBrowser,
+				ShowInTray:             req.Body.ShowInTray,
 				SteamWaitTimeout:       (*time.Duration)(req.Body.SteamWaitTimeout),
 			}
 
@@ -128,6 +132,7 @@ func RegisterRoutes(a huma.API, dal *db.DAL, cfg *appconfig.Config) {
 			}
 
 			reapplyUIMods(ctx, cfg, allSettings)
+			tray.SetVisible(*allSettings.ShowInTray)
 
 			return &getResponse{
 				Body: settingsBody{
@@ -136,6 +141,7 @@ func RegisterRoutes(a huma.API, dal *db.DAL, cfg *appconfig.Config) {
 					DesktopUseSteamBrowser: updated.DesktopUseSteamBrowser,
 					SteamWaitTimeout:       (*duration)(updated.SteamWaitTimeout),
 					AutoStart:              req.Body.AutoStart,
+					ShowInTray:             updated.ShowInTray,
 				},
 			}, nil
 		},
@@ -160,6 +166,7 @@ func RegisterRoutes(a huma.API, dal *db.DAL, cfg *appconfig.Config) {
 				return nil, err
 			}
 			reapplyUIMods(ctx, cfg, s)
+			tray.SetVisible(*s.ShowInTray)
 			return &getResponse{
 				Body: settingsBody{
 					AddDesktopUIEntries:    s.AddDesktopUIEntries,
@@ -167,13 +174,13 @@ func RegisterRoutes(a huma.API, dal *db.DAL, cfg *appconfig.Config) {
 					DesktopUseSteamBrowser: s.DesktopUseSteamBrowser,
 					SteamWaitTimeout:       (*duration)(s.SteamWaitTimeout),
 					AutoStart:              &autoStart,
+					ShowInTray:             s.ShowInTray,
 				},
 			}, nil
 		},
 	)
 }
 
-// Steam not being reachable must not fail changing the settings
 func reapplyUIMods(ctx context.Context, cfg *appconfig.Config, s *models.Settings) {
 	err := uimods.Reapply(ctx, &cfg.Steam, s)
 	if err != nil {

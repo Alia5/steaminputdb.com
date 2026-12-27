@@ -103,13 +103,15 @@ let installPending = $state(false);
 								{@const latest = normalizeVersion(await latestVersionPromise)}
 								{@const buddyVer = normalizeVersion(BuddyState.pingResponse.version)}
 								{#if latest && latest != buddyVer}
-									<em transition:fade
-										>(Update available: <a
+									<em transition:fade>
+										(Update available: <a
 											href="https://github.com/Alia5/steaminputdb.com/releases/latest"
 											target="_blank"
-											rel="noopener noreferrer">v{latest}</a
-										>)</em
-									>
+											rel="noopener noreferrer"
+										>
+											v{latest}
+										</a>)
+									</em>
 									<button
 										transition:fade={{ duration: 196 }}
 										type="button"
@@ -136,12 +138,14 @@ let installPending = $state(false);
 														color: 'firebrick'
 													});
 												});
-										}}>Update now</button
+										}}
 									>
+										Update now
+									</button>
 								{:else}
-									<em transition:fade={{ duration: 196 }}
-										>(You are running the latest version)</em
-									>
+									<em transition:fade={{ duration: 196 }}>
+										(You are running the latest version)
+									</em>
 								{/if}
 							</svelte:boundary>
 						</dd>
@@ -157,9 +161,9 @@ let installPending = $state(false);
 				your browser settings.
 			</p>
 
-			<a href={resolve('buddy-app/install')} class="button" style="width: fit-content;"
-				>Install SteamInputDB Buddy</a
-			>
+			<a href={resolve('buddy-app/install')} class="button" style="width: fit-content;">
+				Install SteamInputDB Buddy
+			</a>
 
 			<h3>Want to get rid of SteamInputDB Buddy?</h3>
 			<button
@@ -172,8 +176,10 @@ let installPending = $state(false);
 					});
 					BuddyState.pingBuddy(fetch);
 					goto(resolve('?buddy-app=disabled'));
-				}}>Disable SteamInputDB Buddy integration</button
+				}}
 			>
+				Disable SteamInputDB Buddy integration
+			</button>
 		{/if}
 	</section>
 	{#if BuddyState.reachable}
@@ -209,15 +215,17 @@ let installPending = $state(false);
 									style="background-color: green;"
 									onclick={() => {
 										finishInstallModalOpen = true;
-									}}>Finish | Repair installation</button
+									}}
 								>
+									Finish | Repair installation
+								</button>
 							</div>
 						{/if}
 						{#if !steamStatus.steamRunning}
 							<div>
-								<strong style="color: firebrick;"
-									>SteamInputDB-Buddy cannot function without Steam running</strong
-								>
+								<strong style="color: firebrick;">
+									SteamInputDB-Buddy cannot function without Steam running
+								</strong>
 							</div>
 						{/if}
 						<dl transition:fade|global={{ duration: 196 }}>
@@ -235,8 +243,10 @@ let installPending = $state(false);
 									{@attach selectAllHandler(
 										`outline: 1px solid transparent;
                                             background: rgb(128 128 128 / 0.10);`
-									)}>{steamStatus.steamPath}</code
+									)}
 								>
+									{steamStatus.steamPath}
+								</code>
 							</dd>
 							<dt>CEF Remote Debug enabled:</dt>
 							<dd>
@@ -318,11 +328,10 @@ let installPending = $state(false);
 							<dd>
 								<input type="checkbox" id="autoStart" bind:checked={settings.autoStart} />
 							</dd>
-							<!-- Older buddy versions reject unknown settings -->
 							{#if settings.showInTray !== undefined}
 								<dt
 									{@attach tooltip({
-										content: 'TODO'
+										content: 'Shows the Buddy-App in the system tray'
 									})}
 								>
 									<label for="showInTray">Show in System Tray</label>
@@ -375,8 +384,8 @@ let installPending = $state(false);
 										"Use Steam's internal browser (as opposed to your default browser) when SteamInputDB is opened from the added Buttons inside Steam"
 								})}
 							>
-								<label for="desktopUseSteamBrowser"
-									>Use Steam's internal browser for Desktop UI
+								<label for="desktopUseSteamBrowser">
+									Use Steam's internal browser for Desktop UI
 								</label>
 								<IconHelp style="width: 1.6em; height: 1.6em;" />
 							</dt>
@@ -415,8 +424,10 @@ let installPending = $state(false);
 							color: 'firebrick'
 						});
 					}
-				}}>Disable and Uninstall</button
+				}}
 			>
+				Disable and Uninstall
+			</button>
 		</section>
 	{/if}
 </main>

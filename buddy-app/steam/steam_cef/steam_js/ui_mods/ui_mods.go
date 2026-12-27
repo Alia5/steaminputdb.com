@@ -1,4 +1,3 @@
-// Package uimods keeps buddy's UI mods injected into the Steam client's windows.
 package uimods
 
 import (
@@ -59,8 +58,6 @@ var uiMods = []uiMod{
 	},
 }
 
-// Run injects the UI mods into every matching Steam window as soon as it shows up.
-// It blocks until ctx is done and survives Steam restarts.
 func Run(ctx context.Context, cfg *appconfig.Steam, dal *db.DAL) {
 	onReachable := func() {}
 	waitTimeout := valueOr(loadSettings(ctx, dal).SteamWaitTimeout, defaultWaitTimeout)
@@ -73,14 +70,11 @@ func Run(ctx context.Context, cfg *appconfig.Steam, dal *db.DAL) {
 	}
 
 	for ctx.Err() == nil {
-		// Only touched by the WatchTabs callback, which is never called concurrently.
-		// Starts out empty on every reconnect, as a restarted Steam has lost all mods.
 		injectedTabs := map[string]bool{}
 
 		err := steamcef.WatchTabs(ctx, steam.CEFConfig(cfg), func(tab steamcef.TabInfo) {
 			onReachable()
 
-			// Closed and reloading tabs have no (matching) title
 			isModTab := isUIModTab(tab.Title)
 			if injectedTabs[tab.ID] == isModTab {
 				return
@@ -110,7 +104,6 @@ func Run(ctx context.Context, cfg *appconfig.Steam, dal *db.DAL) {
 	}
 }
 
-// Reapply removes the UI mods from all open Steam windows and injects them again, according to s.
 func Reapply(ctx context.Context, cfg *appconfig.Steam, s *models.Settings) error {
 	return forEachModTab(ctx, cfg, func(tab string) error {
 		return errors.Join(
@@ -120,7 +113,6 @@ func Reapply(ctx context.Context, cfg *appconfig.Steam, s *models.Settings) erro
 	})
 }
 
-// Cleanup removes the UI mods from all open Steam windows.
 func Cleanup(ctx context.Context, cfg *appconfig.Steam) error {
 	return forEachModTab(ctx, cfg, func(tab string) error {
 		return cleanup(ctx, cfg, tab)

@@ -12,8 +12,8 @@ import (
 )
 
 type requestBody struct {
-	Body              steam_js.ApplyConfigArgs
-	OpenConfigurator  bool `query:"openConfigurator" default:"false"`
+	Body             steam_js.ApplyConfigArgs
+	OpenConfigurator bool `query:"openConfigurator" default:"false"`
 }
 
 func RegisterRoutes(a huma.API, dal *db.DAL, cfg *appconfig.Config) {

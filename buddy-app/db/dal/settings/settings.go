@@ -42,6 +42,7 @@ func (d *dal) ResetToDefault(ctx context.Context) (*models.Settings, error) {
 	settings.AddDesktopUIEntries = new(true)
 	settings.AddBigPictureUIEntries = new(true)
 	settings.DesktopUseSteamBrowser = new(false)
+	settings.ShowInTray = new(true)
 	settings.SteamWaitTimeout = new(60 * time.Second)
 
 	err = d.db.WithContext(ctx).Model(settings).Updates(settings).Error

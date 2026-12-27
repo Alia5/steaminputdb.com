@@ -17,6 +17,8 @@ type Settings struct {
 
 	DesktopUseSteamBrowser *bool `gorm:"not null;default:false"`
 
+	ShowInTray *bool `gorm:"not null;default:true"`
+
 	SteamWaitTimeout *time.Duration `gorm:"not null;default:60000000000"`
 }
 

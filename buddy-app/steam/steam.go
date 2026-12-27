@@ -13,7 +13,6 @@ import (
 	appconfig "github.com/Alia5/steaminputdb.com/buddy-app/config"
 )
 
-// CEFConfig maps the buddy Steam config to the one SteamInputExtended's CEF packages expect.
 func CEFConfig(cfg *appconfig.Steam) *sixconfig.Steam {
 	return &sixconfig.Steam{
 		CEFRemoteDebugPort: cfg.CEFRemoteDebugPort,

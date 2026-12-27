@@ -29,7 +29,8 @@ func TestGetSettings(t *testing.T) {
 				"addBigPictureUIEntries": true,
 				"desktopUseSteamBrowser": false,
 				"steamWaitTimeout": "1m0s",
-				"autoStart": false
+				"autoStart": false,
+				"showInTray": true
 			}`,
 		},
 		{
@@ -51,7 +52,8 @@ func TestGetSettings(t *testing.T) {
 				"addBigPictureUIEntries": false,
 				"desktopUseSteamBrowser": true,
 				"steamWaitTimeout": "1m0s",
-				"autoStart": false
+				"autoStart": false,
+				"showInTray": true
 			}`,
 		},
 	}
@@ -98,12 +100,14 @@ func TestUpdateSettings(t *testing.T) {
 				"addDesktopUIEntries": false,
 				"addBigPictureUIEntries": false,
 				"desktopUseSteamBrowser": true,
+				"showInTray": false,
 				"steamWaitTimeout": "2m30s"
 			}`,
 			expectedResponse: `{
 				"addDesktopUIEntries": false,
 				"addBigPictureUIEntries": false,
 				"desktopUseSteamBrowser": true,
+				"showInTray": false,
 				"steamWaitTimeout": "2m30s"
 			}`,
 			postAsserts: func(d *db.DAL) {
@@ -112,6 +116,7 @@ func TestUpdateSettings(t *testing.T) {
 				assert.Equal(t, new(false), s.AddDesktopUIEntries)
 				assert.Equal(t, new(false), s.AddBigPictureUIEntries)
 				assert.Equal(t, new(true), s.DesktopUseSteamBrowser)
+				assert.Equal(t, new(false), s.ShowInTray)
 			},
 		},
 		{
@@ -196,6 +201,7 @@ func TestResetSettings(t *testing.T) {
 				s.AddDesktopUIEntries = new(false)
 				s.AddBigPictureUIEntries = new(false)
 				s.DesktopUseSteamBrowser = new(true)
+				s.ShowInTray = new(false)
 				_, err = d.Settings.Update(t.Context(), s)
 				return err
 			},
@@ -205,7 +211,8 @@ func TestResetSettings(t *testing.T) {
 				"addBigPictureUIEntries": true,
 				"desktopUseSteamBrowser": false,
 				"steamWaitTimeout": "1m0s",
-				"autoStart": false
+				"autoStart": false,
+				"showInTray": true
 			}`,
 			postAsserts: func(d *db.DAL) {
 				s, err := d.Settings.Get(t.Context())
@@ -213,6 +220,7 @@ func TestResetSettings(t *testing.T) {
 				assert.Equal(t, new(true), s.AddDesktopUIEntries)
 				assert.Equal(t, new(true), s.AddBigPictureUIEntries)
 				assert.Equal(t, new(false), s.DesktopUseSteamBrowser)
+				assert.Equal(t, new(true), s.ShowInTray)
 			},
 		},
 	}

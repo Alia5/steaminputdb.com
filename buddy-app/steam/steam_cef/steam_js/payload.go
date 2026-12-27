@@ -1,5 +1,3 @@
-// Package steam_js contains buddy's own JS payloads, executed inside of the Steam client
-// using SteamInputExtended's CEF injector.
 package steam_js
 
 import (
