@@ -9,6 +9,7 @@ import (
 	"io"
 	"net"
 	"net/http/httptest"
+	"os"
 	"syscall"
 	"testing"
 	"time"
@@ -33,6 +34,8 @@ func TestIsDisconnectError(t *testing.T) {
 		{name: "econnreset", err: syscall.ECONNRESET, want: true},
 		{name: "string closed conn", err: errors.New("write tcp 1.1.1.1:1234->2.2.2.2:27017: use of closed network connection"), want: true},
 		{name: "string broken pipe", err: errors.New("write: broken pipe"), want: true},
+		{name: "write timeout", err: fmt.Errorf("write failed: %w", os.ErrDeadlineExceeded), want: true},
+		{name: "context deadline", err: context.DeadlineExceeded, want: false},
 		{name: "random error", err: errors.New("something else"), want: false},
 	}
 
@@ -109,32 +112,6 @@ func TestSteamClient_OutageAndRecoveryOnSameClient(t *testing.T) {
 		t.Fatalf("failed to inject transport timeout: %v", err)
 	}
 
-	for range 3 {
-		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-		appid := uint32(570)
-		var resp CMsgClientPICSProductInfoResponse
-		err := sc.SendMessage(
-			ctx,
-			EMsg_k_EMsgClientPICSProductInfoRequest,
-			&CMsgClientPICSProductInfoRequest{
-				Apps: []*CMsgClientPICSProductInfoRequest_AppInfo{{Appid: &appid}},
-			},
-			&resp,
-		)
-		cancel()
-		if err == nil {
-			t.Fatalf("getAppInfo should fail")
-		}
-		var netErr net.Error
-		if !(errors.As(err, &netErr) && netErr.Timeout()) {
-			t.Fatalf("timeout error expected: %v", err)
-		}
-	}
-
-	if err := conn.conn.SetWriteDeadline(time.Time{}); err != nil {
-		t.Fatalf("failed to clear transport timeout: %v", err)
-	}
-
 	{
 		deadline := time.Now().Add(30 * time.Second)
 		success := 0
@@ -162,6 +139,13 @@ func TestSteamClient_OutageAndRecoveryOnSameClient(t *testing.T) {
 		if success < 3 {
 			t.Fatalf("getAppInfo failed: %v", lastErr)
 		}
+	}
+
+	sc.mu.Lock()
+	reconnected := sc.conn != conn
+	sc.mu.Unlock()
+	if !reconnected {
+		t.Fatalf("client should have replaced the timed out connection")
 	}
 }
 

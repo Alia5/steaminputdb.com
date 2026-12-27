@@ -17,8 +17,16 @@ jobs:
             artifact_suffix: "-Release"
             upload_artifacts: true
 
-    decky-plugin:
+    sign:
         needs: build
+        uses: ./.github/workflows/sign.yml
+        secrets:
+            SIGNSERVER_TOKEN: ${{ secrets.SIGNSERVER_TOKEN }}
+        with:
+            artifact_suffix: "-Release"
+
+    decky-plugin:
+        needs: sign
         uses: ./.github/workflows/decky-plugin.yml
         secrets: inherit
         with:
@@ -36,7 +44,7 @@ jobs:
 
     create-release:
         name: Create Release
-        needs: [build, decky-plugin, generate-changelog]
+        needs: [build, sign, decky-plugin, generate-changelog]
         runs-on: ubuntu-latest
         steps:
             - name: Checkout code

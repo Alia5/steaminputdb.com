@@ -62,7 +62,7 @@ func Middleware(a huma.API, dal db.DAL) func(c huma.Context, next func(huma.Cont
 			return
 		}
 
-		// TODO: apply "rate limits" (probabaly otehr middleware)
+		// TODO: apply "rate limits" (probably other middleware)
 
 		res := dal.DB().WithContext(c.Context()).Where(&models.ApiKey{
 			Key: authHeader,

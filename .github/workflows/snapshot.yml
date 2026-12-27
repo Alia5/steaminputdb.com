@@ -39,8 +39,16 @@ jobs:
             artifact_suffix: "-Snapshot"
             upload_artifacts: true
 
-    decky-plugin:
+    sign:
         needs: build
+        uses: ./.github/workflows/sign.yml
+        secrets:
+            SIGNSERVER_TOKEN: ${{ secrets.SIGNSERVER_TOKEN }}
+        with:
+            artifact_suffix: "-Snapshot"
+
+    decky-plugin:
+        needs: sign
         uses: ./.github/workflows/decky-plugin.yml
         secrets: inherit
         with:
@@ -56,7 +64,7 @@ jobs:
 
     create-pre-release:
         name: Create Pre-Release
-        needs: [build, decky-plugin, generate-changelog, calculate-version]
+        needs: [build, sign, decky-plugin, generate-changelog, calculate-version]
         runs-on: ubuntu-latest
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/main')
         steps:

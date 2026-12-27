@@ -13,6 +13,7 @@ import (
 	mrand "math/rand/v2"
 	"net"
 	"net/http"
+	"os"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -321,7 +322,9 @@ func isDisconnectError(err error) bool {
 		errors.Is(err, net.ErrClosed) ||
 		errors.Is(err, io.EOF) ||
 		errors.Is(err, syscall.EPIPE) ||
-		errors.Is(err, syscall.ECONNRESET) {
+		errors.Is(err, syscall.ECONNRESET) ||
+		// crypto/tls: after a Write has timed out, all future writes return the same error.
+		errors.Is(err, os.ErrDeadlineExceeded) {
 		return true
 	}
 	msg := strings.ToLower(err.Error())
