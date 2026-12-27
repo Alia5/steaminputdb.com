@@ -2,6 +2,11 @@
 
 [![Discord](https://img.shields.io/discord/368823110817808384?logo=discord&logoColor=white&label=Discord&color=%23535fe5
 )](https://discord.gg/hs34MtcHJY)
+[![GitHub Sponsors](https://img.shields.io/github/sponsors/Alia5)](https://github.com/sponsors/Alia5/)
+[![Support on Ko-Fi](https://img.shields.io/badge/Support%20on%20KoFi-donate?logo=ko-fi&logoColor=white)](https://ko-fi.com/alia5/)
+
+
+
 
 SteamInputDB is a **Steam API backed**, community driven database for **everything controller** on Steam
 Every Steam Input configuration: browse, filter, share, and apply community-shared controller layouts.
