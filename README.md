@@ -8,17 +8,16 @@
 
 
 
-SteamInputDB is a **Steam API backed**, community driven database for **everything controller** on Steam
-Every Steam Input configuration: browse, filter, share, and apply community-shared controller layouts.
-And also a growing collection of controller compatibility, mixed input support, and controller mods, rated and
-reported by the community.
+SteamInputDB is a **Steam API backed**, community driven database for **everything controller** on Steam  
+- **_Every_ Steam Input configuration**: browse, filter, share, and apply community-shared controller layouts.  
+- A growing database for controller compatibility, mixed input support, controller/gyro supporting mods
 
-Controller and Mixed input support info is sourced by the community through independent user reports and a team of moderators.
+Think of it as something similar to what [ProtonDB](https://www.protondb.com/) does for Proton compatibility, but for controller and mixed input support.
 
-For controller configs, it uses data _directly from Steam_ (via the Steam Web API) to fetch, search, and display _**every**_ configuration that has been uploaded to Steam, rather than creating a separate and fragmented system.  
+Controller and Mixed input support info is sourced by the community through independent user reports and a team of moderators.  
+Steam Input layouts are sourced _directly from Steam_ (via the Steam Web API) to fetch, search, and display _**every**_ configuration that has been uploaded to Steam, rather than creating a separate and fragmented system.  
 Upload your configuration _directly in Steam_, and it will be immediatly available on SteamInputDB!  
 
-Think of it as something similar to what [ProtonDB](https://www.protondb.com/) does for Proton compatibility, but for controller support.
 
 Using the official [SteamInputDB-Buddy App](https://www.steaminputdb.com/buddy-app/install), SteamInputDB provides direct integration into the Steam client, users can:
 
