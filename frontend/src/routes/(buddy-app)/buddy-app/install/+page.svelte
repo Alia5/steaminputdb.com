@@ -78,7 +78,7 @@ const fetchReleases = async () => {
 		content="SteamInputDB-Buddy is an official buddy-app for SteamInputDB that provides direct integration into the Steam client "
 	/>
 	<meta property="og:url" content="https://www.steaminputdb.com/buddy-app/install" />
-	<meta property="og:image" content="https://www.steaminputdb.com/ogimage.png" />
+	<meta property="og:image" content="https://www.steaminputdb.com/ogimage-new.png" />
 	<meta property="og:image:alt" content="SteamInputDB preview image" />
 
 	<meta name="twitter:card" content="summary_large_image" />
@@ -89,7 +89,7 @@ const fetchReleases = async () => {
 		name="twitter:description"
 		content="SteamInputDB-Buddy is an official buddy-app for SteamInputDB that provides direct integration into the Steam client "
 	/>
-	<meta name="twitter:image" content="https://www.steaminputdb.com/ogimage.png" />
+	<meta name="twitter:image" content="https://www.steaminputdb.com/ogimage-new.png" />
 	<meta name="twitter:image:alt" content="SteamInputDB preview image" />
 </svelte:head>
 

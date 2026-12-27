@@ -32,7 +32,7 @@ export function createHomeSchemaJsonLd() {
                 },
                 'primaryImageOfPage': {
                     '@type': 'ImageObject',
-                    'url': 'https://www.steaminputdb.com/ogimage.png'
+                    'url': 'https://www.steaminputdb.com/ogimage-new.png'
                 }
             }
         ]

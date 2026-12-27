@@ -2,7 +2,7 @@
 title: Community Config Stats
 lead: Stats about SteamInput community layouts we can now easily see as well as another changelog to SteamInputDB
 date: 2026-03-03
-hero: /ogimage.png?enhanced&w=400
+hero: /ogimage-new.png?enhanced&w=400
 ---
 
 <script>
@@ -21,7 +21,7 @@ const { title, lead, date } = metadata;
 <Author date={new Date(date)} />
 
 <div class="hero">
-    <img src="/ogimage.png" alt="Post Header Image" />
+    <img src="/ogimage-new.png" alt="Post Header Image" />
 </div>
 
 ## Steam Input Community Layout Stats

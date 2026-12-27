@@ -52,7 +52,7 @@ onMount(() => {
 		content="Community driven database for everything controller on Steam: every Steam Input configuration, controller compatibility, mixed input support, and mods."
 	/>
 	<meta property="og:url" content="https://www.steaminputdb.com/" />
-	<meta property="og:image" content="https://www.steaminputdb.com/ogimage.png" />
+	<meta property="og:image" content="https://www.steaminputdb.com/ogimage-new.png" />
 	<meta property="og:image:alt" content="SteamInputDB preview image" />
 
 	<meta name="twitter:card" content="summary_large_image" />
@@ -67,7 +67,7 @@ onMount(() => {
 		content="Community driven database for everything controller on Steam: every Steam Input configuration, controller compatibility, mixed input support, and mods."
 	/>
 
-	<meta name="twitter:image" content="https://www.steaminputdb.com/ogimage.png" />
+	<meta name="twitter:image" content="https://www.steaminputdb.com/ogimage-new.png" />
 
 	<meta name="twitter:image:alt" content="SteamInputDB preview image" />
 

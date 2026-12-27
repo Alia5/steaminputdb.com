@@ -32,12 +32,12 @@ const sortedByDate = Object.entries(articlePages).sort(([, a], [, b]) => {
 	<meta property="og:title" content="News & Updates | SteamInputDB" />
 	<meta name="description" content="News, updates and announcements about SteamInputDB" />
 	<meta property="og:description" content="News, updates and announcements about SteamInputDB" />
-	<meta property="og:image" content="https://www.steaminputdb.com/ogimage.png" />
+	<meta property="og:image" content="https://www.steaminputdb.com/ogimage-new.png" />
 	<meta property="og:image:alt" content="SteamInputDB preview image" />
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content="News & Updates | SteamInputDB" />
 	<meta name="twitter:description" content="News, updates and announcements about SteamInputDB" />
-	<meta name="twitter:image" content="https://www.steaminputdb.com/ogimage.png" />
+	<meta name="twitter:image" content="https://www.steaminputdb.com/ogimage-new.png" />
 	<meta name="twitter:image:alt" content="SteamInputDB preview image" />
 </svelte:head>
 

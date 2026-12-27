@@ -169,7 +169,7 @@ afterNavigate(({ shallow, type }) => {
 	<meta name="description" content={pageDescription} />
 
 	<meta property="og:description" content={pageDescription} />
-	<meta property="og:image" content="https://www.steaminputdb.com/ogimage.png" />
+	<meta property="og:image" content="https://www.steaminputdb.com/ogimage-new.png" />
 	<meta property="og:image:alt" content="SteamInputDB preview image" />
 	<meta name="twitter:card" content="summary_large_image" />
 
@@ -177,7 +177,7 @@ afterNavigate(({ shallow, type }) => {
 
 	<meta name="twitter:description" content={pageDescription} />
 
-	<meta name="twitter:image" content="https://www.steaminputdb.com/ogimage.png" />
+	<meta name="twitter:image" content="https://www.steaminputdb.com/ogimage-new.png" />
 
 	<meta name="twitter:image:alt" content="SteamInputDB preview image" />
 

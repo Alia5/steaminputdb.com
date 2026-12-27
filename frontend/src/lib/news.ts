@@ -8,7 +8,7 @@ interface NewsPostMetadata {
     author?: { name: string };
 }
 
-const DEFAULT_IMAGE_PATH = '/ogimage.png';
+const DEFAULT_IMAGE_PATH = '/ogimage-new.png';
 const DEFAULT_AUTHOR_NAME = 'Peter Repukat';
 
 const metadataByFile = import.meta.glob<NewsPostMetadata>('/src/routes/news/\\(post\\)/**/+page.svx', {
