@@ -1061,6 +1061,7 @@ a {
 	bottom: 2dvh;
 	right: 2dvw;
 	border-radius: 100dvh;
+	aspect-ratio: 1/1;
 	background:
 		linear-gradient(
 			215deg,
