@@ -1,4 +1,4 @@
-SteamInputDB-Buddy is **the official** buddy-app for SteamInputDB
+SteamInputDB-Buddy is **the official** buddy-app for SteamInputDB  
 It provides direct integration into the Steam client, allowing users to easily access and manage their Steam Input configurations.
 <br />
 

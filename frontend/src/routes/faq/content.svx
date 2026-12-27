@@ -15,7 +15,7 @@ import Tabs from '#lib/components/Tabs.svelte';
 
 SteamInputDB is a **Steam API backed**, community-driven database for **everything controller** on Steam
 
-- **_Every_ Steam Input configuration**: browse, filter, share, and apply community-shared controller layouts
+- **_Every_ Steam Input configuration**: browse, filter, share, and apply community-shared controller layouts  
   And yes, it works with **non-Steam** games, too! 😎
 - A growing database for controller compatibility, Mixed Input support, Steam Input API support, and controller/gyro supporting mods
 
@@ -38,11 +38,11 @@ Any logged-in user can submit a controller support report for any game on Steam
 The Login is provided via Steam, you don't have to create a separate account.
 
 1. [Log in](/login) and pick your game on the [Contribute page](/contribute), or click "Submit Report" on the game's page
-2. Fill out the questionnaire
+2. Fill out the questionnaire  
    Most of it is optional, so just skip what you don't know
 3. Rate the game (see [below](#how-we-rate-controller-support)) and submit
 
-A moderator has to approve your report before it is publicly visible
+A moderator has to approve your report before it is publicly visible  
 Until then, you can't submit another one for the same game
 
 ### Support SteamInputDB on Ko-fi
@@ -53,7 +53,7 @@ If you like SteamInputDB, you can support its development and help fund server c
 
 ## How we rate controller support
 
-A report rates a game in up to three categories
+A report rates a game in up to three categories  
 A total rating is derived as a weighted average of them
 
 - The final ratings that are shown on a game's page are based on the (time-weighted) median of all user ratings
@@ -204,12 +204,12 @@ Steam should open a preview window for the config, where you can click "Apply" a
 #### Manually
 
 1. Download the config with "Download .vdf" on the config page (on this website)
-2. Connect your controller, open the game's controller layout in Steam, and change any small thing
+2. Connect your controller, open the game's controller layout in Steam, and change any small thing  
    That way Steam creates the file you're about to replace, and selects it for the game
 3. Exit Steam completely
 4. In the [Steam folder](http://pcgamingwiki.com/wiki/Game_data#Steam) (depends on the operating system you're using) go to
    `[steam folder]/steamapps/common/Steam Controller Configs/[your user id]/config/[app id]/`
-5. Open the file for your controller (see below) and replace its contents with the downloaded config
+5. Open the file for your controller (see below) and replace its contents with the downloaded config  
    Keep the file name as it is!
 6. Start Steam
 
@@ -247,7 +247,7 @@ Clicking it will open a dialog where you can select which game and which control
     object-fit: contain;" />  
 </div>
 
-The buddy app works in both Desktop and Big Picture mode
+The buddy app works in both Desktop and Big Picture mode  
 It also works for both Steam and non-Steam games.
 
 

@@ -32,7 +32,7 @@ How many of them utilize the Gyro?
 
 Well, now we can easily find out all of that in the [Advanced Search](/config/search?searchtext=&sort-by=vote) here on SteamInputDB!
 
-At the time of writing there have been 810925 community layouts uploaded to Steam, with unsurprisingly the vast majority of which are for the **SteamDeck**  - 168767 to be precise
+At the time of writing there have been 810925 community layouts uploaded to Steam, with unsurprisingly the vast majority of which are for the **SteamDeck**  - 168767 to be precise  
 The humble SteamDeck is only closely follwed by the **Xbox One**-Controller with a total of 154994 uploaded configs.  
 Place 3 goes to the DualShock 4 controller with 146403 layouts.
 
