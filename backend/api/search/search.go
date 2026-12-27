@@ -61,7 +61,8 @@ func Handler(ctx context.Context, req *Request, dal db.DAL) (*Response, error) {
 					},
 				},
 				Include: games.AppsInclude{
-					Assets: true,
+					Assets:           true,
+					SteamInputDBInfo: true,
 				},
 			},
 		})

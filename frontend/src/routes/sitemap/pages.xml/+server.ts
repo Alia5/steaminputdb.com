@@ -6,6 +6,7 @@ const pagePaths = [
     '/',
     '/app/search',
     '/config/search',
+    '/contribute',
     '/faq',
     '/buddy-app',
     '/buddy-app/install',

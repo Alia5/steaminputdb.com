@@ -25,10 +25,12 @@ import IconKofi from '~icons/thesvg/ko-fi';
 	</div>
 	<div>
 		<span class="c">
-			Copyright © {new Date().getFullYear() > 2026 ? `2026-${new Date().getFullYear()}` : 2026} SteamInputDB
-			-
+			<span>
+				Copyright © {new Date().getFullYear() > 2026 ? `2026-${new Date().getFullYear()}` : 2026} SteamInputDB
+				-
 
-			<a href="https://github.com/Alia5" target="_blank" rel="external">Peter Repukat</a>
+				<a href="https://github.com/Alia5" target="_blank" rel="external">Peter Repukat</a>
+			</span>
 		</span>
 
 		<div class="legal links">
@@ -93,6 +95,8 @@ footer {
 	align-self: end;
 	justify-self: center;
 	grid-column: 2 / span 1;
+	display: grid;
+	place-items: center;
 	& a {
 		color: inherit;
 		opacity: 0.9;

@@ -33,6 +33,7 @@ import IconSettings from '~icons/mdi/cog';
 import IconLogout from '~icons/mdi/logout';
 import IconMenu from '~icons/mdi/menu';
 import IconPendingReports from '~icons/mdi/receipt-text-clock-outline';
+import IconContribute from '~icons/mdi/receipt-text-edit-outline';
 import IcoSteam from '~icons/mdi/steam';
 
 let windowHeight = $state(0);
@@ -195,6 +196,10 @@ $effect(() => {
 			<span>Reports <sub>(Mod only)</sub> </span>
 		</a>
 	{/if}
+	<a href={resolve('contribute')} onclick={() => modal.close()}>
+		<IconContribute style="font-size: 1.4em;" />
+		<span>Contribute</span>
+	</a>
 
 	{#if page.url.pathname !== '/config/search'}
 		<a href={resolve('config/search')} onclick={() => modal.close()}>

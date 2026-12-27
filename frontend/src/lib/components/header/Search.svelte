@@ -10,7 +10,19 @@ import Searchbar from '../search/searchbar.svelte';
 import Spinner from '../Spinner.svelte';
 import SearchResults from './SearchResults.svelte';
 
-let { ondisplayresultschange }: { ondisplayresultschange?: (showsResults: boolean) => void } = $props();
+let {
+	ondisplayresultschange,
+	searchAction = '/?/search',
+	previewAction = '/?/searchPreview',
+	placeholder = 'Search configurations or games...',
+	gameLinkSuffix
+}: {
+	ondisplayresultschange?: (showsResults: boolean) => void;
+	searchAction?: string;
+	previewAction?: string;
+	placeholder?: string;
+	gameLinkSuffix?: string;
+} = $props();
 
 let form = $state<HTMLFormElement>()!;
 let debounced = new Debounced<string>(223).eager();
@@ -75,7 +87,7 @@ const fetchLivePreview = (search_term = '') => {
 	fields.set('limit_games', '4');
 	fields.set('limit_configs', '5');
 	fields.set('limit', '10');
-	fetch('/?/searchPreview', {
+	fetch(previewAction, {
 		method: 'POST',
 		body: fields,
 		signal: AbortSignal.timeout(12000)
@@ -116,10 +128,10 @@ const fetchLivePreview = (search_term = '') => {
 	onfocusout={() => (focusState.input = false)}
 >
 	<!-- TODO: change endpoint -->
-	<form bind:this={form} method="POST" action="/?/search">
+	<form bind:this={form} method="POST" action={searchAction}>
 		<Searchbar
 			name="searchtext"
-			placeholder="Search configurations or games..."
+			placeholder={placeholder}
 			--box-shadow="inset 0 0.4em 0.4em 0 var(--shadow-color-dark)"
 			bind:value={debounced.input}
 		/>
@@ -152,7 +164,7 @@ const fetchLivePreview = (search_term = '') => {
 				</div>
 			{:else}
 				<div transition:slide|global={{ duration: 196, delay: 0, easing: cubicInOut }}>
-					<SearchResults results={previewResults} />
+					<SearchResults results={previewResults} gameLinkSuffix={gameLinkSuffix} />
 				</div>
 			{/if}
 		</dialog>

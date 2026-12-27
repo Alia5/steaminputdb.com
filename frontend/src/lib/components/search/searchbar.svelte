@@ -13,11 +13,13 @@ let {
 	'--box-shadow'?: string;
 	'--font-size'?: string;
 } & HTMLInputAttributes = $props();
+
+const id = $props.id();
 </script>
 
-<label for="config-search">
+<label for={id}>
 	<input
-		id="config-search"
+		id={id}
 		name="config-search"
 		type="search"
 		bind:value={value}

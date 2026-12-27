@@ -119,12 +119,7 @@ onMount(() => {
 
 <main style={pageBGURL ? `--bg: url('${pageBGURL}')` : ''}>
 	<div>
-		<AppInfoHeader
-			appInfo={appInfo}
-			fallbackName={page.params.appid}
-			showLinks={false}
-			showRating={false}
-		/>
+		<AppInfoHeader appInfo={appInfo} fallbackName={page.params.appid} showLinks={false} />
 		<h2>Submit report</h2>
 		<form
 			method="POST"

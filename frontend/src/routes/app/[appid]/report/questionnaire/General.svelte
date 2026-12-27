@@ -162,10 +162,10 @@ $effect(() => {
 	</fieldset>
 	<div class="description">
 		<h4 id="remapper" class={currentStep === 'remapper' ? 'active-header' : ''}>
-			Did you use a remapper besides Steam Input?
+			Did you use a remapper or extra software besides Steam Input?
 		</h4>
 		<ul class="muted">
-			<li>DS4Windows, reWASD, JoyShockMapper, Xpadder, driver side remapping and the like</li>
+			<li>Steam Input eXtended, DS4Windows, reWASD, driver side remapping and the like</li>
 			<li>Steam Input itself does not count</li>
 		</ul>
 	</div>

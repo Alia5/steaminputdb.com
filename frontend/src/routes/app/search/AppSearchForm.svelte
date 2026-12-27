@@ -147,6 +147,9 @@ let isSteamBigPicture = $derived(browser ? navigator?.userAgent?.includes('Steam
 			bind:value={values.searchtext}
 			inlineButton={false}
 		/>
+		{#if values.report}
+			<input type="hidden" name="report" value={values.report} />
+		{/if}
 		<button type="submit" disabled={disabled}>Search</button>
 		{#if isSteamBigPicture}
 			<BPMSelect

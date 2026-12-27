@@ -1,6 +1,7 @@
 import { clientWithSvelteFetch } from '#lib/api/client.js';
 import type { components } from '#lib/api/openapi';
 import { log } from '#lib/log.js';
+import { appIdFromStoreLink } from '#lib/steamapi/storeLink.js';
 import { PUBLIC_API_BASE_URL_LOCAL } from '$app/env/public';
 import { resolve } from '$app/paths';
 import { fail, redirect } from '@sveltejs/kit';
@@ -97,13 +98,18 @@ export const load: PageServerLoad = async (event) => {
 export const actions = {
     search: async (event) => {
         const params = await event.request.formData();
+        const linkedAppId = appIdFromStoreLink(params.get('searchtext')?.toString() ?? '');
+        if (linkedAppId) {
+            throw redirect(302, resolve('/app/[appid]', { appid: linkedAppId }));
+        }
         throw redirect(302, resolve(`config/search?searchtext=${params.get('searchtext')}&sort-by=vote`));
     },
     searchPreview: async (event) => {
         const params = await event.request.formData();
+        const searchTerm = params.get('search_term')?.toString() ?? '';
         const r = await clientWithSvelteFetch(event.fetch, PUBLIC_API_BASE_URL_LOCAL).POST('/v1/search/', {
             body: {
-                search_term: params.get('search_term')?.toString() ?? '',
+                search_term: appIdFromStoreLink(searchTerm) ?? searchTerm,
                 limit_games: Number(params.get('limit_games')),
                 limit_configs: Number(params.get('limit_configs')),
                 limit: Number(params.get('limit'))

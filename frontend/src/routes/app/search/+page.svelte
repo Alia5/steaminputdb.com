@@ -265,7 +265,11 @@ afterNavigate(({ shallow, type }) => {
 						<a
 							class="plain"
 							style={loading ? 'pointer-events: none; opacity: 0.4;' : ''}
-							href={resolve(`app/${item.app_id}`)}
+							href={resolve(
+								page.url.searchParams.has('report')
+									? `app/${item.app_id}/report`
+									: `app/${item.app_id}`
+							)}
 							transition:slide|global={{ duration: 196, easing: cubicInOut }}
 						>
 							<div class="thumb">

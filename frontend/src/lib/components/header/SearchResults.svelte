@@ -1,6 +1,14 @@
 <script lang="ts">
 import type { Response } from '#lib/api/client.js';
 import type { components } from '#lib/api/openapi';
+import { ControllerSupportRating, type ControllerSupportRatingValue } from '#lib/api/steaminputdbEnums.js';
+import RatingBronze from '#lib/assets/ratings/RatingBronze.svg?component';
+import RatingCoal from '#lib/assets/ratings/RatingCoal.svg?component';
+import RatingGold from '#lib/assets/ratings/RatingGold.svg?component';
+import RatingNoSupport from '#lib/assets/ratings/RatingNoSupport.svg?component';
+import RatingPlatinum from '#lib/assets/ratings/RatingPlatinum.svg?component';
+import RatingSilver from '#lib/assets/ratings/RatingSilver.svg?component';
+import RatingUnknown from '#lib/assets/ratings/RatingUnknown.svg?component';
 import SC2 from '#lib/assets/SC2_Alt.svg?component';
 import { log } from '#lib/log.js';
 import { controllertype } from '#lib/snippets/controllertype.svelte';
@@ -14,10 +22,25 @@ import { fade, slide } from 'svelte/transition';
 type Config = components['schemas']['ConfigItem'];
 type Game = components['schemas']['AppItem'];
 
+const ratingBadges = {
+	[ControllerSupportRating.None]: { icon: RatingUnknown, label: 'Not yet rated' },
+	[ControllerSupportRating.Wood]: { icon: RatingNoSupport, label: 'No support', iconColor: 'firebrick' },
+	[ControllerSupportRating.Stone]: { icon: RatingCoal, label: 'Coal' },
+	[ControllerSupportRating.Bronze]: { icon: RatingBronze, label: 'Bronze', labelColor: '#b1865b' },
+	[ControllerSupportRating.Silver]: { icon: RatingSilver, label: 'Silver', labelColor: 'silver' },
+	[ControllerSupportRating.Gold]: { icon: RatingGold, label: 'Gold', labelColor: '#d4a74f' },
+	[ControllerSupportRating.Platinum]: { icon: RatingPlatinum, label: 'Platinum', labelColor: '#afd5e0' }
+} satisfies Record<ControllerSupportRatingValue, unknown> as Record<
+	ControllerSupportRatingValue,
+	{ icon: typeof RatingUnknown; label: string; iconColor?: string; labelColor?: string }
+>;
+
 let {
-	results
+	results,
+	gameLinkSuffix = ''
 }: {
 	results: Response<'POST', '/v1/search/'>['data'];
+	gameLinkSuffix?: string;
 } = $props();
 
 let resultAppIdMap = $derived.by(() => {
@@ -76,7 +99,14 @@ $effect(() => {
 
 <div class="results">
 	{#each results?.games || [] as game (game.app_id)}
-		{@render entry(game, 'game', game.name, `/app/${game.app_id}`, game.app_id, `${game.app_id}`)}
+		{@render entry(
+			game,
+			'game',
+			game.name,
+			`/app/${game.app_id}${gameLinkSuffix}`,
+			game.app_id,
+			`${game.app_id}`
+		)}
 	{/each}
 	{#each results?.configs || [] as config (config.file_id)}
 		{@render entry(
@@ -157,6 +187,19 @@ $effect(() => {
 		</div>
 		<div class="info">
 			<strong class={`title ${type}`}>{title}</strong>
+			{#if type === 'game'}
+				{@const badge =
+					ratingBadges[
+						(e as Game).steaminputdb_info?.steaminputdb_rating_total ??
+							ControllerSupportRating.None
+					]}
+				<div class="rating">
+					<badge.icon style={badge.iconColor ? `color: ${badge.iconColor};` : ''} />
+					<strong style={badge.labelColor ? `color: ${badge.labelColor};` : ''}>
+						{badge.label}
+					</strong>
+				</div>
+			{/if}
 			{#if type === 'config'}
 				<i>
 					{#if app_id}
@@ -247,7 +290,7 @@ a {
 	padding: calc(0.5 * var(--gap)) calc(0.5 * var(--gap));
 	column-gap: 1em;
 	row-gap: 0;
-	grid-template-columns: 25% 75%;
+	grid-template-columns: 25% minmax(0, 1fr);
 	color: var(--text-color);
 	position: relative;
 	isolation: isolate;
@@ -356,6 +399,39 @@ a {
 	& span {
 		color: var(--highlight-color);
 		font-weight: bold;
+	}
+
+	&:has(.rating) {
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-rows: 1fr;
+		column-gap: 0.5em;
+		& > .title {
+			padding-bottom: 0;
+		}
+	}
+}
+
+.rating {
+	display: grid;
+	place-items: center;
+	min-width: 6em;
+
+	& > :global(*) {
+		grid-row: 1;
+		grid-column: 1;
+	}
+	& > :global(svg) {
+		width: 4.2em;
+		height: 4.2em;
+		filter: drop-shadow(1px 2px 2px rgb(0 0 0 / 0.5));
+	}
+	& > strong {
+		padding: 0;
+		color: var(--text-color-dark);
+		font-size: 1em;
+		white-space: nowrap;
+		filter: drop-shadow(1px 1px 0px black) drop-shadow(-1px -1px 0px black) drop-shadow(1px 0 1px black)
+			drop-shadow(0 1px 1px black);
 	}
 }
 </style>
