@@ -1,5 +1,4 @@
 <script lang="ts">
-import { browser } from '$app/env';
 import type { components } from '#lib/api/openapi';
 import { tooltip } from '#lib/attachments/tooltip.svelte';
 import { client } from '#lib/buddy-api/client.js';
@@ -9,6 +8,7 @@ import BPMSelect from '#lib/components/BPM_Select/BPM_Select.svelte';
 import Modal from '#lib/components/Modal.svelte';
 import Spinner from '#lib/components/Spinner.svelte';
 import { toast } from '#lib/toaster/toaster.svelte';
+import { browser } from '$app/env';
 import { fade, slide } from 'svelte/transition';
 
 import IconChevronDown from '~icons/mdi/chevron-down';
@@ -164,13 +164,14 @@ let dialogOpen = $state(false);
 					{#snippet children({ ...rest })}
 						<span>App:</span>
 						<BPMOption value={413080} {...rest}>Steam Controller Configs - Desktop</BPMOption>
-						<BPMOption value={769} {...rest}
-							>Steam Controller Configs - Big Picture Mode</BPMOption
-						>
+						<BPMOption value={769} {...rest}>
+							Steam Controller Configs - Big Picture Mode
+						</BPMOption>
 						{#each apps as app (app.appid)}
-							<BPMOption value={app.appid} {...rest}
-								>{app.name} {app.isNonSteam ? '(Non-Steam)' : ''}</BPMOption
-							>
+							<BPMOption value={app.appid} {...rest}>
+								{app.name}
+								{app.isNonSteam ? '(Non-Steam)' : ''}
+							</BPMOption>
 						{/each}
 						<IconChevronDown style="width: 1.6em; height: 1.6em;" />
 					{/snippet}
@@ -191,8 +192,10 @@ let dialogOpen = $state(false);
 						<option value={413080}>Steam Controller Configs - Desktop</option>
 						<option value={769}>Steam Controller Configs - Big Picture Mode</option>
 						{#each apps as app (app.appid)}
-							<option value={app.appid}>{app.name} {app.isNonSteam ? '(Non-Steam)' : ''}</option
-							>
+							<option value={app.appid}>
+								{app.name}
+								{app.isNonSteam ? '(Non-Steam)' : ''}
+							</option>
 						{/each}
 					</select>
 					<IconChevronDown style="width: 1.6em; height: 1.6em;" />
@@ -249,6 +252,8 @@ let dialogOpen = $state(false);
 
 	& > button {
 		background: transparent;
+		border-radius: inherit;
+		height: 100%;
 		&:hover,
 		&:focus-within {
 			background-color: color(from #1a9fff srgb r g b / 0.33);

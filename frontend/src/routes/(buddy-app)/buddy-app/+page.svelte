@@ -318,6 +318,24 @@ let installPending = $state(false);
 							<dd>
 								<input type="checkbox" id="autoStart" bind:checked={settings.autoStart} />
 							</dd>
+							<!-- Older buddy versions reject unknown settings -->
+							{#if settings.showInTray !== undefined}
+								<dt
+									{@attach tooltip({
+										content: 'TODO'
+									})}
+								>
+									<label for="showInTray">Show in System Tray</label>
+									<IconHelp style="width: 1.6em; height: 1.6em;" />
+								</dt>
+								<dd>
+									<input
+										type="checkbox"
+										id="showInTray"
+										bind:checked={settings.showInTray}
+									/>
+								</dd>
+							{/if}
 							<strong>Steam UI Integration</strong>
 							<dt
 								{@attach tooltip({
