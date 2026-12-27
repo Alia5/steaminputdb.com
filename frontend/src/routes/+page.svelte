@@ -107,6 +107,7 @@ onMount(() => {
 					--eyes-border-color="light-dark(var(--text-color-light), transparent)"
 				/>
 			</section>
+
 			<section>
 				<h1>
 					Community driven database for <strong>everything</strong> controller on Steam

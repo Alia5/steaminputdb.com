@@ -96,7 +96,7 @@ const fetchReleases = async () => {
 <main class="mdcontainer">
 	<h1>
 		<span>SteamInputDB-<strong>Buddy</strong></span>
-		<em>(Beta)</em>
+		<!-- <em>(Beta)</em> -->
 	</h1>
 
 	<section id="about-buddy"><AboutBuddy /></section>
@@ -223,8 +223,10 @@ const fetchReleases = async () => {
 			target="_blank"
 			rel="external"
 			style="font-size: 1.1em; font-weight: normal; margin-top: 1em;"
-			class="button"><IcoGitHub /> View all releases on GitHub</a
+			class="button"
 		>
+			<IcoGitHub /> View all releases on GitHub
+		</a>
 	</div>
 {/snippet}
 

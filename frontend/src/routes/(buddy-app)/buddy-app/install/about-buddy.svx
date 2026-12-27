@@ -15,4 +15,3 @@ SteamInputDB-Buddy, currently features:
   - Works in both Desktop and Big Picture mode
   - Optionally uses Steams built-in browser, so you can stay in Steam while browsing configs 
     <enhanced:img src="#lib/assets/buddy-app/desktop-button.png" alt="Library Button" style="margin-top: 0.25em; margin-bottom: 0.25em; width: 60%" />  
-- And more to come! <sup style="opacity: 0.5;">(soon™)</sup>  
