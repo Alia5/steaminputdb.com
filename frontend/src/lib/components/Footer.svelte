@@ -1,6 +1,7 @@
 <script lang="ts">
 import { resolve } from '$app/paths';
 import IconDiscord from '~icons/simple-icons/discord';
+import IconKofi from '~icons/thesvg/ko-fi';
 </script>
 
 <footer>
@@ -13,9 +14,14 @@ import IconDiscord from '~icons/simple-icons/discord';
 		<a href={resolve('faq')}>FAQ</a>
 		<a href="https://api.steaminputdb.com/docs" target="_blank" rel="external">API</a>
 
-		<a href="https://discord.gg/hs34MtcHJY" target="_blank" rel="external"
-			><IconDiscord style="font-size: 2.4em;" /></a
-		>
+		<a href={resolve('buddy-app/install')}>Buddy-App</a>
+
+		<a href="https://ko-fi.com/alia5" target="_blank" rel="external">
+			<IconKofi style="font-size: 2.4em;" />
+		</a>
+		<a href="https://discord.gg/hs34MtcHJY" target="_blank" rel="external">
+			<IconDiscord style="font-size: 2.4em;" />
+		</a>
 	</div>
 	<div>
 		<span class="c">
