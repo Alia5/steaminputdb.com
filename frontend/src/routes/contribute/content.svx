@@ -2,12 +2,12 @@ Thanks for your interest in expanding SteamInputDBs's catalog of controller supp
 
 We have prepared a short questionnaire 
 
-- Only report what you tried yourself
+- Only report what you tried yourself  
   Most questions are optional, so skip whatever you don't know instead of guessing
 - Weird glyphs, a required mod, a setting that fixes everything? Put it in the notes
-- Patches can fix or break controller / mixed input support, so report again if something changed
+- Patches can fix or break controller / mixed input support, so report again if something changed  
   Newer reports count more towards a game's rating, and you can submit another one once your last one has been reviewed
-- Rate the controller support, not the game
-  A great game can have terrible controller support, and the other way around
+- Rate the controller support, not the game  
+  A great game can have terrible controller support, and the other way around  
   The [rating tiers](/faq#how-we-rate-controller-support) are explained in the FAQ
 - Keep it civil, a moderator looks at every report before it is published

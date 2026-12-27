@@ -7,7 +7,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { playwright } from '@vitest/browser-playwright';
 import { existsSync } from 'fs';
-import { mdsvex } from 'mdsvex';
+import { mdsvex, type MdsvexOptions } from 'mdsvex';
 import Unfonts from 'unplugin-fonts/vite';
 import Icons from 'unplugin-icons/vite';
 import { defineConfig } from 'vitest/config';
@@ -15,6 +15,18 @@ import { defineConfig } from 'vitest/config';
 
 const chromiumPath = (() =>existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined
 )();
+
+// mdsvex only knows the backslash hard break, not the two trailing spaces
+const trailingSpacesHardBreak: NonNullable<MdsvexOptions['parse_plugins']>[number] = {
+    name: 'trailing-spaces-hard-break',
+    soft_break: {
+        parse: (node) => {
+            if (node.prev?.type === 'text' && node.prev.text_content.endsWith('  ')) {
+                node.type = 'hard_break';
+            }
+        }
+    }
+};
 
 const svgoPrefixIndexByPath = new Map<string, number>();
 export default defineConfig({
@@ -35,7 +47,8 @@ export default defineConfig({
         enhancedImages(),
         mdsvex({
             smart_punctuation: true,
-            plugins: [external_links({ rel: ['nofollow'], target: '_blank' })]
+            plugins: [external_links({ rel: ['nofollow'], target: '_blank' })],
+            parse_plugins: [trailingSpacesHardBreak]
         }),
         sveltekit({
             compilerOptions: { runes: true, experimental: { async: true } },

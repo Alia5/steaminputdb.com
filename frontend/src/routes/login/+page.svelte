@@ -15,12 +15,12 @@ import Content from './content.svx';
 
 <main>
 	<div>
-		<div class="mdcontainer">
-			<Content />
-		</div>
 		<a class="button" href={buildSteamLoginUrl(page.url.origin)} rel="external">
 			Sign in through <Icon icon="mdi:steam" width="1.4em" height="1.4em" /> Steam
 		</a>
+		<div class="mdcontainer">
+			<Content />
+		</div>
 	</div>
 </main>
 

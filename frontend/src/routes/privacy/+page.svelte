@@ -42,5 +42,8 @@ div {
 		margin-top: 0.5em;
 		margin-bottom: 0.2em;
 	}
+	:global(p) {
+		white-space: normal;
+	}
 }
 </style>
