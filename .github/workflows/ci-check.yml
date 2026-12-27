@@ -56,6 +56,8 @@ jobs:
             PUBLIC_DEV: "1"
             PUBLIC_API_SERVER_URL: http://localhost:8889/
             PUBLIC_LOG_LEVEL: debug
+            PRIVATE_SIX_HOSTNAME: ""
+            PRIVATE_SIX_MKDOCS_DIR: ""
         steps:
             - name: Checkout code
               uses: actions/checkout@v6
@@ -103,6 +105,8 @@ jobs:
             PUBLIC_DEV: ""
             PUBLIC_API_SERVER_URL: http://localhost:8889/
             PUBLIC_LOG_LEVEL: debug
+            PRIVATE_SIX_HOSTNAME: ""
+            PRIVATE_SIX_MKDOCS_DIR: ""
 
         needs: [frontend-lint, frontend-test]
         steps:
