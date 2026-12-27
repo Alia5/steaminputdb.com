@@ -13,15 +13,17 @@ import Tabs from '#lib/components/Tabs.svelte';
 
 ## What is this?
 
-SteamInputDB makes it easier and more convenient to browse, filter, share, and apply community-shared Steam Input controller layouts/configurations.  
+SteamInputDB is a **Steam API backed**, community-driven database for **everything controller** on Steam
 
-It uses data _directly from Steam_ (via the Steam Web API) to fetch, search, and display _**every**_ configuration that has been uploaded to Steam, rather than creating a separate and fragmented system.  
-Upload your configuration _directly in Steam_, and it will be immediately available on SteamInputDB!  
-And yes, it works with **non-Steam** games, too! 😎
+- **_Every_ Steam Input configuration**: browse, filter, share, and apply community-shared controller layouts
+  And yes, it works with **non-Steam** games, too! 😎
+- A growing database for controller compatibility, Mixed Input support, Steam Input API support, and controller/gyro supporting mods
 
-SteamInputDB also has its own ratings and user reports for controller support, mixed input support, and Steam Input API support, plus links to controller mods.
+Think of it as something similar to what [ProtonDB](https://www.protondb.com/) does for Proton compatibility, but for controller and Mixed Input support.
 
-Think of it as something similar to what [ProtonDB](https://www.protondb.com/) does for Linux gaming compatibility, but for controller support.
+Controller, Mixed Input and Steam Input API support info is sourced by the community through independent user reports and a team of moderators.
+Steam Input layouts are sourced _directly from Steam_ (via the Steam Web API) to fetch, search, and display _**every**_ configuration that has been uploaded to Steam, rather than creating a separate and fragmented system.
+Upload your configuration _directly in Steam_, and it will be immediately available on SteamInputDB!
 
 I created this site because I think that Steam's built-in sharing system severely lacks discoverability and usability.
 Additionally, I wanted to have a centralized database for how well a game supports mixed-input and/or Steam Input API. 

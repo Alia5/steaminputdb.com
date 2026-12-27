@@ -6,22 +6,16 @@
 [![Discord](https://img.shields.io/discord/368823110817808384?logo=discord&logoColor=white&label=Discord&color=%23535fe5
 )](https://discord.gg/hs34MtcHJY)
 
-SteamInputDB is a **Steam API backed**, community Driven Database of SteamInput configurations
+SteamInputDB is a **Steam API backed**, community driven database for **everything controller** on Steam  
 
-SteamInputDB makes it easier and more convenient to browse, filter, share, and apply community-shared SteamInput controller layouts/configurations.  
+- **_Every_ Steam Input configuration**: browse, filter, share, and apply community-shared controller layouts.  
+- A growing database for controller compatibility, mixed input support, controller/gyro supporting mods
 
-It uses data _directly from Steam_ (via the Steam Web API) to fetch, search, and display _**every**_ configuration that has been uploaded to Steam, rather than creating a separate and fragmented system.  
+Think of it as something similar to what [ProtonDB](https://www.protondb.com/) does for Proton compatibility, but for controller and mixed input support.
+
+Controller and Mixed input support info is sourced by the community through independent user reports and a team of moderators.  
+Steam Input layouts are sourced _directly from Steam_ (via the Steam Web API) to fetch, search, and display _**every**_ configuration that has been uploaded to Steam, rather than creating a separate and fragmented system.  
 Upload your configuration _directly in Steam_, and it will be immediatly available on SteamInputDB!  
-And yes, it works with **non-Steam** games, too! 😎
-
-In the **future**, there will be even more community features, including multiple rating systems for games:  
-
-- How well does a game play with which controller?
-- Is Steam Input required for certain controllers?
-- Are gyro controls possible?  
-  Via Mouse? Native?
-
-Think of it as something similar to what [ProtonDB](https://www.protondb.com/) does for Proton compatibility, but for controller support.
 
 Using the official [SteamInputDB-Buddy App](https://www.steaminputdb.com/buddy-app/install), SteamInputDB provides direct integration into the Steam client, users can:
 
@@ -38,16 +32,14 @@ At the current state, I'd call this project the absolute bare minimum viable pro
 > [!WARNING]
     Work in progress.
 
-
 > [!NOTE]
   Actively looking for contributors!  
   It's very hard to fully maintain and continue to develop this website all by myself.  
   To get started take a look at the [Building Instructions](./BUILDING.md)  
-  and the Issues tagged ["good first issue"](https://github.com/Alia5/steaminputdb.com/issues?q=state%3Aopen%20label%3A%22good%20first%20issue%22)   
+  and the Issues tagged ["good first issue"](https://github.com/Alia5/steaminputdb.com/issues?q=state%3Aopen%20label%3A%22good%20first%20issue%22)
   Many Issues _need_ refinement, though. **Do not hesitate to contact me**  
   Feel free to join on my [Discord](https://discord.gg/hs34MtcHJY)  
   Messaging on the server is preferred over DMs, I get way to much spam already
-
 
 ## License
 

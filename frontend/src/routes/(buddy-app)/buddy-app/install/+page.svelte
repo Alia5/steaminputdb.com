@@ -144,11 +144,11 @@ const fetchReleases = async () => {
 					{@const releases = await fetchReleases()}
 					{@const stable = releases.stable}
 					{@const prerelease = releases.prerelease}
-					{@const stableAsset = stable?.assets?.find((a) =>
-						a.name.toLowerCase().includes(platform)
+					{@const stableAsset = stable?.assets?.find(
+						(a) => a.name.toLowerCase().includes(platform) && !a.name.includes('.SHA256SUMS')
 					)}
-					{@const prereleaseAsset = prerelease?.assets?.find((a) =>
-						a.name.toLowerCase().includes(platform)
+					{@const prereleaseAsset = prerelease?.assets?.find(
+						(a) => a.name.toLowerCase().includes(platform) && !a.name.includes('.SHA256SUMS')
 					)}
 					<div transition:fade={{ duration: 196 }} style="display: grid; gap: 1em;">
 						{#if stableAsset}
