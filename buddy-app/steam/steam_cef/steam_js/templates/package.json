@@ -3,7 +3,7 @@
     "private": true,
     "version": "0.0.0",
     "type": "module",
-    "license": "AGPL-3.0",
+    "license": "UNLICENSED",
     "scripts": {
         "dev": "vite",
         "build": "vite build",

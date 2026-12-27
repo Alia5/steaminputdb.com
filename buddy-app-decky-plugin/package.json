@@ -31,14 +31,14 @@
         "deck"
     ],
     "author": "SteamInputDB <info@steaminputdb.com>",
-    "license": "GPLv3",
+    "license": "SEE LICENSE IN LICENSE.txt",
     "bugs": {
         "url": "https://github.com/Alia5/steaminputdb.com/issues"
     },
     "homepage": "https://github.com/Alia5/steaminputdb.com#readme",
     "devDependencies": {
         "@decky/rollup": "^1.0.2",
-        "@decky/ui": "^4.11.3",
+        "@decky/ui": "^5.0.4",
         "@rollup/rollup-linux-x64-musl": "^4.60.1",
         "@types/react": "19.1.1",
         "@types/react-dom": "19.1.1",
