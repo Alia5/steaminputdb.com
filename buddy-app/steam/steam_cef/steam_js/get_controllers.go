@@ -1,26 +1,16 @@
 package steam_js
 
 import (
-	_ "embed"
-	"text/template"
+	"context"
 
 	appconfig "github.com/Alia5/steaminputdb.com/buddy-app/config"
-	steamcef "github.com/Alia5/steaminputdb.com/buddy-app/steam/steam_cef"
-
 	"github.com/Alia5/steaminputdb.com/steam/steamtypes"
 )
 
-type GetControllersExecutor interface {
-	steamcef.Executor[*struct{}, []ControllerInfo]
-}
+var getControllers = mustParse("get_controllers")
 
-//go:embed templates/dist/get_controllers.js.tmpl
-var getControllersJSTmpl string
-
-var getControllersJS = template.Must(template.New("getControllers").Delims("<<%", "%>>").Parse(getControllersJSTmpl))
-
-func NewGetControllers(cfg *appconfig.Steam) GetControllersExecutor {
-	return steamcef.NewExecutor[*struct{}, []ControllerInfo](cfg, getControllersJS)
+func GetControllers(ctx context.Context, cfg *appconfig.Steam) ([]ControllerInfo, error) {
+	return execute[[]ControllerInfo](ctx, cfg, getControllers, struct{}{})
 }
 
 type ControllerInfo struct {

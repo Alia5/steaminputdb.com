@@ -6,8 +6,10 @@ import (
 	"net/http"
 	"text/template"
 
+	"github.com/Alia5/SteamInputExtended/steamcef/cefinject"
+
 	appconfig "github.com/Alia5/steaminputdb.com/buddy-app/config"
-	steamcef "github.com/Alia5/steaminputdb.com/buddy-app/steam/steam_cef"
+	"github.com/Alia5/steaminputdb.com/buddy-app/steam"
 
 	"github.com/Alia5/steaminputdb.com/buddy-app/db"
 	"github.com/danielgtaylor/huma/v2"
@@ -38,12 +40,11 @@ func RegisterRoutes(a huma.API, dal *db.DAL, cfg *appconfig.Config) {
 			if err != nil {
 				return nil, err
 			}
-			res, err := steamcef.NewExecutor[*struct{}, *string](
-				&cfg.Steam,
-				tpl,
-			).Execute(
+			res, err := cefinject.NewExecutor(steam.CEFConfig(&cfg.Steam)).Execute[*string](
 				ctx,
-				nil,
+				"execute_js",
+				tpl,
+				struct{}{},
 			)
 			if err != nil {
 				slog.Error("ExecuteJS error", "error", err)

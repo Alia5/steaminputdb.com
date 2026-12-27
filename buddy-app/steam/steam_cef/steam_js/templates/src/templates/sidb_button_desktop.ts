@@ -1,68 +1,32 @@
-declare global {
-    interface Window {
-        __sidbOpenButtonObserver?: MutationObserver;
-    }
-}
-
-import { mount, unmount } from 'svelte';
-import { ATTR } from '../components/sidb_button_desktop.svelte';
+import { injectSvelteComponent } from '$lib/inject_svelte_component/svelteInjector';
+import { mount } from 'svelte';
 import DesktopButton from '../components/sidb_button_desktop.svelte';
 
-const openUrl = (url: string) => {
-    goTmpl(' if .UseSteamBrowser ');
-    window.opener.SteamUIStore.ActiveWindowInstance.m_Navigator.SteamWebTab(url);
-    goTmpl(' else ');
-    open(url);
-    goTmpl(' end ');
-};
+const findContainers = () => [...document.querySelectorAll('.SVGIcon_Settings')]
+    .map((icon) => icon.parentElement?.parentElement?.parentElement)
+    .filter((container) => !!container?.children[1]) as HTMLElement[];
 
-__INJECT_RETURN = (() => {
-    let override = goTmpl(' .Override ');
-    if (window.__sidbOpenButtonObserver) {
-        if (override) {
-            window.__sidbOpenButtonObserver.disconnect();
-        } else {
+__INJECT_RETURN = ((useSteamBrowser: boolean) => {
+    const openUrl = (url: string) => {
+        if (useSteamBrowser) {
+            window.opener.SteamUIStore.ActiveWindowInstance.m_Navigator.SteamWebTab(url);
             return;
         }
-    }
-
-    const inject = () => {
-        document.querySelectorAll('.SVGIcon_Settings').forEach((el) => {
-            const container = el.parentElement!.parentElement!.parentElement!;
-            if (container.querySelector(`[${ATTR}]`)) {
-                if (override) {
-                    container.querySelector(`[${ATTR}]`)!.remove();
-                } else {
-                    return;
-                }
-            }
-            const node = container.children[1] as HTMLElement;
-            const insertIdx = container.children.length >= 4 ? 2 : 1;
-            const anchor = container.children[insertIdx];
-            mount(DesktopButton, {
-                target: container,
-                anchor: anchor,
-                props: {
-                    class: node.className,
-                    tabindex: node.tabIndex,
-                    role: node.getAttribute('role'),
-                    openUrl
-                }
-            });
-
-        });
-        override = false;
+        open(url);
     };
 
-    inject();
-
-    const observer = new MutationObserver(inject);
-    observer.observe(document.body, { childList: true, subtree: true });
-
-    window.__sidbOpenButtonObserver = observer;
-    window.__sidbCleanup = (window.__sidbCleanup || []).concat(() => {
-        observer.disconnect();
-        document.querySelectorAll(`[${ATTR}]`).forEach((el) => el.remove());
-    });
-
-})();
+    injectSvelteComponent(
+        'button_desktop',
+        findContainers,
+        (container: HTMLElement) => mount(DesktopButton, {
+            target: container,
+            anchor: container.children[container.children.length >= 4 ? 2 : 1],
+            props: {
+                steamClasses: container.children[1]?.className ?? '',
+                openUrl
+            }
+        }),
+        true,
+        true
+    );
+})(goTmpl('.UseSteamBrowser'));

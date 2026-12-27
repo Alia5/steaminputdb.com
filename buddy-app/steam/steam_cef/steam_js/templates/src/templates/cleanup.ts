@@ -1,7 +1,2 @@
-window.__sidbCleanup?.forEach((cleanupFn) => {
-    try {
-        cleanupFn();
-    } catch (e) {
-        console.error('Error during SIDB cleanup', e);
-    }
-});
+window.__sidb_uimod_button_desktop_cleanup?.();
+window.__sidb_uimod_button_bpm_cleanup?.();

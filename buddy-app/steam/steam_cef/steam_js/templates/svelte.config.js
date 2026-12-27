@@ -8,5 +8,7 @@ export default {
     compilerOptions: {
         customElement: true,
         runes: true,
+        css: 'injected',
+        cssHash: ({ hash, css }) => `sidb-${hash(css + new Date().getTime())}`
     }
 }

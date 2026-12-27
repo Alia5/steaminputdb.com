@@ -67,7 +67,7 @@ func RegisterRoutes(a huma.API, dal *db.DAL, cfg *appconfig.Config) {
 			},
 		},
 		func(ctx context.Context, req *requestBody) (*GetControllersResponse, error) {
-			res, err := steam_js.NewGetControllers(&cfg.Steam).Execute(ctx, nil)
+			res, err := steam_js.GetControllers(ctx, &cfg.Steam)
 			if err != nil {
 				return nil, err
 			}

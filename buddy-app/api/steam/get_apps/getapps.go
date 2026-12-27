@@ -68,7 +68,7 @@ func RegisterRoutes(a huma.API, dal *db.DAL, cfg *appconfig.Config) {
 			},
 		},
 		func(ctx context.Context, req *requestBody) (*GetAppsResponse, error) {
-			res, err := steam_js.NewGetApps(&cfg.Steam).Execute(ctx, &steam_js.GetAppsArgs{
+			res, err := steam_js.GetApps(ctx, &cfg.Steam, steam_js.GetAppsArgs{
 				NonSteamOnly:  req.NonSteamOnly,
 				InstalledOnly: req.InstalledOnly,
 			})

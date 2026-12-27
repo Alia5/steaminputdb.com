@@ -1,11 +1,9 @@
 package steam_js
 
 import (
-	_ "embed"
-	"text/template"
+	"context"
 
 	appconfig "github.com/Alia5/steaminputdb.com/buddy-app/config"
-	steamcef "github.com/Alia5/steaminputdb.com/buddy-app/steam/steam_cef"
 )
 
 type ApplyConfigArgs struct {
@@ -14,15 +12,9 @@ type ApplyConfigArgs struct {
 	WorkshopItemID  string `json:"workshopItemId" required:"true"`
 }
 
-type ApplyConfigExecutor interface {
-	steamcef.Executor[*ApplyConfigArgs, *struct{}]
-}
+var applyConfig = mustParse("apply_config")
 
-//go:embed templates/dist/apply_config.js.tmpl
-var applyConfigJSTmpl string
-
-var applyConfigJS = template.Must(template.New("applyConfig").Delims("<<%", "%>>").Parse(applyConfigJSTmpl))
-
-func NewApplyConfig(cfg *appconfig.Steam) ApplyConfigExecutor {
-	return steamcef.NewExecutor[*ApplyConfigArgs, *struct{}](cfg, applyConfigJS)
+func ApplyConfig(ctx context.Context, cfg *appconfig.Steam, args ApplyConfigArgs) error {
+	_, err := execute[*struct{}](ctx, cfg, applyConfig, args)
+	return err
 }

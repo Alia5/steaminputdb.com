@@ -1,11 +1,9 @@
 package steam_js
 
 import (
-	_ "embed"
-	"text/template"
+	"context"
 
 	appconfig "github.com/Alia5/steaminputdb.com/buddy-app/config"
-	steamcef "github.com/Alia5/steaminputdb.com/buddy-app/steam/steam_cef"
 )
 
 type GetAppsArgs struct {
@@ -13,17 +11,10 @@ type GetAppsArgs struct {
 	InstalledOnly bool
 }
 
-type GetAppsExecutor interface {
-	steamcef.Executor[*GetAppsArgs, []AppInfo]
-}
+var getApps = mustParse("get_apps")
 
-//go:embed templates/dist/get_apps.js.tmpl
-var getAppsJSTmpl string
-
-var getAppsJS = template.Must(template.New("getApps").Delims("<<%", "%>>").Parse(getAppsJSTmpl))
-
-func NewGetApps(cfg *appconfig.Steam) GetAppsExecutor {
-	return steamcef.NewExecutor[*GetAppsArgs, []AppInfo](cfg, getAppsJS)
+func GetApps(ctx context.Context, cfg *appconfig.Steam, args GetAppsArgs) ([]AppInfo, error) {
+	return execute[[]AppInfo](ctx, cfg, getApps, args)
 }
 
 type PerClientData struct {

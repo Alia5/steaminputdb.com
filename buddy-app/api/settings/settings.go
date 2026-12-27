@@ -14,7 +14,6 @@ import (
 	"github.com/Alia5/steaminputdb.com/buddy-app/db"
 	"github.com/Alia5/steaminputdb.com/buddy-app/db/models"
 	"github.com/Alia5/steaminputdb.com/buddy-app/install"
-	"github.com/Alia5/steaminputdb.com/buddy-app/steam/steam_cef/steam_js"
 	uimods "github.com/Alia5/steaminputdb.com/buddy-app/steam/steam_cef/steam_js/ui_mods"
 	"github.com/danielgtaylor/huma/v2"
 )
@@ -128,15 +127,7 @@ func RegisterRoutes(a huma.API, dal *db.DAL, cfg *appconfig.Config) {
 				return nil, err
 			}
 
-			steam_js.UiModCleanup(ctx, &cfg.Steam)
-			uimods.InjectUiMods(
-				ctx,
-				cfg,
-				*allSettings.DesktopUseSteamBrowser,
-				*allSettings.AddDesktopUIEntries,
-				*allSettings.AddBigPictureUIEntries,
-				true,
-			)
+			reapplyUIMods(ctx, cfg, allSettings)
 
 			return &getResponse{
 				Body: settingsBody{
@@ -168,15 +159,7 @@ func RegisterRoutes(a huma.API, dal *db.DAL, cfg *appconfig.Config) {
 			if err != nil {
 				return nil, err
 			}
-			steam_js.UiModCleanup(ctx, &cfg.Steam)
-			uimods.InjectUiMods(
-				ctx,
-				cfg,
-				*s.DesktopUseSteamBrowser,
-				*s.AddDesktopUIEntries,
-				*s.AddBigPictureUIEntries,
-				true,
-			)
+			reapplyUIMods(ctx, cfg, s)
 			return &getResponse{
 				Body: settingsBody{
 					AddDesktopUIEntries:    s.AddDesktopUIEntries,
@@ -188,6 +171,14 @@ func RegisterRoutes(a huma.API, dal *db.DAL, cfg *appconfig.Config) {
 			}, nil
 		},
 	)
+}
+
+// Steam not being reachable must not fail changing the settings
+func reapplyUIMods(ctx context.Context, cfg *appconfig.Config, s *models.Settings) {
+	err := uimods.Reapply(ctx, &cfg.Steam, s)
+	if err != nil {
+		slog.Warn("Failed to re-apply UI mods", "error", err)
+	}
 }
 
 type duration time.Duration

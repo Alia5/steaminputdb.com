@@ -1,10 +1,13 @@
 import '@poppanator/sveltekit-svg/dist/svg.d.ts';
 
-declare global {
-
-    interface SteamWindow extends Window {
-        SteamClient: SteamClient;
+declare module 'svelte/elements' {
+    interface DOMAttributes<T extends EventTarget> {
+        onvgp_onfocus?: EventHandler<CustomEvent, T>;
+        onvgp_onblur?: EventHandler<CustomEvent, T>;
     }
+}
+
+declare global {
 
     interface SteamUIStore {
         ActiveWindowInstance: {
@@ -19,9 +22,8 @@ declare global {
     interface Window {
         SteamClient?: SteamClient;
         SteamUIStore?: SteamUIStore;
-        // @ts-expect-error ignore
-        opener?: SteamWindow | null;
-        __sidbCleanup?: (() => void)[];
+        __sidb_uimod_button_desktop_cleanup?: () => void;
+        __sidb_uimod_button_bpm_cleanup?: () => void;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         __sidbGamepadCallbackClean?: any;
         appStore: {
@@ -32,17 +34,15 @@ declare global {
                 [key: string]: unknown;
             }[];
         };
-        ControllerStore: ControllerStore;
     }
 
-    let __sidbCleanup: (() => void)[] | undefined;
-
     const SteamClient: SteamClient;
-    // @ts-expect-error ignore
-    const opener: SteamWindow | null;
     let __INJECT_RETURN: unknown;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const goTmpl: (paramName: string) => any;
+    // Command line API, only available using cefinject.WithDebugger()
+    const debug: (fn: unknown, condition?: string) => void;
+    const undebug: (fn: unknown) => void;
     const SteamUIStore: SteamUIStore;
 }
 
@@ -74,7 +74,7 @@ interface SteamClient {
     GameNotes: Record<string, (...args: unknown[]) => unknown>;
     GameRecording: Record<string, (...args: unknown[]) => unknown>;
     GameSessions: Record<string, (...args: unknown[]) => unknown>;
-    Input: Record<string, (...args: unknown[]) => unknown>;
+    Input: SteamClientInput;
     InstallFolder: Record<string, (...args: unknown[]) => unknown>;
     Installs: Record<string, (...args: unknown[]) => unknown>;
     MachineStorage: {
@@ -147,6 +147,22 @@ interface SteamClientApps {
     RegisterForAppDetails(appId: number, callback: (details: Record<string, unknown>) => void): void;
     DownloadWorkshopItem(appId: number, itemId: number, whatever: boolean): Promise<void>;
     ShowControllerConfigurator(appId: number): void;
+}
+
+interface SteamClientInput {
+    ControllerKeyboardSetKeyState: (hid: number, pressed: boolean) => void;
+    GetConfigForAppAndController: (appId: number, controllerIndex: number) => Promise<unknown>;
+    RegisterForControllerInputMessages: (
+        callback: (controllerIndex: number, button: number, pressed: boolean) => void
+    ) => { unregister: () => void };
+    SetSelectedConfigForApp: (
+        appId: number,
+        controllerIndex: number,
+        configUrl: string,
+        whatever: boolean,
+        whatever2: number | boolean
+    ) => Promise<unknown>;
+    SetWebBrowserActionset: (enabled: boolean) => void;
 }
 
 interface SteamClientAuth {
@@ -237,9 +253,3 @@ interface SteamClientUser {
 }
 
 export { };
-
-interface ControllerStore {
-    DoControllerListQuery: () => Promise<void>;
-    m_controllerList: unknown[];
-    prototype?: ControllerStore;
-}

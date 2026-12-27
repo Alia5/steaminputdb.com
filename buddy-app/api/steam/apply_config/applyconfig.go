@@ -27,12 +27,12 @@ func RegisterRoutes(a huma.API, dal *db.DAL, cfg *appconfig.Config) {
 			Description: "Apply a workshop controller configuration for a given app and controller",
 		},
 		func(ctx context.Context, req *requestBody) (*struct{}, error) {
-			_, err := steam_js.NewApplyConfig(&cfg.Steam).Execute(ctx, &req.Body)
+			err := steam_js.ApplyConfig(ctx, &cfg.Steam, req.Body)
 			if err != nil {
 				return nil, err
 			}
 			if req.OpenConfigurator {
-				_, err := steam_js.NewOpenConfigurator(&cfg.Steam).Execute(ctx, &steam_js.OpenConfiguratorArgs{
+				err := steam_js.OpenConfigurator(ctx, &cfg.Steam, steam_js.OpenConfiguratorArgs{
 					AppID: req.Body.AppID,
 				})
 				if err != nil {

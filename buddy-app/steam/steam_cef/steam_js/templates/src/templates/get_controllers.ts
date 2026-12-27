@@ -1,15 +1,15 @@
-__INJECT_RETURN = (async () => {
-    await (
-        (window?.ControllerStore?.DoControllerListQuery?.())
-        ?? (window?.ControllerStore?.prototype?.DoControllerListQuery?.())
-    )
-        ?.catch((e) => {
-            console.log(e);
-        });
-    return (
-        window?.ControllerStore?.m_controllerList
-        ?? window?.ControllerStore?.prototype?.m_controllerList
-    )?.map((c) =>
-        JSON.parse(JSON.stringify(c, (_, val) => typeof val === 'bigint' ? val.toString() : val))
-    );
+import type { ControllerInfo } from '$lib/get_controllers/types';
+
+__INJECT_RETURN = (async (): Promise<ControllerInfo[]> => {
+    const store = window.ControllerStore;
+
+    await (store?.DoControllerListQuery?.() ?? store?.prototype?.DoControllerListQuery?.())?.catch((e: unknown) => {
+        console.log(e);
+    });
+
+    const controllers = store?.m_controllerList ?? store?.prototype?.m_controllerList ?? [];
+
+    return controllers.map((c) => JSON.parse(
+        JSON.stringify(c, (_, val: unknown) => typeof val === 'bigint' ? val.toString() : val)
+    ));
 })();

@@ -26,7 +26,7 @@ func RegisterRoutes(a huma.API, dal *db.DAL, cfg *appconfig.Config) {
 			Description: "Open the Steam Controller Configurator for a given app",
 		},
 		func(ctx context.Context, req *requestBody) (*struct{}, error) {
-			_, err := steam_js.NewOpenConfigurator(&cfg.Steam).Execute(ctx, &req.Body)
+			err := steam_js.OpenConfigurator(ctx, &cfg.Steam, req.Body)
 			if err != nil {
 				return nil, err
 			}

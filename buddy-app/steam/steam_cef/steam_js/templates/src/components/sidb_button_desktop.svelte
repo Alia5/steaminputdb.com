@@ -1,53 +1,37 @@
-<script lang="ts" module>
-export const ATTR = 'data-sidb-button-desktop';
-</script>
-
 <script lang="ts">
 import Logo from '$lib/assets/logo.svg?component';
+import { sidbURLForCurrentApp } from '$lib/open_sidb';
+import SteamReactFocusable from './steam_react_focusable.svelte';
 
 const {
 	openUrl,
-	...props
+	steamClasses
 }: {
 	openUrl: (url: string) => void;
-} & Record<string, unknown> = $props();
-
-let container = $state<HTMLElement>()!;
-
-const onclick = () => {
-	try {
-		const appIdPath = window.opener.SteamUIStore.ActiveWindowInstance.m_locationPathname;
-		const appId = Number.parseInt(
-			appIdPath.split('/').find((p: string) => Number.isInteger(Number.parseInt(p, 10))) ?? '0',
-			10
-		);
-		const displayName = window.opener.appDetailsStore.m_mapAppData?.get(appId)?.details?.strDisplayName;
-		const isNonSteam = !!window.opener.appDetailsStore.m_mapAppData?.get(appId)?.details?.strShortcutExe;
-		if (isNonSteam) {
-			openUrl(`https://steaminputdb.com/app/${encodeURIComponent(displayName)}?buddy-app=enabled`);
-			return;
-		}
-		openUrl(`https://steaminputdb.com/app/${appId}?buddy-app=enabled`);
-	} catch {
-		openUrl('https://steaminputdb.com/config/search?buddy-app=enabled');
-	}
-};
+	steamClasses: string;
+} = $props();
 </script>
 
-<div bind:this={container} {...props} data-sidb-button-desktop aria-label="SteamInputDB" {onclick}>
-	<Logo />
-</div>
+<SteamReactFocusable
+	onClick={() => openUrl(sidbURLForCurrentApp())}
+	noFocusRing
+	class="{steamClasses} sidb_desktop_button"
+>
+	<Logo role="img" aria-label="SteamInputDB" />
+</SteamReactFocusable>
 
 <style lang="postcss">
-div {
-	&:hover,
-	&:focus-visible {
-		:global(> *) {
-			opacity: 1;
+:global {
+	.sidb_desktop_button {
+		& svg {
+			opacity: 0.6;
 		}
-	}
-	:global(> *) {
-		opacity: 0.6;
+		&:hover,
+		&:focus-visible {
+			& svg {
+				opacity: 1;
+			}
+		}
 	}
 }
 </style>

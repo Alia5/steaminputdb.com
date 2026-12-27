@@ -268,14 +268,17 @@ components:
           type: integer
         nLEDColorB:
           format: int32
+          maximum: 255
           minimum: 0
           type: integer
         nLEDColorG:
           format: int32
+          maximum: 255
           minimum: 0
           type: integer
         nLEDColorR:
           format: int32
+          maximum: 255
           minimum: 0
           type: integer
         nLHapticStrength:
@@ -309,16 +312,19 @@ components:
           type: string
         ucBatteryLevel:
           format: int32
+          maximum: 255
           minimum: 0
           type: integer
         unCapabilities:
           type: string
         unProductID:
           format: int32
+          maximum: 65535
           minimum: 0
           type: integer
         unVendorID:
           format: int32
+          maximum: 65535
           minimum: 0
           type: integer
         vecMacAddrs:

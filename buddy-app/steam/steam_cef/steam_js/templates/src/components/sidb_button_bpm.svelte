@@ -1,17 +1,18 @@
-<script lang="ts" module>
-export const ATTR = 'data-sidb-button-bpm';
-</script>
-
 <script lang="ts">
 import Logo from '$lib/assets/logo.svg?component';
+import { openSidbBPM, unregisterControllerForwarding } from '$lib/open_sidb_bpm';
+import { onMount } from 'svelte';
+import SteamReactFocusable from './steam_react_focusable.svelte';
 
-const { ...props }: Record<string, unknown> = $props();
+const {
+	steamClasses
+}: {
+	steamClasses?: string;
+} = $props();
 
-let container = $state<HTMLElement>()!;
-
-const onclick = () => {};
+onMount(() => unregisterControllerForwarding);
 </script>
 
-<div bind:this={container} {...props} data-sidb-button-bpm aria-label="SteamInputDB" {onclick}>
-	<Logo />
-</div>
+<SteamReactFocusable onClick={openSidbBPM} noFocusRing class={steamClasses}>
+	<Logo role="img" aria-label="SteamInputDB" />
+</SteamReactFocusable>
